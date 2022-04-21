@@ -2,7 +2,7 @@ import OpenCombine
 import Swift
 import UIKit
 
-/// A property wrapper type that you use to create a UIKit app delegate.
+/// A property wrapper type that you use to create a AppKit app delegate.
 @propertyWrapper public struct UIApplicationDelegateAdaptor<DelegateType> where DelegateType : NSObject, DelegateType : UIApplicationDelegate {
 
     // MARK: - Property(ies).
