@@ -12,3 +12,5 @@ extension Never {
 }
 
 extension Never : Scene { }
+extension Never : Commands { }
+extension Never : View { }
