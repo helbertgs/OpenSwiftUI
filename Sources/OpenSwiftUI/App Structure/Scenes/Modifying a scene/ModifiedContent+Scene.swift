@@ -12,7 +12,12 @@ extension ModifiedContent : Scene where Content : Scene, Modifier : SceneModifie
     }
     
     // MARK: - Static Function(s).
-    public static func _makeScene(scene: _GraphValue<ModifiedContent<Content, Modifier>>, inputs: _SceneInputs) -> _SceneOutputs {
-        fatalError()
+    public static func _makeScene(
+        scene: _GraphValue<ModifiedContent<Content, Modifier>>,
+        inputs: _SceneInputs
+    ) -> _SceneOutputs {
+        Modifier._makeScene(modifier: scene[\.modifier], inputs: inputs) { _, inputs in
+            Content._makeScene(scene: scene[\.content], inputs: inputs)
+        }
     }
 }

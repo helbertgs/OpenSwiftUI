@@ -9,4 +9,9 @@
 import Foundation
 
 public struct _Graph {
+    let graph: Graph
+
+    init(_ graph: Graph) {
+        self.graph = graph
+    }
 }

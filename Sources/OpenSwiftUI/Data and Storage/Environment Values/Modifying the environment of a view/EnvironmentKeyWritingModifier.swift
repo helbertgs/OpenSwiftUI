@@ -39,7 +39,32 @@ extension _EnvironmentKeyWritingModifier : ViewModifier {
 }
 
 extension _EnvironmentKeyWritingModifier : @MainActor  SceneModifier {
-    @MainActor public static func _makeScene(modifier: _GraphValue<_EnvironmentKeyWritingModifier<Value>>, inputs: _SceneInputs) -> _SceneOutputs {
-        fatalError("not implemented yet")
+    @MainActor public static func _makeScene(
+        modifier: _GraphValue<_EnvironmentKeyWritingModifier<Value>>,
+        inputs: _SceneInputs,
+        body: (_Graph, _SceneInputs) -> _SceneOutputs
+    ) -> _SceneOutputs {
+        let graph = modifier.projectedValue.graph
+        let inherited = inputs.environment
+
+        // Derive a new environment from the inherited one. Reading both the
+        // inherited environment and the modifier inside the rule makes the
+        // result depend on them, so upstream changes keep flowing down.
+        //
+        // The rule forwards the whole inherited environment, so it depends on
+        // every key and must not use per-key tracking: writing through the key
+        // path reads the written key first, and tracking only that key would
+        // make the rule ignore changes to all the others.
+        var inputs = inputs
+        inputs.environment = graph.rule(name: "environment") {
+            _GraphContext.withoutKeyTracking {
+                let writing = modifier.wrappedValue
+                var environment = inherited.wrappedValue
+                environment[keyPath: writing.keyPath] = writing.value
+                return environment
+            }
+        }
+
+        return body(_Graph(graph), inputs)
     }
 }

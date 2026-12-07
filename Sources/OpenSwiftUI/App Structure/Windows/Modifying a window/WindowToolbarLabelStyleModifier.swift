@@ -32,7 +32,11 @@ public struct WindowToolbarLabelStyleModifier : SceneModifier {
 
     // MARK: - Static Function(s).
 
-    public static func _makeScene(modifier: _GraphValue<WindowToolbarLabelStyleModifier>, inputs: _SceneInputs) -> _SceneOutputs {
+    public static func _makeScene(
+        modifier: _GraphValue<WindowToolbarLabelStyleModifier>,
+        inputs: _SceneInputs,
+        body: (_Graph, _SceneInputs) -> _SceneOutputs
+    ) -> _SceneOutputs {
         fatalError()
     }
 }

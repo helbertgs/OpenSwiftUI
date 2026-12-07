@@ -13,5 +13,9 @@ extension PropertyList {
         }
 
         override var description: String { "\(K.self) = \(value)" }
+
+        override func copy(next: Element?) -> Element {
+            TypedElement<K>(value: value, next: next)
+        }
     }
 }

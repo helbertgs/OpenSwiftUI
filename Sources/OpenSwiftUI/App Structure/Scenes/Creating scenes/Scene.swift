@@ -708,7 +708,10 @@ extension Scene {
     /// - Returns: A scene that uses a default size for new windows.
     public func defaultSize(_ size: Size3D) -> some Scene {
         modifier(
-            TransformSceneListModifier()
+            WindowDefaultsSizeModifier(
+                width: size.width,
+                height: size.height
+            )
         )
     }
 
@@ -1668,14 +1671,14 @@ extension Scene {
         guard Body.self != Never.self else {
             fatalError("\(Self.self) must implement _makeScene directly (Body == Never)")
         }
-        guard let graph = _GraphContext.current else {
-            fatalError("_makeScene called outside of _GraphContext.withGraph")
-        }
 
-        let attribute = graph.rule(name: "\(Self.self).body") {
+        // The scene attribute already knows its graph, so no implicit
+        // `_GraphContext` is required to build the body.
+        let graph = scene.projectedValue.graph
+        let body = graph.rule(name: "\(Self.self).body") {
             scene.wrappedValue.body
         }
 
-        return Body._makeScene(scene: _GraphValue(attribute: attribute), inputs: inputs)
+        return Body._makeScene(scene: _GraphValue(attribute: body), inputs: inputs)
     }
 }

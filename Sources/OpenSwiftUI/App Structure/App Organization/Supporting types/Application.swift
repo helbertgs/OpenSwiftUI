@@ -17,6 +17,13 @@ final class Application {
     /// Accessing the shared application
     @MainActor static let shared = Application()
 
+    /// The scene graph of the running app.
+    ///
+    /// The application keeps it alive for as long as it runs, because the graph
+    /// and the scene outputs are only referenced from here once `run(_:)` returns
+    /// control to the event loop.
+    private(set) var sceneGraph: AppSceneGraph?
+
     init() {
     }
 
@@ -36,6 +43,16 @@ final class Application {
         } while (time?.timeIntervalSinceNow ?? -1) <= 0
     }
 
+    /// Takes ownership of the app's scene graph and runs the application.
+    ///
+    /// - Parameter sceneGraph: The scene graph built from the app's `body`.
+    func run(_ sceneGraph: AppSceneGraph) {
+        self.sceneGraph = sceneGraph
+        run()
+
+        dump(sceneGraph.outputs)
+    }
+
     func run() {
-    } 
+    }
 }

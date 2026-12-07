@@ -28,7 +28,11 @@ public struct BackgroundTaskModifier<Request, Response> : @MainActor SceneModifi
         fatalError()
     }
     
-    public static func _makeScene(modifier: _GraphValue<BackgroundTaskModifier<Request, Response>>, inputs: _SceneInputs) -> _SceneOutputs {
+    public static func _makeScene(
+        modifier: _GraphValue<BackgroundTaskModifier<Request, Response>>,
+        inputs: _SceneInputs,
+        body: (_Graph, _SceneInputs) -> _SceneOutputs
+    ) -> _SceneOutputs {
         fatalError("not implemented yet")
     }
 }

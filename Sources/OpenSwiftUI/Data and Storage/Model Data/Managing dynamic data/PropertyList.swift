@@ -50,8 +50,10 @@ extension PropertyList {
     /// current `_GraphContext`, the key identity is recorded for fine-grained
     /// dependency tracking.
     ///
-    /// On write: replaces an existing node in-place when one exists, otherwise
-    /// prepends a new node to the front of the list (O(n) search, O(1) prepend).
+    /// On write: nodes are shared between copies of the list, so an existing node
+    /// is never edited in place. The path from the head to that node is rebuilt
+    /// with the new value and the untouched tail is shared (copy-on-write); when
+    /// no node exists, a new one is prepended (O(1)).
     subscript<K: PropertyListKey>(_ key: K.Type) -> K.Value {
         get {
             _currentTrackerStorage?.record(key: ObjectIdentifier(K.self))
@@ -63,12 +65,18 @@ extension PropertyList {
             return K.defaultValue
         }
         set {
+            var prefix: [Element] = []
             var current = elements
             while let node = current {
-                if let typed = node as? TypedElement<K> {
-                    typed.value = newValue
+                if node is TypedElement<K> {
+                    var rebuilt: Element = TypedElement<K>(value: newValue, next: node.next)
+                    for previous in prefix.reversed() {
+                        rebuilt = previous.copy(next: rebuilt)
+                    }
+                    elements = rebuilt
                     return
                 }
+                prefix.append(node)
                 current = node.next
             }
             elements = TypedElement<K>(value: newValue, next: elements)

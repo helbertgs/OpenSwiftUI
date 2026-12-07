@@ -46,6 +46,31 @@ public struct _GraphValue<Value> {
     init(value: Value) {
         storage = .value(value)
     }
+
+    /// Projects a member of the wrapped value into its own graph value.
+    ///
+    /// When this graph value is backed by an attribute, the result is a derived
+    /// attribute (a rule) that reads `keyPath` from the parent. The rule depends
+    /// on the parent, so changes to the parent are propagated to the member —
+    /// unlike copying `wrappedValue.member` into a new input, which would freeze
+    /// the value at build time.
+    ///
+    /// When this graph value holds a constant, the member is read eagerly.
+    ///
+    /// The subscript has no argument label, so it is used as `value[\.member]`.
+    /// (`value[keyPath: \.member]` is the language's own key-path subscript and
+    /// resolves against `_GraphValue` itself.)
+    ///
+    /// - Parameter keyPath: The key path of the member to project.
+    /// - Returns: A graph value for the member.
+    subscript<T>(keyPath: KeyPath<Value, T>) -> _GraphValue<T> {
+        switch storage {
+            case .attribute(let attribute):
+                _GraphValue<T>(attribute: attribute.graph.rule { attribute.wrappedValue[keyPath: keyPath] })
+            case .value(let value):
+                _GraphValue<T>(value: value[keyPath: keyPath])
+        }
+    }
 }
 
 extension _GraphValue {

@@ -82,3 +82,5 @@ import Foundation
         TupleView((repeat each content))
     }
 }
+
+public typealias ContentBuilder = ViewBuilder
