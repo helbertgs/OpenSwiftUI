@@ -26,6 +26,18 @@ final class _GraphContext {
     static func withTracker<R>(_ tracker: PropertyList.Tracker, _ body: () throws -> R) rethrows -> R {
         try $_currentTrackerStorage.withValue(tracker, operation: body)
     }
+
+    /// Executes `body` without recording which `PropertyList` keys it reads.
+    ///
+    /// Use this in a rule that forwards a whole `PropertyList`-backed value
+    /// (for example a derived `EnvironmentValues`). Such a rule depends on
+    /// *every* key of its input, but key tracking only sees keys read through
+    /// the subscript, so the recorded set would be incomplete and
+    /// `flushPendingChanges` would wrongly skip it. With nothing recorded, the
+    /// rule's tracked keys stay `nil`, meaning "depends on everything".
+    static func withoutKeyTracking<R>(_ body: () throws -> R) rethrows -> R {
+        try $_currentTrackerStorage.withValue(nil, operation: body)
+    }
 }
 
 /// Module-level `TaskLocal` for the active `PropertyList.Tracker`.

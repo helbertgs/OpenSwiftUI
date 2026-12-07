@@ -26,9 +26,10 @@ struct Attribute<V> : AnyAttribute {
     /// The graph that owns this attribute's storage slot.
     ///
     /// Stored directly so that `wrappedValue` can be read at any time — not
-    /// just inside `_GraphContext.withGraph`. Dependency registration and
-    /// recompute still use `_GraphContext.current` when it is available, but
-    /// plain reads (e.g. from `_Window.init`) work without an active context.
+    /// just inside `_GraphContext.withGraph`. Recomputation of derived
+    /// attributes and dependency registration go through this graph's own
+    /// evaluation stack, so plain reads (e.g. from `_Window.init` or tests)
+    /// work without an active context.
     let graph: Graph
 
     /// The backing storage slot for this attribute within the graph's arena.
@@ -36,15 +37,14 @@ struct Attribute<V> : AnyAttribute {
 
     /// The current value of the attribute.
     ///
-    /// Reading outside a rule context returns the cached value directly.
-    /// Reading inside a rule registers a dependency and recomputes if stale.
+    /// Reading a derived attribute (rule) always recomputes it if stale or never
+    /// computed, even outside `_GraphContext.withGraph`. Reading inside a rule
+    /// additionally registers a dependency on the attribute being evaluated.
     /// Writing is only valid for input attributes.
     public var wrappedValue: V {
         get {
-            if _GraphContext.current != nil {
-                registerDependencyIfNeeded()
-                recomputeIfNeeded()
-            }
+            registerDependencyIfNeeded()
+            recomputeIfNeeded()
             return storage._cachedValue as! V
         }
         nonmutating set {

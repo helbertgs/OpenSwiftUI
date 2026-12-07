@@ -15,5 +15,6 @@ struct MyApp : App {
         Window("OpenSwiftUI", id: "open-swiftui") {
             Text("Hello, World!")
         }
+        .defaultSize(Size3D(width: 900, height: 450))
     }
 }

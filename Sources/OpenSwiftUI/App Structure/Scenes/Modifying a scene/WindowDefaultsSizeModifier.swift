@@ -31,7 +31,20 @@ public struct WindowDefaultsSizeModifier : @MainActor SceneModifier {
     
     // MARK: - Static Function(s).
     
-    public static func _makeScene(modifier: _GraphValue<WindowDefaultsSizeModifier>, inputs: _SceneInputs) -> _SceneOutputs {
-        fatalError()
+    public static func _makeScene(
+        modifier: _GraphValue<WindowDefaultsSizeModifier>,
+        inputs: _SceneInputs,
+        body: (_Graph, _SceneInputs) -> _SceneOutputs
+    ) -> _SceneOutputs {
+        let graph = modifier.projectedValue.graph
+        var outputs = body(_Graph(graph), inputs)
+
+        // Read the modifier inside the rule so the size depends on it.
+        outputs.size = graph.rule(name: "windowDefaultSize") {
+            let defaults = modifier.wrappedValue
+            return Size3D(width: defaults.width, height: defaults.height)
+        }
+
+        return outputs
     }
 }

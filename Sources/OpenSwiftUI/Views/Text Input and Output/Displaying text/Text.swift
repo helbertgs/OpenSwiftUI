@@ -1939,3 +1939,9 @@ extension Text {
         }
     }
 }
+
+extension Text : ExpressibleByStringLiteral {
+    public init(stringLiteral value: StringLiteralType) {
+        self.init(verbatim: value)
+    }
+}

@@ -154,5 +154,5 @@ extension App {
 @MainActor
 func run<A>(_ app: A) where A : App {
     let application = Application()
-    application.run()
+    application.run(AppSceneGraph(app))
 }

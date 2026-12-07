@@ -68,7 +68,7 @@ import Foundation
 /// system defined colors, or those that you load from an Asset Catalog.
 /// For example, a color can have distinct light and dark variants
 /// that the system chooses from at render time.
-public struct Color: Copyable, CustomStringConvertible, Equatable, Hashable, Sendable {
+public struct Color: Copyable, Equatable, Hashable, Sendable {
 
     // MARK: - Private Property(ies).
 
@@ -272,16 +272,16 @@ public struct Color: Copyable, CustomStringConvertible, Equatable, Hashable, Sen
         ObjectIdentifier(lhs.provider) == ObjectIdentifier(rhs.provider)
     }
 
-    // MARK: - Custom String Convertible
-    /// A textual representation of the color.
-    ///
-    /// Use this method to get a string that represents the color.
-    /// The <doc://com.apple.documentation/documentation/Swift/1541053-print>
-    /// function uses this property to get a string representing an instance:
-    ///
-    ///     print(Color.red)
-    ///     // Prints "red"
-    public var description: String { "\(self)" }
+//    // MARK: - Custom String Convertible
+//    /// A textual representation of the color.
+//    ///
+//    /// Use this method to get a string that represents the color.
+//    /// The <doc://com.apple.documentation/documentation/Swift/1541053-print>
+//    /// function uses this property to get a string representing an instance:
+//    ///
+//    ///     print(Color.red)
+//    ///     // Prints "red"
+//    public var description: String { "\(self)" }
 }
 
 extension Color {

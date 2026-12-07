@@ -28,7 +28,11 @@ public struct MenuBarExtraStyleModifier<Style> : SceneModifier, Sendable where S
         fatalError()
     }
     
-    public static func _makeScene(modifier: _GraphValue<MenuBarExtraStyleModifier<Style>>, inputs: _SceneInputs) -> _SceneOutputs {
+    public static func _makeScene(
+        modifier: _GraphValue<MenuBarExtraStyleModifier<Style>>,
+        inputs: _SceneInputs,
+        body: (_Graph, _SceneInputs) -> _SceneOutputs
+    ) -> _SceneOutputs {
         fatalError()
     }
 }

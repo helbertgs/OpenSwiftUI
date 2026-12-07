@@ -118,7 +118,7 @@ public struct Window<Content> : Scene where Content : View {
     // MARK: - Checking characteristics.
 
     /// The content of the window.
-    public let content: () -> Content
+    public let content: Content
 
     /// The title of the window.
     public let title: Text
@@ -135,7 +135,7 @@ public struct Window<Content> : Scene where Content : View {
     ///
     /// Swift infers the scene's ``OpenSwiftUI/Scene/Body-swift.associatedtype``
     /// associated type based on the contents of the `body` property.
-    @MainActor @preconcurrency public var body: Never { 
+    public var body: Never { 
         fatalError("not implemented yet")
     }
 
@@ -157,10 +157,10 @@ public struct Window<Content> : Scene where Content : View {
     ///   - id: A unique string identifier that you can use to
     ///     open the window.
     ///   - content: The view content to display in the window.
-    public init(_ title: Text, id: String, @ViewBuilder content: @escaping () -> Content) {
+    public init(_ title: Text, id: String, @ContentBuilder content: @escaping () -> Content) {
         self.title = title
         self.id = id
-        self.content = content
+        self.content = content()
     }
 
     /// Creates a window with a localized title and an identifier.
@@ -174,10 +174,10 @@ public struct Window<Content> : Scene where Content : View {
     ///   - id: A unique string identifier that you can use to
     ///     open the window.
     ///   - content: The view content to display in the window.
-    public init(_ titleKey: LocalizedStringKey, id: String, @ViewBuilder content: @escaping () -> Content) {
+    public init(_ titleKey: LocalizedStringKey, id: String, @ContentBuilder  content: @escaping () -> Content) {
         self.title = Text(titleKey)
         self.id = id
-        self.content = content
+        self.content = content()
     }
 
     /// Creates a window with a title string and an identifier.
@@ -191,25 +191,10 @@ public struct Window<Content> : Scene where Content : View {
     ///   - id: A unique string identifier that you can use to
     ///     open the window.
     ///   - content: The view content to display in the window.
-    public init(_ title: String, id: String, @ViewBuilder content: @escaping () -> Content) {
-        self.title = Text(title)
+    public init(_ title: String, id: String, @ContentBuilder content: @escaping () -> Content) {
+        self.title = Text(verbatim: title)
         self.id = id
-        self.content = content
-    }
-
-    private static func resolveTitle(_ text: Text) -> String {
-        switch text.storage {
-        case .verbatim(let value):
-            value
-        case .anyTextStorage(let storage):
-            if let localized = storage as? Text.LocalizedTextStorage {
-                localized.key.key
-            } else {
-                ""
-            }
-        case .none:
-            ""
-        }
+        self.content = content()
     }
 
     // MARK: - Creating a window's representation in the OpenSwiftUI scene graph.
@@ -221,6 +206,17 @@ public struct Window<Content> : Scene where Content : View {
     ///   - inputs: The inputs for the scene.
     /// - Returns: The outputs for the scene.
     public static func _makeScene(scene: _GraphValue<Window<Content>>, inputs: _SceneInputs) -> _SceneOutputs {
-        fatalError("not implemented yet")
+        let graph = scene.projectedValue.graph
+
+        // `id` and `title` are projections of the window, so they follow the
+        // window attribute when the app's body is re-evaluated.
+        return .init(
+            id: scene[\.id].projectedValue,
+            title: graph.rule(name: "windowTitle") { Optional(scene.wrappedValue.title) },
+            position: graph.input(Point3D.zero),
+            size: graph.input(Size3D.zero),
+            environmentValues: inputs.environment,
+            preferenceValues: graph.input(PreferenceValues())
+        )
     }
 }

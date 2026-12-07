@@ -11,5 +11,13 @@ extension PropertyList {
         /// The next node in the list, or `nil` if this is the tail.
         var next: Element?
         var description: String { "\(Self.self)" }
+
+        /// Returns a copy of this node that links to `next`.
+        ///
+        /// Nodes are shared between copies of a `PropertyList`, so they are never
+        /// edited in place; writes rebuild the path to the changed node with this.
+        func copy(next: Element?) -> Element {
+            fatalError("\(Self.self) must override copy(next:)")
+        }
     }
 }

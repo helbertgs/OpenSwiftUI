@@ -32,7 +32,11 @@ public struct WindowToolbarStyleModifier<Style> : SceneModifier where Style : Wi
 
     // MARK: - Static Function(s).
 
-    public static func _makeScene(modifier: _GraphValue<WindowToolbarStyleModifier<Style>>, inputs: _SceneInputs) -> _SceneOutputs {
+    public static func _makeScene(
+        modifier: _GraphValue<WindowToolbarStyleModifier<Style>>,
+        inputs: _SceneInputs,
+        body: (_Graph, _SceneInputs) -> _SceneOutputs
+    ) -> _SceneOutputs {
         fatalError()
     }
 }

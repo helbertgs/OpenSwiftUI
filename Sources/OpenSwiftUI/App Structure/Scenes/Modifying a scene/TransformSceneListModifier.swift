@@ -23,7 +23,11 @@ extension TransformSceneListModifier : SceneModifier {
         fatalError()
     }
 
-    public nonisolated static func _makeScene(modifier: _GraphValue<TransformSceneListModifier>, inputs: _SceneInputs) -> _SceneOutputs {
+    public nonisolated static func _makeScene(
+        modifier: _GraphValue<TransformSceneListModifier>,
+        inputs: _SceneInputs,
+        body: (_Graph, _SceneInputs) -> _SceneOutputs
+    ) -> _SceneOutputs {
         fatalError()
     }
 }
