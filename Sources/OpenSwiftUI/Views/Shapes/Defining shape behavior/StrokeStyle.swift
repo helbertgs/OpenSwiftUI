@@ -13,22 +13,22 @@ import Foundation
     // MARK: - Setting stroke style properties
     
     /// The width of the stroked path.
-    public let lineWidth: Double
+    public var lineWidth: Double
 
     /// The endpoint style of a line.
-    public let lineCap: LineCap
+    public var lineCap: LineCap
 
     /// The join type of a line.
-    public let lineJoin: LineJoin
+    public var lineJoin: LineJoin
 
     /// A threshold used to determine whether to use a bevel instead of a miter at a join.
-    public let miterLimit: Double
+    public var miterLimit: Double
 
     /// The lengths of painted and unpainted segments used to make a dashed line.
-    public let dash: [Double]
+    public var dash: [Double]
 
     /// How far into the dash pattern the line starts.
-    public let dashPhase: Double
+    public var dashPhase: Double
 
     // MARK: - 
 

@@ -1,698 +1,598 @@
 import Foundation
+import Synchronization
 @_exported import OpenSpatial
 
+/// Process-wide counter that hands out `Path` identity tokens.
+private let pathTokenCounter = Atomic<Int>(0)
+
 /// The outline of a 2D shape.
+///
+/// A path is stored as two flat arrays (element kinds and points), so appending an element is O(1).
+/// Every mutation gives the path a new identity ``token``. Copies share the token until one of them changes,
+/// which lets caches key on a path without comparing its geometry.
 public struct Path : Equatable, Sendable {
+
+    // MARK: - Storage
+
+    /// The kind of one stored element. `move` and `line` use one point, `quadCurve` two (control, end),
+    /// `curve` three (control 1, control 2, end) and `close` none.
+    package enum Kind : UInt8, Sendable {
+        case move, line, quadCurve, curve, close
+
+        var pointCount: Int {
+            switch self {
+                case .move, .line: 1
+                case .quadCurve: 2
+                case .curve: 3
+                case .close: 0
+            }
+        }
+    }
+
+    package private(set) var kinds: [Kind] = []
+    package private(set) var points: [Point3D] = []
+
+    /// Identifies the geometry. It changes on every mutation and is shared by unmutated copies.
+    package private(set) var token: Int = Path.makeToken()
+
+    /// The point where the next element starts, or `nil` for an empty path.
+    public private(set) var currentPoint: Point3D?
+
+    private var subpathStart: Point3D?
+
+    private static func makeToken() -> Int {
+        pathTokenCounter.add(1, ordering: .relaxed).newValue
+    }
+
+    private mutating func didMutate() {
+        token = Path.makeToken()
+    }
 
     // MARK: - Creating a path
 
-    /// /// Creates an empty path.
-    /// 
-    /// - Parameters:
-    ///   - elements: 
-    ///   - storage: 
-    private init(elements: [Element], storage: Storage) {
-        self.elements = elements
-        self.storage = storage
-    }
-
     /// Creates an empty path.
     public init() {
-        storage = .empty
-        elements = []
+    }
+
+    /// Creates a path by running `callback` on an empty path.
+    public init(_ callback: (inout Path) -> Void) {
+        callback(&self)
+    }
+
+    /// Creates a path containing a rectangle: `move, line, line, line, close`, starting at the minimum corner.
+    public init(_ rect: Rect3D) {
+        addRect(rect)
     }
 
     /// Creates a path as an ellipse within the given rectangle.
-    /// 
-    /// This is a convenience function that creates a path of an ellipse. 
-    /// Using this convenience function is more efficient than creating a path and adding an ellipse to it.
-    /// 
-    /// The ellipse is approximated by a sequence of Bézier curves. 
-    /// Its center is the midpoint of the rectangle defined by the rect parameter. 
-    /// If the rectangle is square, then the ellipse is circular with a radius equal to one-half the width (or height) of the rectangle. 
-    /// If the rect parameter specifies a rectangular shape, then the major and minor axes of the ellipse are defined by the width and height of the rectangle.
-    /// 
-    /// The ellipse forms a complete subpath of the path—that is, the ellipse drawing starts with a move-to operation and ends with a close-subpath operation, with all moves oriented in the clockwise direction. 
-    /// If you supply an affine transform, then the constructed Bézier curves that define the ellipse are transformed before they are added to the path.
-    /// - Parameter rect: The rectangle that bounds the ellipse.
-    public init(ellipseIn rect: Rect3D) {
-        storage = .ellipse(rect)
-        elements = []
-        currentPoint = nil
-        boundingRect = rect
-        description = ""
-        // Build the elliptical subpath using four cubic Bézier curves.
-        let center = rect.center
-        let rx = rect.size.width / 2
-        let ry = rect.size.height / 2
-        let cx = center.x
-        let cy = center.y
-
-        // Control point offset for a 90° arc: k = 4/3 * tan(π/8)
-        let k = 0.5522847498307936
-        let dx = k * rx
-        let dy = k * ry
-
-        // Start at rightmost point (angle 0)
-        let start = Point3D(x: cx + rx, y: cy, z: 0)
-        elements.append(.move(to: start))
-        currentPoint = start
-
-        // Quadrant 1: (rx,0) to (0, ry)
-        elements.append(.curve(to: Point3D(x: cx, y: cy + ry, z: 0),
-                               control1: Point3D(x: cx + rx, y: cy + dy, z: 0),
-                               control2: Point3D(x: cx + dx, y: cy + ry, z: 0)))
-        // Quadrant 2: (0, ry) to (-rx, 0)
-        elements.append(.curve(to: Point3D(x: cx - rx, y: cy, z: 0),
-                               control1: Point3D(x: cx - dx, y: cy + ry, z: 0),
-                               control2: Point3D(x: cx - rx, y: cy + dy, z: 0)))
-        // Quadrant 3: (-rx, 0) to (0, -ry)
-        elements.append(.curve(to: Point3D(x: cx, y: cy - ry, z: 0),
-                               control1: Point3D(x: cx - rx, y: cy - dy, z: 0),
-                               control2: Point3D(x: cx - dx, y: cy - ry, z: 0)))
-        // Quadrant 4: (0, -ry) to (rx, 0)
-        elements.append(.curve(to: Point3D(x: cx + rx, y: cy, z: 0),
-                               control1: Point3D(x: cx + dx, y: cy - ry, z: 0),
-                               control2: Point3D(x: cx + rx, y: cy - dy, z: 0)))
-        elements.append(.closeSubpath)
-        // After close, currentPoint remains the last point (rightmost)
-        currentPoint = start
-    }
-
-    /// Creates a path containing a rounded rectangle.
-    /// 
-    /// This is a convenience function that creates a path of a rounded rectangle. 
-    /// Using this convenience function is more efficient than creating a path and adding a rounded rectangle to it.
-    /// - Parameters:
-    ///   - rect: A rectangle, specified in user space coordinates.
-    ///   - cornerRadius: The radius of all corners of the rectangle, specified in user space coordinates.
-    ///   - style: The corner style. Defaults to the continous style if not specified.
-    public init(roundedRect rect: Rect3D, cornerRadius: Double) {
-        storage = .roundedRect(rect, cornerRadius)
-        elements = []
-        currentPoint = nil
-        boundingRect = rect
-        description = ""
-        // Build rounded rectangle subpath (counter‑clockwise, starting at top‑left)
-        let minX = rect.min.x
-        let maxX = rect.max.x
-        let minY = rect.min.y
-        let maxY = rect.max.y
-        let r = min(cornerRadius, rect.size.width / 2, rect.size.height / 2)
-
-        // Start at top‑left corner after the radius (x = minX + r, y = maxY)
-        let start = Point3D(x: minX + r, y: maxY, z: 0)
-        elements.append(.move(to: start))
-        currentPoint = start
-
-        // Top edge (rightwards)
-        elements.append(.line(to: Point3D(x: maxX - r, y: maxY, z: 0)))
-
-        // Top‑right arc (90° clockwise, from 0° to 90° in user space → counter‑clockwise in default OpenSwiftUI coords)
-        addArcHelper(center: Point3D(x: maxX - r, y: maxY - r, z: 0),
-                     radius: r,
-                     startAngle: Angle2D(radians: 0),
-                     endAngle: Angle2D(radians: .pi / 2),
-                     clockwise: false) // Actually draws clockwise in user space
-
-        // Right edge (downwards)
-        elements.append(.line(to: Point3D(x: maxX, y: minY + r, z: 0)))
-
-        // Bottom‑right arc (90° clockwise, from 90° to 180°)
-        addArcHelper(center: Point3D(x: maxX - r, y: minY + r, z: 0),
-                     radius: r,
-                     startAngle: Angle2D(radians: .pi / 2),
-                     endAngle: Angle2D(radians: .pi),
-                     clockwise: false)
-
-        // Bottom edge (leftwards)
-        elements.append(.line(to: Point3D(x: minX + r, y: minY, z: 0)))
-
-        // Bottom‑left arc (90° clockwise, from 180° to 270°)
-        addArcHelper(center: Point3D(x: minX + r, y: minY + r, z: 0),
-                     radius: r,
-                     startAngle: Angle2D(radians: .pi),
-                     endAngle: Angle2D(radians: 3 * .pi / 2),
-                     clockwise: false)
-
-        // Left edge (upwards)
-        elements.append(.line(to: Point3D(x: minX, y: maxY - r, z: 0)))
-
-        // Top‑left arc (90° clockwise, from 270° to 360°)
-        addArcHelper(center: Point3D(x: minX + r, y: maxY - r, z: 0),
-                     radius: r,
-                     startAngle: Angle2D(radians: 3 * .pi / 2),
-                     endAngle: Angle2D(radians: 2 * .pi),
-                     clockwise: false)
-
-        elements.append(.closeSubpath)
-        currentPoint = start
-    }
-    
-    /// Creates a path containing a rounded rectangle.
     ///
-    /// This is a convenience function that creates a path of a rounded rectangle.
-    /// Using this convenience function is more efficient than creating a path and adding a rounded rectangle to it.
-    /// - Parameters:
-    ///   - rect: A rectangle, specified in user space coordinates.
-    ///   - cornerRadius: The radius of all corners of the rectangle, specified in user space coordinates.
-    ///   - style: The corner style. Defaults to the continous style if not specified.
+    /// The ellipse is approximated by four cubic Bézier curves and forms one closed subpath.
+    public init(ellipseIn rect: Rect3D) {
+        addEllipse(in: rect)
+    }
+
+    /// Creates a path as a rounded rectangle with a uniform corner radius.
+    public init(roundedRect rect: Rect3D, cornerRadius: Double, style: RoundedCornerStyle = .continuous) {
+        addRoundedRect(in: rect, cornerRadius: cornerRadius, style: style)
+    }
+
+    /// Creates a path as a rounded rectangle with the given corner size.
     public init(roundedRect rect: Rect3D, cornerSize: Size3D, style: RoundedCornerStyle = .continuous) {
-        self.storage = .empty
-        self.elements = []
+        addRoundedRect(in: rect, cornerSize: cornerSize, style: style)
+    }
+
+    /// Creates a path as a rounded rectangle with a different radius for each corner.
+    public init(roundedRect rect: Rect3D, cornerRadii: RectangleCornerRadii, style: RoundedCornerStyle = .continuous) {
+        addRoundedRect(in: rect, cornerRadii: cornerRadii, style: style)
     }
 
     // MARK: - Getting the path’s characteristics
 
-    /// The storage for the path's data.
-    package var storage: Storage
-
-    /// The elements that make up the path.
-    package var elements: [Element]
-
-    /// A rectangle containing all path segments.
-    /// 
-    /// This is the smallest rectangle completely enclosing all points in the path but not including control points for Bézier curves.
-    public var boundingRect: Rect3D = .zero
-    
-    /// Returns true if the path contains a specified point.
-    /// 
-    /// If eoFill is true, this method uses the even-odd rule to define which points are inside the path. 
-    /// Otherwise, it uses the non-zero rule.
-    public func contains(_ point: Point3D, eoFill: Bool = false) -> Bool {
-        // Implement ray casting for paths with lines and cubic curves.
-        // For curves, we approximate each curve with a series of line segments.
-        // This is a simplified implementation; it may be slow for complex paths.
-        guard !elements.isEmpty else { return false }
-        var crossings = 0
-        var currentStart: Point3D? = nil
-        var previousPoint: Point3D? = nil
-        var subpathPoints: [Point3D] = []
-
-        for element in elements {
-            switch element {
-            case .move(to: let pt):
-                currentStart = pt
-                previousPoint = pt
-                subpathPoints.append(pt)
-            case .line(to: let pt):
-                if let prev = previousPoint {
-                    if intersectRaySegment(point: point, p1: prev, p2: pt) {
-                        crossings += 1
-                    }
-                }
-                previousPoint = pt
-                subpathPoints.append(pt)
-            case .curve(to: let end, control1: let c1, control2: let c2):
-                // Approximate curve with segments
-                let segments = 20
-                let pts = bezierPoints(start: previousPoint!, c1: c1, c2: c2, end: end, segments: segments)
-                for i in 0..<(pts.count - 1) {
-                    if intersectRaySegment(point: point, p1: pts[i], p2: pts[i+1]) {
-                        crossings += 1
-                    }
-                }
-                previousPoint = end
-                subpathPoints.append(end)
-            case .quadCurve(to: let end, control: let c):
-                let segments = 20
-                let pts = quadBezierPoints(start: previousPoint!, control: c, end: end, segments: segments)
-                for i in 0..<(pts.count - 1) {
-                    if intersectRaySegment(point: point, p1: pts[i], p2: pts[i+1]) {
-                        crossings += 1
-                    }
-                }
-                previousPoint = end
-                subpathPoints.append(end)
-            case .closeSubpath:
-                if let start = currentStart, let prev = previousPoint {
-                    if intersectRaySegment(point: point, p1: prev, p2: start) {
-                        crossings += 1
-                    }
-                }
-                // Reset for next subpath
-                currentStart = nil
-                previousPoint = nil
-                subpathPoints = []
-            }
-        }
-
-        // Even‑odd rule: point is inside if odd number of crossings
-        return crossings % 2 == 1
+    /// A Boolean value that indicates whether the path contains no elements.
+    public var isEmpty: Bool {
+        kinds.isEmpty
     }
 
-    /// Returns the last point in the path, or nil if the path contains no points.
-    public var currentPoint: Point3D?
+    /// A rectangle that bounds the path: the tight bounds of every curve, not of its control points.
+    ///
+    /// An empty path returns ``Rect3D/null``.
+    public var boundingRect: Rect3D {
+        var box = Bounds()
+        var cursor = 0
+        var current = Point3D.zero
+        for kind in kinds {
+            switch kind {
+                case .move:
+                    current = points[cursor]
+                    box.include(current)
+                case .line:
+                    box.include(current)
+                    current = points[cursor]
+                    box.include(current)
+                case .quadCurve:
+                    let control = points[cursor], end = points[cursor + 1]
+                    box.include(current)
+                    box.include(end)
+                    for t in Path.quadExtrema(current.x, control.x, end.x) + Path.quadExtrema(current.y, control.y, end.y) {
+                        box.include(Path.quadPoint(current, control, end, t))
+                    }
+                    current = end
+                case .curve:
+                    let c1 = points[cursor], c2 = points[cursor + 1], end = points[cursor + 2]
+                    box.include(current)
+                    box.include(end)
+                    for t in Path.cubicExtrema(current.x, c1.x, c2.x, end.x) + Path.cubicExtrema(current.y, c1.y, c2.y, end.y) {
+                        box.include(Path.cubicPoint(current, c1, c2, end, t))
+                    }
+                    current = end
+                case .close:
+                    break
+            }
+            cursor += kind.pointCount
+        }
+        return box.rect
+    }
 
-    /// A description of the path that may be used to recreate the path via init?(_:).
-    public var description: String = ""
+    /// A textual representation of the path, in PostScript-like operators (`m`, `l`, `q`, `c`, `h`).
+    public var description: String {
+        var parts: [String] = []
+        forEach { element in
+            switch element {
+                case .move(to: let p): parts.append("\(p.x) \(p.y) m")
+                case .line(to: let p): parts.append("\(p.x) \(p.y) l")
+                case .quadCurve(to: let p, control: let c): parts.append("\(c.x) \(c.y) \(p.x) \(p.y) q")
+                case .curve(to: let p, control1: let c1, control2: let c2):
+                    parts.append("\(c1.x) \(c1.y) \(c2.x) \(c2.y) \(p.x) \(p.y) c")
+                case .closeSubpath: parts.append("h")
+            }
+        }
+        return parts.joined(separator: " ")
+    }
 
-    /// A Boolean value indicating whether the path contains zero elements.
-    public var isEmpty: Bool {
-        elements.isEmpty && storage == .empty
+    /// Returns a Boolean value that indicates whether the path contains a specified point.
+    ///
+    /// - Parameters:
+    ///   - point: The point to test.
+    ///   - eoFill: When `true`, the even-odd rule decides; otherwise the non-zero winding rule does.
+    public func contains(_ point: Point3D, eoFill: Bool = false) -> Bool {
+        var crossings = 0
+        var winding = 0
+        for polyline in PathFlattener.flatten(self, tolerance: 0.05) where polyline.points.count > 1 {
+            let polygon = polyline.points
+            for index in polygon.indices {
+                let a = polygon[index]
+                let b = polygon[(index + 1) % polygon.count]
+                if Path.isOnSegment(point, a, b) { return true }
+                if (a.y > point.y) != (b.y > point.y) {
+                    let x = a.x + (point.y - a.y) * (b.x - a.x) / (b.y - a.y)
+                    if point.x < x {
+                        crossings += 1
+                        winding += b.y > a.y ? 1 : -1
+                    }
+                }
+            }
+        }
+        return eoFill ? !crossings.isMultiple(of: 2) : winding != 0
     }
 
     // MARK: - Drawing a path
 
     /// Begins a new subpath at the specified point.
-    /// 
-    /// The specified point becomes the start point of a new subpath. 
-    /// The current point is set to this start point.
-    /// - Parameter end: The point, in user space coordinates, at which to start a new subpath.
     public mutating func move(to end: Point3D) {
-        elements.append(.move(to: end))
-        currentPoint = end
-        updateBoundingRect()
-        makeCustom()
-    }
-
-    /// Adds an arc of a circle to the path, specified with a radius and angles.
-    /// 
-    /// This method calculates starting and ending points using the radius and angles you specify, uses a sequence of cubic Bézier curves to approximate a segment of a circle between those points, and then appends those curves to the path.
-    /// 
-    /// The clockwise parameter determines the direction in which the arc is created; the actual direction of the final path is dependent on the transform parameter and the current transform of a context where the path is drawn. 
-    /// However, because OpenSwiftUI by default uses a vertically-flipped coordinate system (with the origin in the top-left of the view), specifying a clockwise arc results in a counterclockwise arc after the transformation is applied.
-    /// 
-    /// If the path ends with an unclosed subpath, this method adds a line connecting the current point to the starting point of the arc. 
-    /// If there is no unclosed subpath, this method creates a new subpath whose starting point is the starting point of the arc. 
-    /// The ending point of the arc becomes the new current point of the path.
-    /// - Parameters:
-    ///   - center: The center of the arc, in user space coordinates.
-    ///   - radius: The radius of the arc, in user space coordinates.
-    ///   - startAngle: The angle to the starting point of the arc, measured from the positive x-axis.
-    ///   - endAngle: The angle to the end point of the arc, measured from the positive x-axis.
-    ///   - clockwise: True to make a clockwise arc; false to make a counterclockwise arc.
-    ///   - transform: An affine transform to apply to the arc before adding to the path. Defaults to the identity transform if not specified.
-    public mutating func addArc(center: Point3D, radius: Double, startAngle: Angle2D, endAngle: Angle2D, clockwise: Bool, transform: AffineTransform3D = .identity) {
-        let start = center + Point3D(x: radius * cos(startAngle.radians), y: radius * sin(startAngle.radians), z: 0)
-        let transformedStart = start.applying(transform)
-
-        // If no current subpath, move to start
-        if currentPoint == nil {
-            move(to: transformedStart)
+        if kinds.last == .move {
+            points[points.count - 1] = end
         } else {
-            // Add line from current point to start
-            addLine(to: transformedStart, transform: .identity) // already transformed
+            kinds.append(.move)
+            points.append(end)
         }
-
-        // Approximate arc with cubic Béziers
-        let angleSpan = endAngle.radians - startAngle.radians
-        let absSpan = abs(angleSpan)
-        let steps = Int(ceil(absSpan / (.pi / 2)))
-        let stepAngle = angleSpan / Double(steps)
-        var currentAngle = startAngle.radians
-        // var currentPt = transformedStart
-
-        for _ in 0..<steps {
-            let nextAngle = currentAngle + stepAngle
-            let nextPt = (center + Point3D(x: radius * cos(nextAngle), y: radius * sin(nextAngle), z: 0)).applying(transform)
-            // Calculate control points for a cubic Bézier approximating this arc segment
-            let (cp1, cp2) = bezierControlPointsForArc(center: center, radius: radius, startAngle: currentAngle, endAngle: nextAngle, clockwise: clockwise)
-            let transformedCp1 = cp1.applying(transform)
-            let transformedCp2 = cp2.applying(transform)
-            elements.append(.curve(to: nextPt, control1: transformedCp1, control2: transformedCp2))
-            currentPoint = nextPt
-            currentAngle = nextAngle
-        }
-
-        updateBoundingRect()
-        makeCustom()
-    }
-
-    /// Adds an arc of a circle to the path, specified with a radius and two tangent lines.
-    /// 
-    /// This method calculates two tangent lines—the first from the current point to the tangent1End point, and the second from the tangent1End point to the tangent2End point—then calculates the start and end points for a circular arc of the specified radius such that the arc is tangent to both lines. 
-    /// Finally, this method approximates that arc with a sequence of cubic Bézier curves and appends those curves to the path.
-    /// 
-    /// If the starting point of the arc (that is, the point where a circle of the specified radius must meet the first tangent line in order to also be tangent to the second line) is not the current point, this method appends a straight line segment from the current point to the starting point of the arc.
-    /// 
-    /// The ending point of the arc (that is, the point where a circle of the specified radius must meet the second tangent line in order to also be tangent to the first line) becomes the new current point of the path.
-    /// - Parameters:
-    ///   - tangent1End: The end point, in user space coordinates, for the first tangent line to be used in constructing the arc. (The start point for this tangent line is the path’s current point.)
-    ///   - tangent2End: The end point, in user space coordinates, for the second tangent line to be used in constructing the arc. (The start point for this tangent line is the tangent1End point.)
-    ///   - radius: The radius of the arc, in user space coordinates.
-    ///   - transform: An affine transform to apply to the arc before adding to the path. Defaults to the identity transform if not specified.
-    public mutating func addArc(tangent1End: Point3D, tangent2End: Point3D, radius: Double, transform: AffineTransform3D = .identity) {
-        guard let _ = currentPoint else { return }
-        let p2 = tangent1End.applying(transform)
-        let p3 = tangent2End.applying(transform)
-
-        addLine(to: p2, transform: .identity)
-        addLine(to: p3, transform: .identity)
-
-        makeCustom()
-    }
-
-    /// Adds a cubic Bézier curve to the path, with the specified end point and control points.
-    /// 
-    /// This method constructs a curve starting from the path’s current point and ending at the specified end point, with curvature defined by the two control points. 
-    /// After this method appends that curve to the current path, the end point of the curve becomes the path’s current point.
-    /// - Parameters:
-    ///   - end: 
-    ///   - control1: The first control point of the curve, in user space coordinates.
-    ///   - control2: The first control point of the curve, in user space coordinates.
-    public mutating func addCurve(to end: Point3D, control1: Point3D, control2: Point3D) {
-        elements.append(.curve(to: end, control1: control1, control2: control2))
         currentPoint = end
-        updateBoundingRect()
-        makeCustom()
-    }
-
-    /// Adds an ellipse that fits inside the specified rectangle to the path.
-    /// 
-    /// The ellipse is approximated by a sequence of Bézier curves. 
-    /// Its center is the midpoint of the rectangle defined by the rect parameter. 
-    /// If the rectangle is square, then the ellipse is circular with a radius equal to one-half the width (or height) of the rectangle. 
-    /// If the rect parameter specifies a rectangular shape, then the major and minor axes of the ellipse are defined by the width and height of the rectangle.
-    /// 
-    /// The ellipse forms a complete subpath of the path— that is, the ellipse drawing starts with a move-to operation and ends with a close-subpath operation, with all moves oriented in the clockwise direction.
-    /// - Parameters:
-    ///   - rect: A rectangle that defines the area for the ellipse to fit in.
-    ///   - transform: An affine transform to apply to the ellipse before adding to the path. Defaults to the identity transform if not specified.
-    public mutating func addEllipse(in rect: Rect3D, transform: AffineTransform3D = .identity) {
-        // Similar to init(ellipseIn:), but add to existing path
-        let center = rect.center
-        let rx = rect.size.width / 2
-        let ry = rect.size.height / 2
-        let cx = center.x
-        let cy = center.y
-        let k = 0.5522847498307936
-        let dx = k * rx
-        let dy = k * ry
-
-        let start = Point3D(x: cx + rx, y: cy, z: 0).applying(transform)
-        
-        if currentPoint == nil { move(to: start) } 
-        else { addLine(to: start, transform: .identity) }
-
-        let pts: [(to: Point3D, c1: Point3D, c2: Point3D)] = [
-            (Point3D(x: cx, y: cy + ry, z: 0), Point3D(x: cx + rx, y: cy + dy, z: 0), Point3D(x: cx + dx, y: cy + ry, z: 0)),
-            (Point3D(x: cx - rx, y: cy, z: 0), Point3D(x: cx - dx, y: cy + ry, z: 0), Point3D(x: cx - rx, y: cy + dy, z: 0)),
-            (Point3D(x: cx, y: cy - ry, z: 0), Point3D(x: cx - rx, y: cy - dy, z: 0), Point3D(x: cx - dx, y: cy - ry, z: 0)),
-            (Point3D(x: cx + rx, y: cy, z: 0), Point3D(x: cx + dx, y: cy - ry, z: 0), Point3D(x: cx + rx, y: cy - dy, z: 0))
-        ]
-
-        for (to, c1, c2) in pts {
-            let toT = to.applying(transform)
-            let c1T = c1.applying(transform)
-            let c2T = c2.applying(transform)
-            elements.append(.curve(to: toT, control1: c1T, control2: c2T))
-        }
-
-        elements.append(.closeSubpath)
-        currentPoint = start
-        updateBoundingRect()
-        makeCustom()
+        subpathStart = end
+        didMutate()
     }
 
     /// Appends a straight line segment from the current point to the specified point.
-    /// 
-    /// After adding the line segment, the current point is set to the endpoint of the line segment.
-    /// - Parameters:
-    ///   - end: The location, in user space coordinates, for the end of the new line segment.
-    ///   - transform: An affine transform to apply to the points before adding to the path. Defaults to the identity transform if not specified.
+    ///
+    /// Without a current point, the line starts a subpath at `end`, as `CGPath` does.
     public mutating func addLine(to end: Point3D, transform: AffineTransform3D = .identity) {
-        let transformed = end.applying(transform)
-        elements.append(.line(to: transformed))
-        currentPoint = transformed
-        updateBoundingRect()
-        makeCustom()
+        let end = transform.apply(to: end)
+        guard currentPoint != nil else {
+            move(to: end)
+            return
+        }
+        beginSegment(fallbackStart: end)
+        kinds.append(.line)
+        points.append(end)
+        currentPoint = end
+        didMutate()
     }
 
-    /// Adds a sequence of connected straight-line segments to the path.
-    /// 
-    /// Calling this convenience method is equivalent to applying the transform to all points in the array, then calling the ``move(to:)`` method with the first value in the points array, then calling the ``addLine(to:)`` method for each subsequent point until the array is exhausted. 
-    /// After calling this method, the path’s current point is the last point in the array.
-    /// - Parameters:
-    ///   - lines: An array of values that specify the start and end points of the line segments to draw. Each point in the array specifies a position in user space. The first point in the array specifies the initial starting point.
-    ///   - transform: An affine transform to apply to the points before adding to the path. Defaults to the identity transform if not specified.
+    /// Adds a sequence of connected straight line segments.
     public mutating func addLines(_ lines: [Point3D], transform: AffineTransform3D = .identity) {
-        guard !lines.isEmpty else { return }
-        let transformed = lines.map { $0.applying(transform) }
-        move(to: transformed.first!)
-        for pt in transformed.dropFirst() {
-            addLine(to: pt, transform: .identity) // already transformed
+        guard let first = lines.first else { return }
+        move(to: transform.apply(to: first))
+        for point in lines.dropFirst() {
+            addLine(to: point, transform: transform)
         }
-        // currentPoint already set by last addLine
-        updateBoundingRect()
-        makeCustom()
-    }
-
-    /// Appends another path value to this path.
-    /// 
-    /// If the path parameter is a non-empty empty path, its elements are appended in order to this path. 
-    /// Afterward, the start point and current point of this path are those of the last subpath in the path parameter.
-    /// - Parameters:
-    ///   - path: The path to add.
-    ///   - transform: An affine transform to apply to the path parameter before adding to this path. Defaults to the identity transform if not specified.
-    public mutating func addPath(_ path: Path, transform: AffineTransform3D = .identity) {
-        for element in path.elements {
-            switch element {
-            case .move(to: let pt):
-                move(to: pt.applying(transform))
-            case .line(to: let pt):
-                addLine(to: pt.applying(transform), transform: .identity)
-            case .curve(to: let end, control1: let c1, control2: let c2):
-                addCurve(to: end.applying(transform),
-                         control1: c1.applying(transform),
-                         control2: c2.applying(transform))
-            case .quadCurve(to: let end, control: let c):
-                addQuadCurve(to: end.applying(transform), control: c.applying(transform))
-            case .closeSubpath:
-                closeSubpath()
-            }
-        }
-
-        updateBoundingRect()
-        makeCustom()
     }
 
     /// Adds a quadratic Bézier curve to the path, with the specified end point and control point.
-    /// 
-    /// This method constructs a curve starting from the path’s current point and ending at the specified end point, with curvature defined by the control point. 
-    /// After this method appends that curve to the current path, the end point of the curve becomes the path’s current point.
-    /// - Parameters:
-    ///   - end: 
-    ///   - control: The control point of the curve, in user space coordinates.
     public mutating func addQuadCurve(to end: Point3D, control: Point3D) {
-        elements.append(.quadCurve(to: end, control: control))
+        beginSegment(fallbackStart: control)
+        kinds.append(.quadCurve)
+        points.append(control)
+        points.append(end)
         currentPoint = end
-        updateBoundingRect()
-        makeCustom()
+        didMutate()
     }
 
-    /// Adds a rectangular subpath to the path.
-    /// 
-    /// This is a convenience function that adds a rectangle to a path, starting by moving to the bottom-left corner and then adding lines counter-clockwise to create a rectangle, closing the subpath.
-    /// - Parameters:
-    ///   - rect: A rectangle, specified in user space coordinates.
-    ///   - transform: An affine transform to apply to the rectangle before adding to the path. Defaults to the identity transform if not specified.
-    public mutating func addRect(_ rect: Rect3D, transform: AffineTransform3D = .identity) {
-        let corners = [
-            rect.origin,
-            Point3D(x: rect.max.x, y: rect.min.y, z: 0),
-            Point3D(x: rect.max.x, y: rect.max.y, z: 0),
-            Point3D(x: rect.min.x, y: rect.max.y, z: 0)
-        ].map { $0.applying(transform) }
-
-        move(to: corners[0])
-        addLine(to: corners[1], transform: .identity)
-        addLine(to: corners[2], transform: .identity)
-        addLine(to: corners[3], transform: .identity)
-        closeSubpath()
-
-        updateBoundingRect()
-        makeCustom()
+    /// Adds a cubic Bézier curve to the path, with the specified end point and control points.
+    public mutating func addCurve(to end: Point3D, control1: Point3D, control2: Point3D) {
+        beginSegment(fallbackStart: control1)
+        kinds.append(.curve)
+        points.append(control1)
+        points.append(control2)
+        points.append(end)
+        currentPoint = end
+        didMutate()
     }
 
-    /// Adds a set of rectangular subpaths to the path.
-    /// 
-    /// Calling this convenience method is equivalent to repeatedly calling the ``addRect(_:transform:)`` method for each rectangle in the array.
-    /// - Parameters:
-    ///   - rects: An array of rectangles, specified in user space coordinates.
-    ///   - transform: An affine transform to apply to the ellipse before adding to the path. Defaults to the identity transform if not specified.
-    public mutating func addRects(_ rects: [Rect3D], transform: AffineTransform3D = .identity) {
-        for rect in rects { addRect(rect, transform: transform) }
-
-        updateBoundingRect()
-        makeCustom()
-    }
-
-    /// Adds an arc of a circle to the path, specified with a radius and a difference in angle.
-    /// 
-    /// This method calculates starting and ending points using the radius and angles you specify, uses a sequence of cubic Bézier curves to approximate a segment of a circle between those points, and then appends those curves to the path.
-    /// 
-    /// The delta parameter determines both the length of the arc the direction in which the arc is created; the actual direction of the final path is dependent on the transform parameter and the current transform of a context where the path is drawn. 
-    /// However, because OpenSwiftUI by default uses a vertically-flipped coordinate system (with the origin in the top-left of the view), specifying a clockwise arc results in a counterclockwise arc after the transformation is applied.
-    /// 
-    /// If the path ends with an unclosed subpath, this method adds a line connecting the current point to the starting point of the arc. 
-    /// If there is no unclosed subpath, this method creates a new subpath whose starting point is the starting point of the arc. 
-    /// The ending point of the arc becomes the new current point of the path.
-    /// - Parameters:
-    ///   - center: The center of the arc, in user space coordinates.
-    ///   - radius: The radius of the arc, in user space coordinates.
-    ///   - startAngle: The angle to the starting point of the arc, measured from the positive x-axis.
-    ///   - delta: The difference between the starting angle and ending angle of the arc. A positive value creates a counter- clockwise arc (in user space coordinates), and vice versa.
-    ///   - transform: An affine transform to apply to the arc before adding to the path. Defaults to the identity transform if not specified.
-    public mutating func addRelativeArc(center: Point3D, radius: Double, startAngle: Angle2D, delta: Angle2D, transform: AffineTransform3D = .identity) {
-        let endAngle = Angle2D(radians: startAngle.radians + delta.radians)
-        addArc(center: center, radius: radius, startAngle: startAngle, endAngle: endAngle, clockwise: delta.radians < 0, transform: transform)
-    }
-
-    /// Adds a rounded rectangle to the path.
-    /// 
-    /// This is a convenience function that adds a rounded rectangle to a path, starting by moving to the center of the right edge and then adding lines and curves counter-clockwise to create a rounded rectangle, closing the subpath.
-    /// - Parameters:
-    ///   - rect: A rectangle, specified in user space coordinates.
-    ///   - cornerSize: The size of the corners, specified in user space coordinates.
-    ///   - transform: An affine transform to apply to the rectangle before adding to the path. Defaults to the identity transform if not specified.
-    public mutating func addRoundedRect(in rect: Rect3D, cornerSize: Size3D, transform: AffineTransform3D = .identity) {
-        // Similar to init(roundedRect:) but with cornerSize (which may be asymmetric)
-        let rw = min(cornerSize.width, rect.size.width / 2)
-        let rh = min(cornerSize.height, rect.size.height / 2)
-        // Approximate by using the same radius for all corners (take average)
-        let r = (rw + rh) / 2
-        let rounded = Path(roundedRect: rect, cornerRadius: r)
-        addPath(rounded, transform: transform)
-    }
-
-    /// Closes and completes the current subpath.
-    /// 
-    /// Appends a line from the current point to the starting point of the current subpath and ends the subpath.
-    /// 
-    /// After closing the subpath, your application can begin a new subpath without first calling ``move(to:)``. 
-    /// In this case, a new subpath is implicitly created with a starting and current point equal to the previous subpath’s starting point.
+    /// Closes and completes the current subpath. The current point becomes the start of that subpath.
     public mutating func closeSubpath() {
-        elements.append(.closeSubpath)
-        // currentPoint remains unchanged (last point before close)
-        updateBoundingRect()
-        makeCustom()
+        guard let start = subpathStart, kinds.last != .close else { return }
+        kinds.append(.close)
+        currentPoint = start
+        didMutate()
+    }
+
+    /// Adds a rectangular subpath: `move, line, line, line, close`, from the minimum corner.
+    public mutating func addRect(_ rect: Rect3D, transform: AffineTransform3D = .identity) {
+        let rect = rect.standardized
+        let corners = [
+            Point3D(x: rect.minX, y: rect.minY), Point3D(x: rect.maxX, y: rect.minY),
+            Point3D(x: rect.maxX, y: rect.maxY), Point3D(x: rect.minX, y: rect.maxY),
+        ].map { transform.apply(to: $0) }
+        move(to: corners[0])
+        for corner in corners.dropFirst() {
+            addLine(to: corner)
+        }
+        closeSubpath()
+    }
+
+    /// Adds a sequence of rectangular subpaths.
+    public mutating func addRects(_ rects: [Rect3D], transform: AffineTransform3D = .identity) {
+        for rect in rects {
+            addRect(rect, transform: transform)
+        }
+    }
+
+    /// Adds an ellipse that fits inside the specified rectangle, as one closed subpath.
+    public mutating func addEllipse(in rect: Rect3D, transform: AffineTransform3D = .identity) {
+        let rect = rect.standardized
+        let rx = rect.size.width / 2, ry = rect.size.height / 2
+        let cx = rect.midX, cy = rect.midY
+        let dx = Path.kappa * rx, dy = Path.kappa * ry
+        func point(_ x: Double, _ y: Double) -> Point3D { transform.apply(to: Point3D(x: x, y: y)) }
+        move(to: point(cx + rx, cy))
+        addCurve(to: point(cx, cy + ry), control1: point(cx + rx, cy + dy), control2: point(cx + dx, cy + ry))
+        addCurve(to: point(cx - rx, cy), control1: point(cx - dx, cy + ry), control2: point(cx - rx, cy + dy))
+        addCurve(to: point(cx, cy - ry), control1: point(cx - rx, cy - dy), control2: point(cx - dx, cy - ry))
+        addCurve(to: point(cx + rx, cy), control1: point(cx + dx, cy - ry), control2: point(cx + rx, cy - dy))
+        closeSubpath()
+    }
+
+    /// Adds a rounded rectangle with a uniform corner radius, clamped to half of the shorter side.
+    public mutating func addRoundedRect(in rect: Rect3D, cornerRadius: Double, style: RoundedCornerStyle = .continuous, transform: AffineTransform3D = .identity) {
+        let radius = Path.clampedRadius(cornerRadius, in: rect)
+        let radii = RectangleCornerRadii(topLeading: radius, topTrailing: radius, bottomLeading: radius, bottomTrailing: radius)
+        addRoundedRect(in: rect, cornerRadii: radii, style: style, transform: transform)
+    }
+
+    /// Adds a rounded rectangle with the given corner size. Each side of the size is clamped to half of the matching side of `rect`.
+    ///
+    /// `style` is accepted for API parity: `.continuous` currently uses the same quarter-ellipse as `.circular`.
+    public mutating func addRoundedRect(in rect: Rect3D, cornerSize: Size3D, style: RoundedCornerStyle = .continuous, transform: AffineTransform3D = .identity) {
+        let rect = rect.standardized
+        let cw = min(max(cornerSize.width, 0), rect.size.width / 2)
+        let ch = min(max(cornerSize.height, 0), rect.size.height / 2)
+        addRoundedRect(standardized: rect, widths: (cw, cw, cw, cw), heights: (ch, ch, ch, ch), transform: transform)
+    }
+
+    /// Adds a rounded rectangle with a different radius for each corner.
+    ///
+    /// Radii that overlap on one side are scaled down proportionally, as CSS does.
+    public mutating func addRoundedRect(in rect: Rect3D, cornerRadii: RectangleCornerRadii, style: RoundedCornerStyle = .continuous, transform: AffineTransform3D = .identity) {
+        let rect = rect.standardized
+        let tl = max(cornerRadii.topLeading, 0), tr = max(cornerRadii.topTrailing, 0)
+        let bl = max(cornerRadii.bottomLeading, 0), br = max(cornerRadii.bottomTrailing, 0)
+        var factor = 1.0
+        for (sum, side) in [(tl + tr, rect.size.width), (bl + br, rect.size.width), (tl + bl, rect.size.height), (tr + br, rect.size.height)] where sum > side {
+            factor = min(factor, side / sum)
+        }
+        let r = (tl * factor, tr * factor, br * factor, bl * factor)
+        addRoundedRect(standardized: rect, widths: r, heights: r, transform: transform)
+    }
+
+    /// Adds an arc of a circle. Angles go from +x toward +y, and `clockwise` keeps its CoreGraphics meaning:
+    /// on a y-down screen, `clockwise: true` turns counter-clockwise visually.
+    ///
+    /// If the path has a current point, a line is added to the start of the arc.
+    public mutating func addArc(center: Point3D, radius: Double, startAngle: Angle2D, endAngle: Angle2D, clockwise: Bool, transform: AffineTransform3D = .identity) {
+        let start = startAngle.radians, end = endAngle.radians
+        guard center.x.isFinite, center.y.isFinite, radius.isFinite, start.isFinite, end.isFinite else { return }
+        let radius = abs(radius)
+        let sweep = Path.arcSweep(from: start, to: end, clockwise: clockwise)
+        addArc(center: center, radius: radius, start: start, sweep: sweep, transform: transform)
+    }
+
+    /// Adds an arc starting at `startAngle` and turning by `delta` (positive turns +x toward +y).
+    public mutating func addRelativeArc(center: Point3D, radius: Double, startAngle: Angle2D, delta: Angle2D, transform: AffineTransform3D = .identity) {
+        let start = startAngle.radians, delta = delta.radians
+        guard center.x.isFinite, center.y.isFinite, radius.isFinite, start.isFinite, delta.isFinite else { return }
+        addArc(center: center, radius: abs(radius), start: start, sweep: delta, transform: transform)
+    }
+
+    /// Adds an arc of a circle tangent to the lines from the current point to `tangent1End` and from `tangent1End` to `tangent2End`.
+    ///
+    /// Collinear points, or a radius of 0, add a straight line to `tangent1End`.
+    public mutating func addArc(tangent1End: Point3D, tangent2End: Point3D, radius: Double, transform: AffineTransform3D = .identity) {
+        guard radius.isFinite, tangent1End.x.isFinite, tangent1End.y.isFinite, tangent2End.x.isFinite, tangent2End.y.isFinite else { return }
+        guard var start = currentPoint else {
+            addLine(to: tangent1End, transform: transform)
+            return
+        }
+        if let inverse = transform.inverted() {
+            start = inverse.apply(to: start)
+        }
+        let incoming = Point3D(x: tangent1End.x - start.x, y: tangent1End.y - start.y)
+        let outgoing = Point3D(x: tangent2End.x - tangent1End.x, y: tangent2End.y - tangent1End.y)
+        let incomingLength = hypot(incoming.x, incoming.y)
+        let outgoingLength = hypot(outgoing.x, outgoing.y)
+        guard incomingLength > Double.ulpOfOne, outgoingLength > Double.ulpOfOne else {
+            addLine(to: tangent1End, transform: transform)
+            return
+        }
+        let first = Point3D(x: -incoming.x / incomingLength, y: -incoming.y / incomingLength)
+        let second = Point3D(x: outgoing.x / outgoingLength, y: outgoing.y / outgoingLength)
+        let dot = first.x * second.x + first.y * second.y
+        let cross = first.x * second.y - first.y * second.x
+        let angle = atan2(abs(cross), dot)
+        let radius = abs(radius)
+        guard radius > 0, angle > 1e-10, abs(.pi - angle) > 1e-10 else {
+            addLine(to: tangent1End, transform: transform)
+            return
+        }
+        let distance = radius / tan(angle / 2)
+        let tangentStart = Point3D(x: tangent1End.x + first.x * distance, y: tangent1End.y + first.y * distance)
+        let tangentEnd = Point3D(x: tangent1End.x + second.x * distance, y: tangent1End.y + second.y * distance)
+        let bisector = hypot(first.x + second.x, first.y + second.y)
+        guard bisector > Double.ulpOfOne else {
+            addLine(to: tangent1End, transform: transform)
+            return
+        }
+        let centerDistance = radius / sin(angle / 2)
+        let center = Point3D(
+            x: tangent1End.x + (first.x + second.x) / bisector * centerDistance,
+            y: tangent1End.y + (first.y + second.y) / bisector * centerDistance
+        )
+        addArc(
+            center: center, radius: radius,
+            startAngle: Angle2D(radians: atan2(tangentStart.y - center.y, tangentStart.x - center.x)),
+            endAngle: Angle2D(radians: atan2(tangentEnd.y - center.y, tangentEnd.x - center.x)),
+            clockwise: cross > 0, transform: transform
+        )
+    }
+
+    /// Appends another path, transformed by `transform`.
+    public mutating func addPath(_ path: Path, transform: AffineTransform3D = .identity) {
+        guard !path.isEmpty else { return }
+        var cursor = 0
+        for kind in path.kinds {
+            let count = kind.pointCount
+            let p = (0..<count).map { transform.apply(to: path.points[cursor + $0]) }
+            switch kind {
+                case .move: move(to: p[0])
+                case .line: addLine(to: p[0])
+                case .quadCurve: addQuadCurve(to: p[1], control: p[0])
+                case .curve: addCurve(to: p[2], control1: p[0], control2: p[1])
+                case .close: closeSubpath()
+            }
+            cursor += count
+        }
+    }
+
+    // MARK: - Transforming a path
+
+    /// Returns a path with every point transformed. Curves stay curves.
+    public func applying(_ transform: AffineTransform3D) -> Path {
+        var copy = Path()
+        copy.kinds = kinds
+        copy.points = points.map { transform.apply(to: $0) }
+        copy.currentPoint = currentPoint.map { transform.apply(to: $0) }
+        copy.subpathStart = subpathStart.map { transform.apply(to: $0) }
+        return copy
+    }
+
+    /// Returns a path moved by `dx` and `dy`.
+    public func offsetBy(dx: Double, dy: Double) -> Path {
+        applying(.translation(x: dx, y: dy))
+    }
+
+    /// Returns the outline of this path stroked with `style`, to be filled with the non-zero rule.
+    ///
+    /// A line width of 0, or a negative or non-finite one, returns an empty path.
+    public func strokedPath(_ style: StrokeStyle) -> Path {
+        Stroker.Cache.shared.outline(of: self, style: style)
     }
 
     // MARK: - Operating over path elements
 
-    /// Calls body with each element in the path.
+    /// Calls `body` with each element of the path, in insertion order.
     public func forEach(_ body: (Path.Element) -> Void) {
-        elements.forEach(body)
+        var cursor = 0
+        for kind in kinds {
+            switch kind {
+                case .move: body(.move(to: points[cursor]))
+                case .line: body(.line(to: points[cursor]))
+                case .quadCurve: body(.quadCurve(to: points[cursor + 1], control: points[cursor]))
+                case .curve: body(.curve(to: points[cursor + 2], control1: points[cursor], control2: points[cursor + 1]))
+                case .close: body(.closeSubpath)
+            }
+            cursor += kind.pointCount
+        }
+    }
+
+    /// The elements of the path, in insertion order.
+    package var elements: [Element] {
+        var result: [Element] = []
+        result.reserveCapacity(kinds.count)
+        forEach { result.append($0) }
+        return result
+    }
+
+    // MARK: - Equatable
+
+    public static func == (lhs: Path, rhs: Path) -> Bool {
+        lhs.token == rhs.token || (lhs.kinds == rhs.kinds && lhs.points == rhs.points)
     }
 }
 
+// MARK: - Building blocks
+
 extension Path {
 
-    private mutating func makeCustom() {
-        // When the path is modified, switch to generic storage.
-        // Use a copy to avoid reference cycles.
-        storage = .path(PathBox(Path(elements: elements, storage: .empty)))
+    /// 4/3 · tan(π/8): the control point offset of a quarter-circle cubic.
+    fileprivate static let kappa = 0.5522847498307936
+
+    fileprivate static func clampedRadius(_ radius: Double, in rect: Rect3D) -> Double {
+        let rect = rect.standardized
+        return min(max(radius, 0), min(rect.size.width, rect.size.height) / 2)
     }
 
-    private mutating func updateBoundingRect() {
-        // Compute bounding box of all points (including control points for curves)
-        var minX = Double.infinity, minY = Double.infinity, maxX = -Double.infinity, maxY = -Double.infinity
-        for element in elements {
-            switch element {
-            case .move(to: let pt),
-                 .line(to: let pt):
-                updateBoundingBox(point: pt, minX: &minX, minY: &minY, maxX: &maxX, maxY: &maxY)
-            case .curve(to: let end, control1: let c1, control2: let c2):
-                updateBoundingBox(point: end, minX: &minX, minY: &minY, maxX: &maxX, maxY: &maxY)
-                updateBoundingBox(point: c1, minX: &minX, minY: &minY, maxX: &maxX, maxY: &maxY)
-                updateBoundingBox(point: c2, minX: &minX, minY: &minY, maxX: &maxX, maxY: &maxY)
-            case .quadCurve(to: let end, control: let c):
-                updateBoundingBox(point: end, minX: &minX, minY: &minY, maxX: &maxX, maxY: &maxY)
-                updateBoundingBox(point: c, minX: &minX, minY: &minY, maxX: &maxX, maxY: &maxY)
-            case .closeSubpath:
-                break
-            }
-        }
-        if minX.isFinite {
-            boundingRect = Rect3D(
-                origin: Point3D(x: minX, y: minY), 
-                size: Size3D(width: maxX - minX, height: maxY - minY)
-            )
-        } else {
-            boundingRect = .zero
+    /// Makes sure a curve segment has a subpath to continue.
+    ///
+    /// Without a current point a subpath is started at `fallbackStart`; after a close it is started at the closed subpath's start.
+    private mutating func beginSegment(fallbackStart: Point3D) {
+        if currentPoint == nil {
+            move(to: fallbackStart)
+        } else if kinds.last == .close, let start = subpathStart {
+            move(to: start)
         }
     }
 
-    private func updateBoundingBox(point: Point3D, minX: inout Double, minY: inout Double, maxX: inout Double, maxY: inout Double) {
-        minX = min(minX, point.x)
-        minY = min(minY, point.y)
-        maxX = max(maxX, point.x)
-        maxY = max(maxY, point.y)
+    private mutating func addRoundedRect(standardized rect: Rect3D, widths w: (tl: Double, tr: Double, br: Double, bl: Double), heights h: (tl: Double, tr: Double, br: Double, bl: Double), transform: AffineTransform3D) {
+        let minX = rect.minX, minY = rect.minY, maxX = rect.maxX, maxY = rect.maxY
+        let k = Path.kappa
+        func point(_ x: Double, _ y: Double) -> Point3D { transform.apply(to: Point3D(x: x, y: y)) }
+        func line(to x: Double, _ y: Double) {
+            let p = point(x, y)
+            if currentPoint != p { addLine(to: p) }
+        }
+        move(to: point(minX + w.tl, minY))
+        line(to: maxX - w.tr, minY)
+        if w.tr > 0 && h.tr > 0 {
+            addCurve(to: point(maxX, minY + h.tr), control1: point(maxX - w.tr + k * w.tr, minY), control2: point(maxX, minY + h.tr - k * h.tr))
+        }
+        line(to: maxX, maxY - h.br)
+        if w.br > 0 && h.br > 0 {
+            addCurve(to: point(maxX - w.br, maxY), control1: point(maxX, maxY - h.br + k * h.br), control2: point(maxX - w.br + k * w.br, maxY))
+        }
+        line(to: minX + w.bl, maxY)
+        if w.bl > 0 && h.bl > 0 {
+            addCurve(to: point(minX, maxY - h.bl), control1: point(minX + w.bl - k * w.bl, maxY), control2: point(minX, maxY - h.bl + k * h.bl))
+        }
+        if h.tl > 0 { line(to: minX, minY + h.tl) } // otherwise the left edge already ends at the start point
+        if w.tl > 0 && h.tl > 0 {
+            addCurve(to: point(minX + w.tl, minY), control1: point(minX, minY + h.tl - k * h.tl), control2: point(minX + w.tl - k * w.tl, minY))
+        }
+        closeSubpath()
     }
 
-    // Helper to add an arc (used in roundedRect init)
-    private mutating func addArcHelper(center: Point3D, radius: Double, startAngle: Angle2D, endAngle: Angle2D, clockwise: Bool) {
-        let end = center + Point3D(x: radius * cos(endAngle.radians), y: radius * sin(endAngle.radians), z: 0)
-        let angleSpan = endAngle.radians - startAngle.radians
-        let absSpan = abs(angleSpan)
-        let steps = Int(ceil(absSpan / (.pi / 2)))
-        let stepAngle = angleSpan / Double(steps)
-        var currentAngle = startAngle.radians
+    private mutating func addArc(center: Point3D, radius: Double, start: Double, sweep: Double, transform: AffineTransform3D) {
+        func onCircle(_ angle: Double) -> Point3D {
+            Point3D(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
+        }
+        addLine(to: onCircle(start), transform: transform)
+        guard sweep != 0, radius != 0 else { return }
+        let segmentCount = max(1, Int(ceil(abs(sweep) / (.pi / 2) - 1e-12)))
+        let step = sweep / Double(segmentCount)
+        let scale = 4.0 / 3.0 * tan(step / 4.0)
+        var from = start
+        for _ in 0..<segmentCount {
+            let to = from + step
+            let a = onCircle(from), b = onCircle(to)
+            let c1 = Point3D(x: a.x - scale * radius * sin(from), y: a.y + scale * radius * cos(from))
+            let c2 = Point3D(x: b.x + scale * radius * sin(to), y: b.y - scale * radius * cos(to))
+            addCurve(to: transform.apply(to: b), control1: transform.apply(to: c1), control2: transform.apply(to: c2))
+            from = to
+        }
+    }
 
-        for _ in 0..<steps {
-            let nextAngle = currentAngle + stepAngle
-            let nextPt = center + Point3D(x: radius * cos(nextAngle), y: radius * sin(nextAngle), z: 0)
-            let (cp1, cp2) = bezierControlPointsForArc(center: center, radius: radius, startAngle: currentAngle, endAngle: nextAngle, clockwise: clockwise)
-            elements.append(.curve(to: nextPt, control1: cp1, control2: cp2))
-            currentAngle = nextAngle
+    fileprivate static func arcSweep(from start: Double, to end: Double, clockwise: Bool) -> Double {
+        let raw = end - start
+        guard raw != 0 else { return 0 }
+        let full = 2 * Double.pi
+        guard raw.isFinite, abs(raw) < full else { return clockwise ? -full : full }
+        if clockwise { return raw > 0 ? raw - full : raw }
+        return raw < 0 ? raw + full : raw
+    }
+
+    /// A growing bounding box that starts out null.
+    private struct Bounds {
+        var minX = Double.infinity, minY = Double.infinity
+        var maxX = -Double.infinity, maxY = -Double.infinity
+
+        mutating func include(_ p: Point3D) {
+            minX = min(minX, p.x); minY = min(minY, p.y)
+            maxX = max(maxX, p.x); maxY = max(maxY, p.y)
         }
 
-        currentPoint = end
-    }
-
-    // Returns control points for a cubic Bézier arc segment (angle span < π/2)
-    private func bezierControlPointsForArc(center: Point3D, radius: Double, startAngle: Double, endAngle: Double, clockwise: Bool) -> (Point3D, Point3D) {
-        let angle = endAngle - startAngle
-        let a = startAngle
-        let k = 0.5522847498307936 // 4/3 * tan(π/8)
-        // For a unit circle, control points for segment from angle a to a+angle:
-        // cp1 = (cos(a) - k*sin(a), sin(a) + k*cos(a))
-        // cp2 = (cos(a+angle) + k*sin(a+angle), sin(a+angle) - k*cos(a+angle))
-        let cosA = cos(a), sinA = sin(a)
-        let cosB = cos(a + angle), sinB = sin(a + angle)
-        let cp1 = Point3D(x: center.x + radius * (cosA - k * sinA),
-                          y: center.y + radius * (sinA + k * cosA),
-                          z: 0)
-        let cp2 = Point3D(x: center.x + radius * (cosB + k * sinB),
-                          y: center.y + radius * (sinB - k * cosB),
-                          z: 0)
-        return (cp1, cp2)
-    }
-
-    // Helper: sample cubic Bezier points
-    private func bezierPoints(start: Point3D, c1: Point3D, c2: Point3D, end: Point3D, segments: Int) -> [Point3D] {
-        var pts: [Point3D] = []
-        for i in 0...segments {
-            let t = Double(i) / Double(segments)
-            let x = pow(1-t, 3)*start.x + 3*pow(1-t,2)*t*c1.x + 3*(1-t)*pow(t,2)*c2.x + pow(t,3)*end.x
-            let y = pow(1-t, 3)*start.y + 3*pow(1-t,2)*t*c1.y + 3*(1-t)*pow(t,2)*c2.y + pow(t,3)*end.y
-            pts.append(Point3D(x: x, y: y, z: 0))
+        var rect: Rect3D {
+            guard minX.isFinite, minY.isFinite, maxX.isFinite, maxY.isFinite else { return .null }
+            return Rect3D(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
         }
-        return pts
     }
 
-    // Helper: sample quadratic Bezier points
-    private func quadBezierPoints(start: Point3D, control: Point3D, end: Point3D, segments: Int) -> [Point3D] {
-        var pts: [Point3D] = []
-        for i in 0...segments {
-            let t = Double(i) / Double(segments)
-            let x = pow(1-t, 2)*start.x + 2*(1-t)*t*control.x + pow(t,2)*end.x
-            let y = pow(1-t, 2)*start.y + 2*(1-t)*t*control.y + pow(t,2)*end.y
-            pts.append(Point3D(x: x, y: y, z: 0))
+    fileprivate static func isOnSegment(_ p: Point3D, _ a: Point3D, _ b: Point3D) -> Bool {
+        let dx = b.x - a.x, dy = b.y - a.y
+        let cross = (p.x - a.x) * dy - (p.y - a.y) * dx
+        let tolerance = 1e-10 * max(1, max(abs(dx), abs(dy)))
+        return abs(cross) <= tolerance
+            && p.x >= min(a.x, b.x) - tolerance && p.x <= max(a.x, b.x) + tolerance
+            && p.y >= min(a.y, b.y) - tolerance && p.y <= max(a.y, b.y) + tolerance
+    }
+
+    fileprivate static func quadExtrema(_ s: Double, _ c: Double, _ e: Double) -> [Double] {
+        let denominator = s - 2 * c + e
+        guard abs(denominator) > Double.ulpOfOne else { return [] }
+        let t = (s - c) / denominator
+        return t > 0 && t < 1 ? [t] : []
+    }
+
+    fileprivate static func cubicExtrema(_ s: Double, _ c1: Double, _ c2: Double, _ e: Double) -> [Double] {
+        let a = -s + 3 * c1 - 3 * c2 + e
+        let b = 2 * (s - 2 * c1 + c2)
+        let c = c1 - s
+        if abs(a) <= Double.ulpOfOne {
+            guard abs(b) > Double.ulpOfOne else { return [] }
+            let t = -c / b
+            return t > 0 && t < 1 ? [t] : []
         }
-        return pts
+        let discriminant = b * b - 4 * a * c
+        guard discriminant >= 0 else { return [] }
+        let root = discriminant.squareRoot()
+        return [(-b + root) / (2 * a), (-b - root) / (2 * a)].filter { $0 > 0 && $0 < 1 }
     }
 
-    // Ray casting helper: check if horizontal ray from point to +infinity intersects segment p1-p2
-    private func intersectRaySegment(point: Point3D, p1: Point3D, p2: Point3D) -> Bool {
-        let (x, y) = (point.x, point.y)
-        let (x1, y1) = (p1.x, p1.y)
-        let (x2, y2) = (p2.x, p2.y)
-        // Check if segment straddles the horizontal line y
-        if (y1 > y) == (y2 > y) { return false }
-        // Compute intersection x-coordinate
-        let xIntersect = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
-        return xIntersect > x
+    fileprivate static func quadPoint(_ s: Point3D, _ c: Point3D, _ e: Point3D, _ t: Double) -> Point3D {
+        let u = 1 - t
+        return Point3D(x: u * u * s.x + 2 * u * t * c.x + t * t * e.x, y: u * u * s.y + 2 * u * t * c.y + t * t * e.y)
+    }
+
+    fileprivate static func cubicPoint(_ s: Point3D, _ c1: Point3D, _ c2: Point3D, _ e: Point3D, _ t: Double) -> Point3D {
+        let u = 1 - t
+        return Point3D(
+            x: u * u * u * s.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * e.x,
+            y: u * u * u * s.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * e.y
+        )
     }
 }

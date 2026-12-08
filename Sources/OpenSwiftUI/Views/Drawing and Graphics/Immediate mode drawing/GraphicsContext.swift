@@ -22,7 +22,7 @@ public struct GraphicsContext {
     ///   - shading: The color or pattern to use when outlining the path.
     ///   - lineWidth: The width of the stroke, which defaults to 1.
     public func stroke(_ path: Path, with shading: GraphicsContext.Shading, lineWidth: Double = 1) {
-        fatalError("not implemented yet")
+        stroke(path, with: shading, style: StrokeStyle(lineWidth: lineWidth))
     }
 
     /// Draws a path into the context with a specified stroke style.
@@ -33,7 +33,7 @@ public struct GraphicsContext {
     ///   - shading: The color or pattern to use when outlining the path.
     ///   - style: A style that indicates how to outline the path.
     public func stroke(_ path: Path, with shading: GraphicsContext.Shading, style: StrokeStyle) {
-        fatalError("not implemented yet")
+        recordStroke(path, with: shading, style: style)
     }
 
     /// Draws a path into the context and fills the outlined region.
@@ -45,7 +45,7 @@ public struct GraphicsContext {
     ///   - shading: The color or pattern to use when filling the region bounded by path.
     ///   - style: A style that indicates how to rasterize the path.
     public func fill(_ path: Path, with shading: GraphicsContext.Shading, style: FillStyle = FillStyle()) {
-        fatalError("not implemented yet")
+        recordFill(path, with: shading, style: style)
     }
 
     // MARK: - Drawing images, text, and views
@@ -115,7 +115,7 @@ public struct GraphicsContext {
 
     /// Draws a new layer, created by drawing code that you provide, into the context.
     public func drawLayer(content: (inout GraphicsContext) throws -> Void) rethrows {
-        fatalError("not implemented yet")
+        try recordLayer(content)
     }
 
     // MARK: - Resolving a drawn entity
@@ -136,7 +136,7 @@ public struct GraphicsContext {
     /// - Parameter shading: 
     /// - Returns: 
     public func resolve(_ shading: GraphicsContext.Shading) -> GraphicsContext.Shading {
-        fatalError("not implemented yet")
+        shading.resolvingEnvironment(environment)
     }
 
     /// Gets a version of a text view that’s fixed with the current values of the graphics context’s environment.
@@ -168,7 +168,7 @@ public struct GraphicsContext {
     ///   - style: A ``FillStyle`` that defines how to rasterize the shape.
     ///   - options: Clip options that tell OpenSwiftUI how to interpret the path as a clip shape. For example, you can invert the clip shape by setting the ``inverse`` option.
     public mutating func clip(to path: Path, style: FillStyle = FillStyle(), options: GraphicsContext.ClipOptions = ClipOptions()) {
-        fatalError("not implemented yet")
+        pushClip(path, style: style, options: options)
     }
 
     /// Adds a clip shape that you define in a new layer to the context’s array of clip shapes.
@@ -180,11 +180,11 @@ public struct GraphicsContext {
     ///   - options: A set of options that tell OpenSwiftUI how to interpret the clip shape. For example, you can invert the clip shape by setting the ``inverse`` option.
     ///   - content: A closure that receives as input a new ``GraphicsContext``, which represents a new transparency layer. The alpha channel of content that you draw into this context, multiplied by the opacity parameter, defines the clip shape.
     public mutating func clipToLayer(opacity: Double = 1, options: GraphicsContext.ClipOptions = ClipOptions(), content: (inout GraphicsContext) throws -> Void) rethrows {
-        fatalError("not implemented yet")
+        try pushMask(opacity: opacity, options: options, content: content)
     }
 
     /// The bounding rectangle of the intersection of all current clip shapes in the current user space.
-    public private(set) var clipBoundingRect: Rect3D = .zero
+    public var clipBoundingRect: Rect3D { computeClipBoundingRect() }
 
     // MARK: - Setting opacity and the blend mode
 
@@ -192,7 +192,9 @@ public struct GraphicsContext {
     /// 
     /// Set this value to affect the opacity of content that you subsequently draw into the context. 
     /// Changing this value has no impact on the content you previously drew into the context.
-    public var opacity: Double = 1
+    public var opacity: Double = 1 {
+        didSet { opacity = opacity.isNaN ? oldValue : min(max(opacity, 0), 1) }
+    }
 
     /// The blend mode used by drawing operations in the context.
     /// 
@@ -216,7 +218,7 @@ public struct GraphicsContext {
     ///   - filter: A graphics context filter that you create by calling one of the ``GraphicsContext.Filter`` factory methods.
     ///   - options: A set of options from ``GraphicsContext.FilterOptions`` that you can use to configure filter operations.
     public mutating func addFilter(_ filter: GraphicsContext.Filter, options: GraphicsContext.FilterOptions = FilterOptions()) {
-        fatalError("not implemented yet")
+        appendFilter(filter, options: options)
     }
 
     // MARK: - Applying transforms
@@ -232,7 +234,7 @@ public struct GraphicsContext {
     ///   - x: The amount to scale in the horizontal direction.
     ///   - y: The amount to scale in the vertical direction.
     public mutating func scaleBy(x: Double, y: Double) {
-        fatalError("not implemented yet")
+        concatenate(.scale(x: x, y: y))
     }
 
     /// Rotates subsequent drawing operations by an angle.
@@ -244,7 +246,7 @@ public struct GraphicsContext {
     /// ```
     /// - Parameter angle: The amount to rotate.
     public mutating func rotate(by angle: Angle2D) {
-        fatalError("not implemented yet")
+        concatenate(.rotation(angle))
     }
 
     /// Moves subsequent drawing operations by an amount in each dimension.
@@ -258,7 +260,7 @@ public struct GraphicsContext {
     ///   - x: The amount to move in the horizontal direction.
     ///   - y: The amount to move in the vertical direction.
     public mutating func translateBy(x: Double, y: Double) {
-        fatalError("not implemented yet")
+        concatenate(.translation(x: x, y: y))
     }
 
     /// Appends the given transform to the context’s existing transform.
@@ -270,7 +272,7 @@ public struct GraphicsContext {
     /// ```
     /// - Parameter matrix: A transform to append to the existing transform.
     public mutating func concatenate(_ matrix: AffineTransform3D) {
-        fatalError("not implemented yet")
+        transform = matrix.concatenating(transform)
     }
 
     /// The current transform matrix, defining user space coordinates.
@@ -288,12 +290,40 @@ public struct GraphicsContext {
     /// You can also access values stored in the environment for your own purposes.
     public package(set) var environment: EnvironmentValues
     
-    // MARK: - Display List
+    // MARK: - Recording state
 
-    private(set) var displayList: DisplayList
+    /// The recorder shared by every copy of this context.
+    var storage: Storage
 
-    init(displayList: DisplayList, environment: EnvironmentValues) {
-        self.displayList = displayList
+    /// The size of the drawing area, in points.
+    var size: Size3D
+
+    /// Clips and masks, in the order they were pushed. Paths are stored in the root space.
+    var clipStack: [ClipEntry] = []
+
+    /// The box that the clips leave visible, in the root space. `nil` means no clip narrows the context.
+    var clipBox: Rect3D?
+
+    /// Filters, in the order they were added.
+    var filters: [Filter] = []
+
+    /// The list recorded so far by the shared storage.
+    var displayList: DisplayList { storage.displayList }
+
+    init(storage: Storage, environment: EnvironmentValues, size: Size3D) {
+        self.storage = storage
         self.environment = environment
+        self.size = size
+    }
+
+    /// Records the drawing done by `body` and returns the resulting list.
+    static func record(
+        size: Size3D,
+        environment: EnvironmentValues = EnvironmentValues(),
+        _ body: (inout GraphicsContext) -> Void
+    ) -> DisplayList {
+        var context = GraphicsContext(storage: Storage(), environment: environment, size: size)
+        body(&context)
+        return context.displayList
     }
 }

@@ -28,7 +28,7 @@ public struct OffsetShape<Content> : Shape where Content : Shape {
     ///
     /// - Returns: A path that describes this shape.
     public func path(in rect: Rect3D) -> Path {
-        shape.path(in: rect)
+        shape.path(in: rect).offsetBy(dx: offset.width, dy: offset.height)
     }
 
     /// An indication of how to style a shape.

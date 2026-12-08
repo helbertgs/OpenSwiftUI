@@ -55,7 +55,10 @@ import Swift
     /// The gradient synthesizes its location values to evenly space the colors
     /// along the gradient.
     public init(colors: [Color]) {
-        self.stops = colors.compactMap { .init(color: $0, location: 1.0 / Double(colors.count)) }
+        let last = Double(colors.count - 1)
+        self.stops = colors.enumerated().map { index, color in
+            Gradient.Stop(color: color, location: last > 0 ? Double(index) / last : 0)
+        }
     }
 
     /// Returns a Boolean value indicating whether two values are equal.

@@ -43,7 +43,10 @@ let package = Package(
         ),
         .testTarget(
             name: "OpenSwiftUITests",
-            dependencies: ["OpenSwiftUI"]
+            dependencies: ["OpenSwiftUI"],
+            resources: [
+                .copy("Resources")
+            ]
         ),
         .executableTarget(
             name: "OpenSwiftUISample",

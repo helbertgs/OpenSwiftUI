@@ -23,7 +23,7 @@ extension Shader {
         /// `float(x)`.
         public static func float<T>(_ x: T) -> Shader.Argument where T : BinaryFloatingPoint {
             .init(
-                storage: .float(Float(x))
+                storage: .float(Double(x))
             )
         }
         
@@ -32,8 +32,8 @@ extension Shader {
         public static func float2<T>(_ x: T, _ y: T) -> Shader.Argument where T : BinaryFloatingPoint {
             .init(
                 storage: .float2(
-                    Float(x),
-                    Float(y)
+                    Double(x),
+                    Double(y)
                 )
             )
         }
@@ -43,9 +43,9 @@ extension Shader {
         public static func float3<T>(_ x: T, _ y: T, _ z: T) -> Shader.Argument where T : BinaryFloatingPoint {
             .init(
                 storage: .float3(
-                    Float(x),
-                    Float(y),
-                    Float(z)
+                    Double(x),
+                    Double(y),
+                    Double(z)
                 )
             )
         }
@@ -55,10 +55,10 @@ extension Shader {
         public static func float4<T>(_ x: T, _ y: T, _ z: T, _ w: T) -> Shader.Argument where T : BinaryFloatingPoint {
             .init(
                 storage: .float4(
-                    Float(x),
-                    Float(y),
-                    Float(z),
-                    Float(w)
+                    Double(x),
+                    Double(y),
+                    Double(z),
+                    Double(w)
                 )
             )
         }
@@ -68,8 +68,8 @@ extension Shader {
         public static func float2(_ point: Point3D) -> Shader.Argument {
             .init(
                 storage: .float2(
-                    Float(point.x),
-                    Float(point.y)
+                    point.x,
+                    point.y
                 )
             )
         }
@@ -79,8 +79,8 @@ extension Shader {
         public static func float2(_ size: Size3D) -> Shader.Argument {
             .init(
                 storage: .float2(
-                    Float(size.width),
-                    Float(size.height)
+                    size.width,
+                    size.height
                 )
             )
         }
@@ -89,13 +89,13 @@ extension Shader {
         /// `float2(vector.dx, vector.dy)`.
         public static func float2(_ vector: Vector3D) -> Shader.Argument {
             .init(
-                storage: .float2(Float(vector.x), Float(vector.y))
+                storage: .float2(vector.x, vector.y)
             )
         }
         
         /// Returns an argument value defined by the provided array of floating point numbers.
         public static func floatArray(_ array: [Float]) -> Shader.Argument {
-            .init(storage: .array(array))
+            .init(storage: .array(array.map { Double($0) }))
         }
         
         /// Returns an argument value representing the bounding rect of
@@ -128,11 +128,11 @@ extension Shader {
 
 extension Shader.Argument {
     enum Storage : Equatable, Hashable, Sendable {
-        case float(Float)
-        case float2(Float, Float)
-        case float3(Float, Float, Float)
-        case float4(Float, Float, Float, Float)
-        case array([Float])
+        case float(Double)
+        case float2(Double, Double)
+        case float3(Double, Double, Double)
+        case float4(Double, Double, Double, Double)
+        case array([Double])
         case image(Image)
         case none
     }

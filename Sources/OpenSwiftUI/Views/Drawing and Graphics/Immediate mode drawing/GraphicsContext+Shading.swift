@@ -160,14 +160,14 @@ extension GraphicsContext {
         /// - Parameter style: A ``ShapeStyle`` instance to draw with.
         /// - Returns: A shading instance filled with a shape style.
         public static func style<S>(_ style: S) -> GraphicsContext.Shading where S : ShapeStyle {
-            fatalError("not implemented yet")
+            .init(storage: .style(AnyShapeStyle(style)))
         }
 
         /// A shading instance that fills with the foreground style from the graphics context’s environment.
         public static var foreground: GraphicsContext.Shading {
             .init(
                 storage: .style(
-                    AnyShapeStyle(style: .foreground)
+                    AnyShapeStyle(ForegroundStyle())
                 )
             )
         }
@@ -244,5 +244,63 @@ extension GraphicsContext.Shading {
         case tiledImage(Image, Point3D, Rect3D, Double)
         case gradient(Gradient, GraphicsContext.GradientGeometry, GraphicsContext.GradientOptions)
         case resolved(GraphicsContext.ResolvedShading)
+    }
+}
+
+extension GraphicsContext.Shading {
+
+    /// Resolves the shading to the paint for a shape with the given bounds, in `environment`.
+    ///
+    /// - Parameter bounds: The bounds that unit-space styles (such as `LinearGradient`) map into.
+    func resolved(in bounds: Rect3D, environment: EnvironmentValues) -> GraphicsContext.ResolvedShading {
+        switch storage {
+            case .color(let color):
+                return .color(color.resolve(in: environment))
+            case .foreground:
+                return ForegroundStyle()._resolveShading(in: bounds, environment: environment)
+            case .style(let style):
+                return style._resolveShading(in: bounds, environment: environment)
+            case .levels(let levels):
+                return .levels(levels.map { $0.resolved(in: bounds, environment: environment) })
+            case .gradient(let gradient, let geometry, let options):
+                return .gradient(ResolvedGradient(gradient, options: options, in: environment), geometry, options)
+            case .shader(let shader, let rect):
+                return .shader(shader.resolve(in: environment), rect == .zero ? bounds : rect)
+            case .resolved(let resolved):
+                return resolved
+            case .meshGradient, .tiledImage:
+                // Mesh gradients are not supported yet, and tiled images arrive with the image pipeline (US-079).
+                return .color(Color.Resolved(colorSpace: .sRGBLinear, red: 0, green: 0, blue: 0, opacity: 0))
+        }
+    }
+
+    /// Fixes everything that depends on the environment, and keeps what still depends on the bounds.
+    func resolvingEnvironment(_ environment: EnvironmentValues) -> GraphicsContext.Shading {
+        switch storage {
+            case .color(let color):
+                return .init(storage: .color(Color(color.resolve(in: environment))))
+            case .foreground:
+                return ForegroundStyle().resolve(in: environment).terminalShading(in: environment)
+            case .style(let style):
+                return style.terminalShading(in: environment)
+            case .levels(let levels):
+                return .init(storage: .levels(levels.map { $0.resolvingEnvironment(environment) }))
+            case .gradient(let gradient, let geometry, let options):
+                let resolved = GraphicsContext.ResolvedShading.gradient(ResolvedGradient(gradient, options: options, in: environment), geometry, options)
+                return .init(storage: .resolved(resolved))
+            case .shader, .resolved, .meshGradient, .tiledImage:
+                return self
+        }
+    }
+}
+
+extension AnyShapeStyle {
+
+    /// The shading whose style is the terminal style reached in `environment`.
+    fileprivate func terminalShading(in environment: EnvironmentValues) -> GraphicsContext.Shading {
+        guard let terminal = storage.terminalStyle(environment: environment, depth: 0) else {
+            return .init(storage: .style(self))
+        }
+        return .init(storage: .style(AnyShapeStyle(terminal)))
     }
 }

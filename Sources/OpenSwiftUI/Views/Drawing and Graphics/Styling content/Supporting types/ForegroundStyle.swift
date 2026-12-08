@@ -6,18 +6,35 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-/// The foreground style in the current context.
+/// The foreground style in the environment.
 ///
-/// You can also use ``ShapeStyle/foreground`` to construct this style.
+/// Resolves to the style set by `foregroundStyle(_:)`, or to black, the light-scheme primary color, if none was set.
 @frozen
 public struct ForegroundStyle : ShapeStyle {
 
-    /// Creates a foreground style instance.
     @inlinable
     public init() { }
-    
-    /// Evaluate to a resolved shape style given the current `environment`.
-    public func resolve(in environment: EnvironmentValues) -> Never {
-        fatalError("not implemented yet")
+
+    /// The type of shape style this will resolve to.
+    public typealias Resolved = AnyShapeStyle
+
+    public func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
+        environment.foregroundStyle ?? AnyShapeStyle(Color.black)
+    }
+}
+
+/// The environment key that holds the current foreground style.
+struct ForegroundStyleKey : EnvironmentKey {
+    static var defaultValue: AnyShapeStyle? {
+        nil
+    }
+}
+
+extension EnvironmentValues {
+
+    /// The foreground style set by `foregroundStyle(_:)`, or `nil` for the default.
+    var foregroundStyle: AnyShapeStyle? {
+        get { self[ForegroundStyleKey.self] }
+        set { self[ForegroundStyleKey.self] = newValue }
     }
 }

@@ -43,7 +43,7 @@ public struct _StrokedShape<S> : Shape where S : Shape {
     ///   - rect: The frame of reference for describing this shape.
     /// - Returns: A path that describes this shape.
     public func path(in rect: Rect3D) -> Path {
-        shape.path(in: rect)
+        shape.path(in: rect).strokedPath(style)
     }
 
     // MARK: - Setting the role
@@ -70,5 +70,4 @@ public struct _StrokedShape<S> : Shape where S : Shape {
         shape.layoutDirectionBehavior
     }
 
-    public typealias Body = _ShapeView<_StrokedShape<S>, ForegroundStyle>
 }

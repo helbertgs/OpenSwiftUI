@@ -18,7 +18,7 @@ public struct Rectangle : Shape {
     ///
     /// - Returns: A path that describes this shape.
     public func path(in rect: Rect3D) -> Path {
-        .init(roundedRect: rect, cornerSize: .zero)
+        Path(rect)
     }
 
     /// Returns the behavior this shape should use for different layout
@@ -49,7 +49,6 @@ public struct Rectangle : Shape {
     ///
     /// When you create a custom view, Swift infers this type from your
     /// implementation of the required ``View/body-swift.property`` property.
-    public typealias Body = Never
 }
 
 extension Rectangle : InsettableShape {
@@ -68,7 +67,7 @@ extension Rectangle : InsettableShape {
         }
 
         func path(in rect: Rect3D) -> Path {
-            .init(roundedRect: rect, cornerSize: .zero)
+            Path(rect.insetBy(dx: amount, dy: amount))
         }
 
         var layoutDirectionBehavior: LayoutDirectionBehavior {
