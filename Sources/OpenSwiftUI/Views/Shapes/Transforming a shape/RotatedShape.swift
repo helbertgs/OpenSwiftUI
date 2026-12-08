@@ -31,7 +31,12 @@ public struct RotatedShape<Content> : Shape where Content : Shape {
     ///
     /// - Returns: A path that describes this shape.
     public func path(in rect: Rect3D) -> Path {
-        shape.path(in: rect)
+        let ax = rect.minX + anchor.x * rect.size.width
+        let ay = rect.minY + anchor.y * rect.size.height
+        let transform = AffineTransform3D.translation(x: -ax, y: -ay)
+            .concatenating(.rotation(angle))
+            .concatenating(.translation(x: ax, y: ay))
+        return shape.path(in: rect).applying(transform)
     }
 
     /// An indication of how to style a shape.

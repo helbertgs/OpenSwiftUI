@@ -15,8 +15,8 @@ extension GraphicsContext {
         case color(Color.Resolved)
         // case style(_ShapeStyle_Pack.Style)
         case levels([GraphicsContext.ResolvedShading])
-        case shader(Shader.ResolvedShader, Rect3D)
+        case shader(Shader.Resolved, Rect3D)
         case backdrop(Color.Resolved)
-        // case gradient(ResolvedGradient, GraphicsContext.GradientGeometry, GraphicsContext.GradientOptions)
+        case gradient(ResolvedGradient, GraphicsContext.GradientGeometry, GraphicsContext.GradientOptions)
     }
 }

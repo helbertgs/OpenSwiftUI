@@ -29,7 +29,7 @@ public struct TransformedShape<Content> : Shape where Content : Shape {
     ///
     /// - Returns: A path that describes this shape.
     public func path(in rect: Rect3D) -> Path {
-        shape.path(in: rect)
+        shape.path(in: rect).applying(transform)
     }
 
     /// An indication of how to style a shape.

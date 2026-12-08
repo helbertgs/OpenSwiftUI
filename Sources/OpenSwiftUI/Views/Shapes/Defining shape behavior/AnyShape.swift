@@ -66,6 +66,11 @@ public struct AnyShape : Shape, @unchecked Sendable {
         storage.sizeThatFits(proposal)
     }
 
+    /// The role of the wrapped shape. `Shape.role` is static, so the erased shape keeps the wrapped value here.
+    package var wrappedRole: ShapeRole {
+        storage.role
+    }
+
     // MARK: - Indicating a layout direction
 
     /// Returns the behavior this shape should use for different layout directions.
@@ -82,7 +87,7 @@ public struct AnyShape : Shape, @unchecked Sendable {
 
 extension AnyShape {
 
-    class AnyShapeBox : Shape {
+    @MainActor class AnyShapeBox {
 
         // MARK: - Defining a shape’s size and path
 
@@ -104,7 +109,11 @@ extension AnyShape {
         ///   - rect: The frame of reference for describing this shape.
         /// - Returns: A path that describes this shape.
         func path(in rect: Rect3D) -> Path {
-            .init(roundedRect: rect, cornerSize: .zero)
+            Path(rect)
+        }
+
+        var role: ShapeRole {
+            .fill
         }
 
         // MARK: - Indicating a layout direction
@@ -121,7 +130,7 @@ extension AnyShape {
         }
     }
 
-    class _AnyShapeBox<S> : AnyShapeBox where S : Shape {
+    @MainActor class _AnyShapeBox<S> : AnyShapeBox where S : Shape {
         let shape : S
 
         init(shape: S) {
@@ -159,6 +168,10 @@ extension AnyShape {
         /// The ``Shape`` protocol provides a default implementation with a value of ``ShapeRole.fill``.
         /// If you create a composite shape, you can provide an override of this property to return another value, if appropriate.
         static var role: ShapeRole {
+            S.role
+        }
+
+        override var role: ShapeRole {
             S.role
         }
 

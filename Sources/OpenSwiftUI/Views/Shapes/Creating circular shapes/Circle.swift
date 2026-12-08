@@ -20,7 +20,14 @@ public struct Circle : Shape {
     ///
     /// - Returns: A path that describes this shape.
     public func path(in rect: Rect3D) -> Path {
-        .init(ellipseIn: rect)
+        Path(ellipseIn: Circle.square(in: rect))
+    }
+
+    /// The square, centered in `rect`, whose side is the shorter side of `rect`.
+    static func square(in rect: Rect3D) -> Rect3D {
+        let rect = rect.standardized
+        let side = min(rect.size.width, rect.size.height)
+        return Rect3D(x: rect.midX - side / 2, y: rect.midY - side / 2, width: side, height: side)
     }
 
     /// Creates a new circle shape.
@@ -48,7 +55,6 @@ public struct Circle : Shape {
     ///
     /// When you create a custom view, Swift infers this type from your
     /// implementation of the required ``View/body-swift.property`` property.
-    public typealias Body = Never
 }
 
 extension Circle {
@@ -89,7 +95,7 @@ extension Circle : InsettableShape {
         }
 
         func path(in rect: Rect3D) -> Path {
-            .init(roundedRect: rect, cornerSize: .zero)
+            Path(ellipseIn: Circle.square(in: rect.insetBy(dx: amount, dy: amount)))
         }
 
         var layoutDirectionBehavior: LayoutDirectionBehavior {

@@ -15,7 +15,7 @@ public struct StrokeShapeView<Content, Style, Background> where Content : Shape,
     @usableFromInline
     var view: StrokeShapeView<Content, Style, Background>.ViewType
 
-    public var shape: Content {
+    @MainActor public var shape: Content {
         get { view.content.shape.shape }
         set { view.content.shape.shape = newValue }
     }
@@ -40,7 +40,7 @@ public struct StrokeShapeView<Content, Style, Background> where Content : Shape,
         set { view.modifier.background = newValue }
     }
 
-    public init(shape: Content, style: Style, strokeStyle: StrokeStyle, isAntialiased: Bool, background: Background) {
+    @MainActor public init(shape: Content, style: Style, strokeStyle: StrokeStyle, isAntialiased: Bool, background: Background) {
         view = .init(
             content: _ShapeView(
                 shape: _StrokedShape(shape: shape, style: strokeStyle),

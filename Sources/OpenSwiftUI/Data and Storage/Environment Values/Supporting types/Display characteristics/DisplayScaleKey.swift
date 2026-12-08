@@ -9,14 +9,14 @@
 import Swift
 
 public struct DisplayScaleKey : EnvironmentKey {
-    public static var defaultValue: Float {
-        0
+    public static var defaultValue: Double {
+        1
     }
 }
 
 extension EnvironmentValues {
     /// The display scale of this environment.
-    var displayScale: Float {
+    var displayScale: Double {
         get { self[DisplayScaleKey.self] }
         set { self[DisplayScaleKey.self] = newValue }
     }
@@ -25,7 +25,7 @@ extension EnvironmentValues {
     ///
     /// This value is usually equal to `1` divided by
     /// ``EnvironmentValues/displayScale``.
-    var pixelLength : Float {
+    var pixelLength : Double {
         1.0 / displayScale
     }
 }

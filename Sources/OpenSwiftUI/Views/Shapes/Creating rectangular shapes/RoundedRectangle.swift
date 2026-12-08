@@ -49,7 +49,8 @@ public struct RoundedRectangle : Shape {
     public func path(in rect: Rect3D) -> Path {
         .init(
             roundedRect: rect,
-            cornerSize: cornerSize
+            cornerSize: cornerSize,
+            style: style
         )
     }
 
@@ -74,7 +75,6 @@ public struct RoundedRectangle : Shape {
     ///
     /// When you create a custom view, Swift infers this type from your
     /// implementation of the required ``View/body-swift.property`` property.
-    public typealias Body = Never
 }
 
 extension RoundedRectangle : RoundedRectangularShape {
@@ -111,7 +111,11 @@ extension RoundedRectangle : InsettableShape {
         }
 
         func path(in rect: Rect3D) -> Path {
-            base.path(in: rect)
+            let size = Size3D(
+                width: max(base.cornerSize.width - amount, 0),
+                height: max(base.cornerSize.height - amount, 0)
+            )
+            return Path(roundedRect: rect.insetBy(dx: amount, dy: amount), cornerSize: size, style: base.style)
         }
 
         var layoutDirectionBehavior: LayoutDirectionBehavior {

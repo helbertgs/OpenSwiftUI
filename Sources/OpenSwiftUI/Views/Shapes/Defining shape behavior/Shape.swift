@@ -14,7 +14,7 @@ import OpenSpatial
 /// 
 /// You can define shapes in relation to an implicit frame of reference, such as the natural size of the view that contains it. 
 /// Alternatively, you can define shapes in terms of absolute coordinates.
-public protocol Shape {
+public protocol Shape : Animatable, View {
 
     // MARK: - Defining a shape’s size and path
 
@@ -62,11 +62,20 @@ extension Shape {
     ///
     /// When you create a custom view, Swift infers this type from your
     /// implementation of the required ``View/body-swift.property`` property.
-    public var body: some View {
+    public var body: _ShapeView<Self, ForegroundStyle> {
         _ShapeView(
             shape: self,
-            style: .foreground
+            style: ForegroundStyle()
         )
+    }
+}
+
+extension Shape where Self.AnimatableData == EmptyAnimatableData {
+
+    /// The data to animate. Shapes without animatable parameters use ``EmptyAnimatableData``.
+    nonisolated public var animatableData: EmptyAnimatableData {
+        get { EmptyAnimatableData() }
+        set { }
     }
 }
 
@@ -134,33 +143,6 @@ extension Shape {
 }
 
 extension Shape {
-
-    /// Fills this shape with a color or gradient.
-    ///
-    /// - Parameters:
-    ///   - content: The color or gradient to use when filling this shape.
-    ///   - style: The style options that determine how the fill renders.
-    /// - Returns: A shape filled with the color or gradient you supply.
-    public func fill<S>(_ content: S, style: FillStyle = FillStyle()) -> some View where S : ShapeStyle {
-        _ShapeView(
-            shape: self,
-            style: content,
-            fillStyle: style
-        )
-    }
-
-    /// Fills this shape with the foreground color.
-    ///
-    /// - Parameter style: The style options that determine how the fill
-    ///   renders.
-    /// - Returns: A shape filled with the foreground color.
-    public func fill(style: FillStyle = FillStyle()) -> some View {
-        _ShapeView(
-            shape: self,
-            style: .foreground,
-            fillStyle: style
-        )
-    }
 
     /// Traces the outline of this shape with a color or gradient.
     ///

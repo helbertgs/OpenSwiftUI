@@ -94,46 +94,46 @@ public struct Color: Copyable, Equatable, Hashable, Sendable {
     public static let accentColor: Color = .init(red: 0, green: 0, blue: 0)
 
     /// A context-dependent red color suitable for use in UI elements.
-    public static let red: Color = .init(red: 1, green: 0, blue: 0)
+    public static let red: Color = .init(red: 1, green: 0.231, blue: 0.188)
 
     /// A context-dependent orange color suitable for use in UI elements.
-    public static let orange: Color = .init(red: 0, green: 0, blue: 0)
+    public static let orange: Color = .init(red: 1, green: 0.584, blue: 0)
 
     /// A context-dependent yellow color suitable for use in UI elements.
-    public static let yellow: Color = .init(red: 0, green: 0, blue: 0)
+    public static let yellow: Color = .init(red: 1, green: 0.8, blue: 0)
 
     /// A context-dependent green color suitable for use in UI elements.
-    public static let green: Color = .init(red: 0, green: 1, blue: 0)
+    public static let green: Color = .init(red: 0.204, green: 0.78, blue: 0.349)
 
     /// A context-dependent mint color suitable for use in UI elements.
-    public static let mint: Color = .init(red: 0, green: 0, blue: 0)
+    public static let mint: Color = .init(red: 0, green: 0.78, blue: 0.745)
 
     /// A context-dependent teal color suitable for use in UI elements.
-    public static let teal: Color = .init(red: 0, green: 0, blue: 0)
+    public static let teal: Color = .init(red: 0.188, green: 0.69, blue: 0.78)
 
     /// A context-dependent cyan color suitable for use in UI elements.
-    public static let cyan: Color = .init(red: 0, green: 0, blue: 0)
+    public static let cyan: Color = .init(red: 0.196, green: 0.678, blue: 0.902)
 
     /// A context-dependent blue color suitable for use in UI elements.
-    public static let blue: Color = .init(red: 0, green: 0, blue: 1)
+    public static let blue: Color = .init(red: 0, green: 0.478, blue: 1)
 
     /// A context-dependent indigo color suitable for use in UI elements.
-    public static let indigo: Color = .init(red: 0, green: 0, blue: 0)
+    public static let indigo: Color = .init(red: 0.345, green: 0.337, blue: 0.839)
 
     /// A context-dependent purple color suitable for use in UI elements.
-    public static let purple: Color = .init(red: 0, green: 0, blue: 0)
+    public static let purple: Color = .init(red: 0.686, green: 0.322, blue: 0.871)
 
     /// A context-dependent pink color suitable for use in UI elements.
-    public static let pink: Color = .init(red: 0, green: 0, blue: 0)
+    public static let pink: Color = .init(red: 1, green: 0.176, blue: 0.333)
 
     /// A context-dependent brown color suitable for use in UI elements.
-    public static let brown: Color = .init(red: 0, green: 0, blue: 0)
+    public static let brown: Color = .init(red: 0.635, green: 0.518, blue: 0.369)
 
     /// A white color suitable for use in UI elements.
     public static let white: Color = .init(red: 1, green: 1, blue: 1)
 
     /// A context-dependent gray color suitable for use in UI elements.
-    public static let gray: Color = .init(red: 0.5, green: 0.5, blue: 0.5)
+    public static let gray: Color = .init(red: 0.557, green: 0.557, blue: 0.576)
 
     /// A black color suitable for use in UI elements.
     public static let black: Color = .init(red: 0, green: 0, blue: 0)
@@ -174,14 +174,7 @@ public struct Color: Copyable, Equatable, Hashable, Sendable {
     ///     `1`. A value of `0` means 100% transparency, while a value of `1`
     ///     means 100% opacity. The default is `1`.
     public init(_ colorSpace: Color.RGBColorSpace = .sRGB, red: Double, green: Double, blue: Double, opacity: Double = 1) {
-        switch colorSpace {
-            case .sRGB:
-                provider = .init(Resolved(linearRed: red, linearGreen: green, linearBlue: blue, opacity: opacity))
-            case .sRGBLinear:
-                provider = .init(Resolved(linearRed: red, linearGreen: green, linearBlue: blue, opacity: opacity))
-            case .displayP3:
-                provider = .init(DisplayP3(red: red, green: green, blue: blue, opacity: opacity))
-        }
+        provider = .init(ResolvedColorBox(Resolved(colorSpace: colorSpace, red: red, green: green, blue: blue, opacity: opacity)))
     }
 
     /// Creates a constant grayscale color.
@@ -209,7 +202,7 @@ public struct Color: Copyable, Equatable, Hashable, Sendable {
     ///     `1`. A value of `0` means 100% transparency, while a value of `1`
     ///     means 100% opacity. The default is `1`.
     public init(_ colorSpace: Color.RGBColorSpace = .sRGB, white: Double, opacity: Double = 1) {
-        provider = .init(Resolved(linearRed: white, linearGreen: white, linearBlue: white, opacity: opacity))
+        provider = .init(ResolvedColorBox(Resolved(colorSpace: colorSpace, red: white, green: white, blue: white, opacity: opacity)))
     }
 
     /// Creates a constant color from hue, saturation, and brightness values.
@@ -234,7 +227,40 @@ public struct Color: Copyable, Equatable, Hashable, Sendable {
     ///     `1`. A value of `0` means 100% transparency, while a value of `1`
     ///     means 100% opacity. The default is `1`.
     public init(hue: Double, saturation: Double, brightness: Double, opacity: Double = 1) {
-        provider = .init(Resolved(linearRed: 0, linearGreen: 0, linearBlue: 0, opacity: opacity))
+        let (red, green, blue) = Color.rgb(hue: hue, saturation: saturation, brightness: brightness)
+        provider = .init(ResolvedColorBox(Resolved(colorSpace: .sRGB, red: red, green: green, blue: blue, opacity: opacity)))
+    }
+
+    /// Creates a color from an already resolved value.
+    public init(_ resolved: Color.Resolved) {
+        provider = .init(ResolvedColorBox(resolved))
+    }
+
+    private init(box: AnyColorBox) {
+        provider = .init(box)
+    }
+
+    /// Converts HSB (all in `0...1`) to sRGB-encoded components.
+    static func rgb(hue: Double, saturation: Double, brightness: Double) -> (Double, Double, Double) {
+        let h = (hue - hue.rounded(.down)) * 6
+        let sector = Int(h) % 6
+        let f = h - Double(Int(h))
+        let p = brightness * (1 - saturation)
+        let q = brightness * (1 - saturation * f)
+        let t = brightness * (1 - saturation * (1 - f))
+        switch sector {
+            case 0: return (brightness, t, p)
+            case 1: return (q, brightness, p)
+            case 2: return (p, brightness, t)
+            case 3: return (p, q, brightness)
+            case 4: return (t, p, brightness)
+            default: return (brightness, p, q)
+        }
+    }
+
+    /// Resolves the color to concrete linear components in the given environment.
+    public func resolve(in environment: EnvironmentValues) -> Color.Resolved {
+        provider.base.resolve(in: environment)
     }
 
     // MARK: - Public Function(s).
@@ -244,8 +270,7 @@ public struct Color: Copyable, Equatable, Hashable, Sendable {
     ///   color.
     /// - Returns: A view with modified opacity.
     public func opacity(_ opacity: Double) -> Color {
-        guard let color = provider.base as? Resolved else { return self }
-        return Color(.sRGB, red: color.linearRed, green: color.linearGreen, blue: color.linearBlue, opacity: color.opacity * opacity)
+        Color(box: OpacityColorBox(base: self, opacity: opacity))
     }
 
     // MARK: - Hashable.
@@ -257,7 +282,7 @@ public struct Color: Copyable, Equatable, Hashable, Sendable {
     ///   - hasher: The hash function to use when combining the components of
     ///     the color.
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(provider.base)
+        hasher.combine(resolve(in: EnvironmentValues()))
     }
 
     // MARK: - Equatable.
@@ -269,7 +294,7 @@ public struct Color: Copyable, Equatable, Hashable, Sendable {
     ///   - rhs: The second color to compare.
     /// - Returns: A Boolean that's set to `true` if the two colors are equal.
     public static func == (lhs: Color, rhs: Color) -> Bool {
-        ObjectIdentifier(lhs.provider) == ObjectIdentifier(rhs.provider)
+        lhs.resolve(in: EnvironmentValues()) == rhs.resolve(in: EnvironmentValues())
     }
 
 //    // MARK: - Custom String Convertible
@@ -323,109 +348,77 @@ extension Color {
 
 extension Color {
 
-    class AnyColorBox : Equatable, Hashable, @unchecked Sendable {
-
-        // MARK: - Hashable.
-        /// Hashes the essential components of the color by feeding them into the
-        /// given hash function.
-        ///
-        /// - Parameters:
-        ///   - hasher: The hash function to use when combining the components of
-        ///     the color.
-        func hash(into hasher: inout Hasher) {
-            hasher.combine(ObjectIdentifier(Self.self).hashValue)
-        }
-
-        // MARK: - Equatable.
-        /// Indicates whether two colors are equal.
-        ///
-        /// - Parameters:
-        ///   - lhs: The first color to compare.
-        ///   - rhs: The second color to compare.
-        /// - Returns: A Boolean that's set to `true` if the two colors are equal.
-        static func == (lhs: Color.AnyColorBox, rhs: Color.AnyColorBox) -> Bool {
-            ObjectIdentifier(lhs) == ObjectIdentifier(rhs)
+    /// Type-erased storage of a color provider.
+    class AnyColorBox : @unchecked Sendable {
+        func resolve(in environment: EnvironmentValues) -> Color.Resolved {
+            fatalError("AnyColorBox.resolve(in:) must be overridden")
         }
     }
-}
 
-extension Color {
     class ColorBox<T>: @unchecked Sendable where T : AnyColorBox {
         let base: T
         init(_ base: T) { self.base = base }
     }
-}
 
-extension Color {
+    /// A constant color.
+    final class ResolvedColorBox: AnyColorBox, @unchecked Sendable {
+        let value: Color.Resolved
+        init(_ value: Color.Resolved) { self.value = value }
+        override func resolve(in environment: EnvironmentValues) -> Color.Resolved { value }
+    }
 
-    /// The Display P3 color space.
-    ///
-    /// This color space uses the Digital Cinema Initiatives - Protocol 3
-    /// (DCI-P3) primary colors, a D65 white point, and the ``sRGB``
-    /// transfer function.
-    class DisplayP3: AnyColorBox, @unchecked Sendable {
-
-        // MARK: - Public Property(ies).
-        /// The amount of red in the color.
-        let red: Double
-
-        /// The amount of green in the color.
-        let green: Double
-
-        /// The amount of blue in the color.
-        let blue: Double
-
-        /// An optional degree of opacity, given in the range 0 to 1. A value of 0 means 100% transparency, while a value of 1 means 100% opacity. The default is 1.
+    /// A color whose opacity is multiplied by a factor.
+    final class OpacityColorBox: AnyColorBox, @unchecked Sendable {
+        let base: Color
         let opacity: Double
-
-        // MARK: - Constructor(s).
-        /// Creates a constant color from red, green, blue, and opacity component values.
-        /// - Parameters:
-        ///   - red: The amount of red in the color.
-        ///   - green: The amount of green in the color.
-        ///   - blue: The amount of blue in the color.
-        ///   - opacity: An optional degree of opacity, given in the range 0 to 1. A value of 0 means 100% transparency, while a value of 1 means 100% opacity. The default is 1.
-        init(red: Double, green: Double, blue: Double, opacity: Double) {
-            self.red = red
-            self.green = green
-            self.blue = blue
+        init(base: Color, opacity: Double) {
+            self.base = base
             self.opacity = opacity
+        }
+        override func resolve(in environment: EnvironmentValues) -> Color.Resolved {
+            var resolved = base.resolve(in: environment)
+            resolved.opacity *= opacity
+            return resolved
         }
     }
 }
 
 extension Color {
 
-    /// The extended red, green, blue (sRGB) color space.
-    ///
-    /// Standard sRGB color spaces clamp the red, green, and blue
-    /// components of a color to a range of `0` to `1`, but OpenSwiftUI colors
-    /// use an extended sRGB color space, so you can use component values
-    /// outside that range.
-    class Resolved: AnyColorBox, CustomStringConvertible, @unchecked Sendable {
+    /// A concrete color value resolved in an environment, stored as linear extended-sRGB components.
+    public struct Resolved: Hashable, Sendable, CustomStringConvertible {
 
-        // MARK: - Public Property(ies).
+        /// The linear red component.
+        public var linearRed: Double
 
-        /// The amount of red in the color.
-        let linearRed: Double
+        /// The linear green component.
+        public var linearGreen: Double
 
-        /// The amount of green in the color.
-        let linearGreen: Double
+        /// The linear blue component.
+        public var linearBlue: Double
 
-        /// The amount of blue in the color.
-        let linearBlue: Double
+        /// The opacity, in the range `0...1`.
+        public var opacity: Double
 
-        /// An optional degree of opacity, given in the range 0 to 1. A value of 0 means 100% transparency, while a value of 1 means 100% opacity. The default is 1.
-        let opacity: Double
+        /// The sRGB-encoded red component.
+        public var red: Double {
+            get { SRGBTransfer.encode(linearRed) }
+            set { linearRed = SRGBTransfer.decode(newValue) }
+        }
 
-        // MARK: - Constructor(s).
+        /// The sRGB-encoded green component.
+        public var green: Double {
+            get { SRGBTransfer.encode(linearGreen) }
+            set { linearGreen = SRGBTransfer.decode(newValue) }
+        }
 
-        /// Creates a constant color from red, green, blue, and opacity component values.
-        /// - Parameters:
-        ///   - linearRed: The amount of red in the color.
-        ///   - linearGreen: The amount of green in the color.
-        ///   - linearBlue: The amount of blue in the color.
-        ///   - opacity: An optional degree of opacity, given in the range 0 to 1. A value of 0 means 100% transparency, while a value of 1 means 100% opacity. The default is 1.
+        /// The sRGB-encoded blue component.
+        public var blue: Double {
+            get { SRGBTransfer.encode(linearBlue) }
+            set { linearBlue = SRGBTransfer.decode(newValue) }
+        }
+
+        /// Creates a color from linear components.
         init(linearRed: Double, linearGreen: Double, linearBlue: Double, opacity: Double) {
             self.linearRed = linearRed
             self.linearGreen = linearGreen
@@ -433,8 +426,33 @@ extension Color {
             self.opacity = opacity
         }
 
-        var description: String {
-            "#FFFFFFFF"
+        /// Creates a color from sRGB-encoded components.
+        public init(red: Double, green: Double, blue: Double, opacity: Double = 1) {
+            self.init(colorSpace: .sRGB, red: red, green: green, blue: blue, opacity: opacity)
+        }
+
+        /// Creates a color from components in the given color space.
+        public init(colorSpace: Color.RGBColorSpace = .sRGB, red: Double, green: Double, blue: Double, opacity: Double = 1) {
+            switch colorSpace {
+                case .sRGB:
+                    self.init(linearRed: SRGBTransfer.decode(red), linearGreen: SRGBTransfer.decode(green), linearBlue: SRGBTransfer.decode(blue), opacity: opacity)
+                case .sRGBLinear:
+                    self.init(linearRed: red, linearGreen: green, linearBlue: blue, opacity: opacity)
+                case .displayP3:
+                    let r = SRGBTransfer.decode(red), g = SRGBTransfer.decode(green), b = SRGBTransfer.decode(blue)
+                    self.init(
+                        linearRed: 1.2249401 * r - 0.2249404 * g,
+                        linearGreen: -0.0420569 * r + 1.0420571 * g,
+                        linearBlue: -0.0196376 * r - 0.0786361 * g + 1.0982735 * b,
+                        opacity: opacity
+                    )
+            }
+        }
+
+        public var description: String {
+            let byte = { (v: Double) in Int((min(max(SRGBTransfer.encode(v), 0), 1) * 255).rounded()) }
+            func hex(_ v: Int) -> String { (v < 16 ? "0" : "") + String(v, radix: 16, uppercase: true) }
+            return "#" + hex(byte(opacity)) + hex(byte(linearRed)) + hex(byte(linearGreen)) + hex(byte(linearBlue))
         }
     }
 }

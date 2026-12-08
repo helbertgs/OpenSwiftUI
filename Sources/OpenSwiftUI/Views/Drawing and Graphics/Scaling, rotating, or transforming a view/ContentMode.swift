@@ -37,7 +37,7 @@ import Swift
     public typealias AllCases = [ContentMode]
 
     /// A collection of all values of this type.
-    public static var allCases: [ContentMode] { [ .fit, .fit ] }
+    public static var allCases: [ContentMode] { [ .fit, .fill ] }
 
     // MARK: - Equatable.
 
