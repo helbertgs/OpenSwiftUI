@@ -11,7 +11,7 @@ import OpenSpatial
 
 /// The infrastructure for drawing, printing, and handling events in an app.
 @MainActor
-final class _View : Responder {
+class _View : Responder {
 
     // MARK: - Creating a view object
 

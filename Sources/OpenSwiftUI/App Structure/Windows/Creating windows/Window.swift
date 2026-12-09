@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: MIT 
 
 import Foundation
+import OpenSpatial
 
 /// A scene that presents its content in a single, unique window.
 ///
@@ -210,13 +211,22 @@ public struct Window<Content> : Scene where Content : View {
 
         // `id` and `title` are projections of the window, so they follow the
         // window attribute when the app's body is re-evaluated.
+        //
+        // The host is built once, from the content the window has now, and shows it in the environment the scene
+        // has now. The window itself is opened when the app runs.
+        let host = _HostingView(
+            rootView: scene.wrappedValue.content,
+            frame: Rect3D(origin: .zero, size: SceneWindowDriverDefaults.size),
+            environment: inputs.environment.wrappedValue
+        )
         return .init(
             id: scene[\.id].projectedValue,
             title: graph.rule(name: "windowTitle") { Optional(scene.wrappedValue.title) },
             position: graph.input(Point3D.zero),
             size: graph.input(Size3D.zero),
             environmentValues: inputs.environment,
-            preferenceValues: graph.input(PreferenceValues())
+            preferenceValues: graph.input(PreferenceValues()),
+            host: host
         )
     }
 }

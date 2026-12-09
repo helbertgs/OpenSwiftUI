@@ -203,7 +203,7 @@ import OpenSpatial
     /// - Parameter content: The string value to display without localization.
     @_disfavoredOverload 
     @inlinable public init<S>(_ content: S) where S : StringProtocol {
-        self.storage = .none
+        self.storage = .verbatim(String(content))
     }
 }
 
@@ -506,8 +506,15 @@ extension Text {
         ///   - pattern: The pattern of the line.
         ///   - color: The color of the line. If not provided, the foreground
         ///     color of text is used.
+        /// The pattern of the line.
+        public let pattern: Text.LineStyle.Pattern
+
+        /// The color of the line, or `nil` to use the text color.
+        public let color: Color?
+
         public init(pattern: Text.LineStyle.Pattern = .solid, color: Color? = nil) {
-            fatalError("not implemented yet")
+            self.pattern = pattern
+            self.color = color
         }
 
         /// The pattern, that the line has.
@@ -1347,7 +1354,7 @@ extension Text {
     /// - Returns: Text with a line through its center.
     nonisolated public func strikethrough(_ isActive: Bool = true, color: Color? = nil) -> Text {
         var modifiers = self.modifiers
-        modifiers.append(.anyTextModifier(StrikethroughTextModifier(lineStyle: Text.LineStyle(pattern: .solid, color: color), color: color)))
+        modifiers.append(.anyTextModifier(StrikethroughTextModifier(lineStyle: Text.LineStyle(pattern: .solid, color: color), color: color, isActive: isActive)))
         return Text(storage: storage, modifiers: modifiers)
     }
 
@@ -1363,7 +1370,7 @@ extension Text {
     /// - Returns: Text with a line through its center.
     nonisolated public func strikethrough(_ isActive: Bool = true, pattern: Text.LineStyle.Pattern, color: Color? = nil) -> Text {
         var modifiers = self.modifiers
-        modifiers.append(.anyTextModifier(StrikethroughTextModifier(lineStyle: Text.LineStyle(pattern: pattern, color: color), color: color)))
+        modifiers.append(.anyTextModifier(StrikethroughTextModifier(lineStyle: Text.LineStyle(pattern: pattern, color: color), color: color, isActive: isActive)))
         return Text(storage: storage, modifiers: modifiers)
     }
 
@@ -1378,7 +1385,7 @@ extension Text {
     /// - Returns: Text with a line running along its baseline.
     nonisolated public func underline(_ isActive: Bool = true, color: Color? = nil) -> Text {
         var modifiers = self.modifiers
-        modifiers.append(.anyTextModifier(UnderlineTextModifier(lineStyle: Text.LineStyle(pattern: .solid, color: color), color: color)))
+        modifiers.append(.anyTextModifier(UnderlineTextModifier(lineStyle: Text.LineStyle(pattern: .solid, color: color), color: color, isActive: isActive)))
         return Text(storage: storage, modifiers: modifiers)
     }
 
@@ -1394,7 +1401,7 @@ extension Text {
     /// - Returns: Text with a line running along its baseline.
     nonisolated public func underline(_ isActive: Bool = true, pattern: Text.LineStyle.Pattern, color: Color? = nil) -> Text {
         var modifiers = self.modifiers
-        modifiers.append(.anyTextModifier(UnderlineTextModifier(lineStyle: Text.LineStyle(pattern: pattern, color: color), color: color)))
+        modifiers.append(.anyTextModifier(UnderlineTextModifier(lineStyle: Text.LineStyle(pattern: pattern, color: color), color: color, isActive: isActive)))
         return Text(storage: storage, modifiers: modifiers)
     }
 
@@ -1697,6 +1704,9 @@ extension Text {
         /// - Parameter storage: The storage of the text.
         case anyTextStorage(AnyTextStorage)
 
+        /// Two texts joined with `+`.
+        indirect case concatenated(Text, Text)
+
         /// The none storage of the text.
         case none
     }
@@ -1741,14 +1751,27 @@ extension Text {
         ///   - lhs: A value to compare.
         ///   - rhs: Another value to compare.
         @usableFromInline static func == (lhs: Text.Modifier, rhs: Text.Modifier) -> Bool {
-            fatalError("not implemented yet")
+            switch (lhs, rhs) {
+            case let (.color(a), .color(b)): a == b
+            case let (.font(a), .font(b)): a == b
+            case (.italic, .italic), (.rounded, .rounded): true
+            case let (.weight(a), .weight(b)): a == b
+            case let (.kerning(a), .kerning(b)): a == b
+            case let (.tracking(a), .tracking(b)): a == b
+            case let (.baseline(a), .baseline(b)): a == b
+            case let (.anyTextModifier(a), .anyTextModifier(b)): a == b
+            default: false
+            }
         }
     }
 
     @usableFromInline class AnyTextStorage : Equatable, @unchecked Sendable {
         @usableFromInline static func == (lhs: AnyTextStorage, rhs: AnyTextStorage) -> Bool {
-            fatalError("not implemented yet")
+            lhs.isEqual(to: rhs)
         }
+
+        /// Storages are equal when they are the same object, unless a subclass knows better.
+        func isEqual(to other: AnyTextStorage) -> Bool { self === other }
     }
 
 
@@ -1765,6 +1788,11 @@ extension Text {
             self.bundle = bundle
             self.comment = comment
         }
+
+        override func isEqual(to other: AnyTextStorage) -> Bool {
+            guard let other = other as? LocalizedTextStorage else { return false }
+            return key == other.key && tableName == other.tableName && bundle == other.bundle
+        }
     }
 
     class TimeDataFormattingStorage : AnyTextStorage, @unchecked Sendable {
@@ -1775,8 +1803,11 @@ extension Text {
 
     @usableFromInline class AnyTextModifier : Equatable, @unchecked Sendable {
         @usableFromInline static func == (lhs: AnyTextModifier, rhs: AnyTextModifier) -> Bool {
-            fatalError("not implemented yet")
+            lhs.isEqual(to: rhs)
         }
+
+        /// Modifiers are equal when they are the same object, unless a subclass compares its fields.
+        func isEqual(to other: AnyTextModifier) -> Bool { self === other }
     }
 
     class BoldTextModifier : AnyTextModifier, @unchecked Sendable {
@@ -1786,6 +1817,8 @@ extension Text {
             self.isActive = isActive
             super.init()
         }
+
+        override func isEqual(to other: AnyTextModifier) -> Bool { (other as? BoldTextModifier)?.isActive == isActive }
     }
 
     class ItalicTextModifier : AnyTextModifier, @unchecked Sendable {
@@ -1794,6 +1827,8 @@ extension Text {
             self.isActive = isActive
             super.init()
         }
+
+        override func isEqual(to other: AnyTextModifier) -> Bool { (other as? ItalicTextModifier)?.isActive == isActive }
     }
     
     class MonospacedTextModifier : AnyTextModifier, @unchecked Sendable {
@@ -1802,6 +1837,8 @@ extension Text {
             self.isActive = isActive
             super.init()
         }
+
+        override func isEqual(to other: AnyTextModifier) -> Bool { (other as? MonospacedTextModifier)?.isActive == isActive }
     }
 
     class TextWidthModifier : AnyTextModifier, @unchecked Sendable {
@@ -1829,7 +1866,9 @@ extension Text {
     class StrikethroughTextModifier : AnyTextModifier, @unchecked Sendable {
         let lineStyle: Text.LineStyle?
         let color: Color?
-        init(lineStyle: Text.LineStyle? = nil, color: Color? = nil) {
+        let isActive: Bool
+        init(lineStyle: Text.LineStyle? = nil, color: Color? = nil, isActive: Bool = true) {
+            self.isActive = isActive
             self.lineStyle = lineStyle
             self.color = color
             super.init()
@@ -1839,7 +1878,9 @@ extension Text {
     class UnderlineTextModifier : AnyTextModifier, @unchecked Sendable {
         let lineStyle: Text.LineStyle?
         let color: Color?
-        init(lineStyle: Text.LineStyle? = nil, color: Color? = nil) {
+        let isActive: Bool
+        init(lineStyle: Text.LineStyle? = nil, color: Color? = nil, isActive: Bool = true) {
+            self.isActive = isActive
             self.lineStyle = lineStyle
             self.color = color
             super.init()
@@ -1880,14 +1921,40 @@ extension Text : View {
         fatalError("not implemented yet")
     }
 
-    nonisolated public static func _makeView(view: _GraphValue<Text>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError("not implemented yet")
+    /// The text measures itself for the proposal (a missing dimension is unbounded, so a missing width gives the
+    /// single-line size) and draws in the frame it is given. The font and the foreground style come from the
+    /// environment (`FontKey`, `ForegroundStyleKey`) unless the text overrides them.
+    ///
+    /// The content is recorded in the text's own space (`origin: .zero`) under a translation to its position.
+    public static func _makeView(view: _GraphValue<Text>, inputs: _ViewInputs) -> _ViewOutputs {
+        let resolved = inputs.graph.rule(name: "Text.resolved") {
+            let environment = inputs.environment.wrappedValue
+            return GraphicsContext.ResolvedText(shading: .foreground, runs: view.wrappedValue.resolvedRuns(in: environment), environment: environment)
+        }
+        return .makePrimitive(
+            name: "Text",
+            inputs: inputs,
+            layoutComputer: {
+                let text = resolved.wrappedValue
+                return LayoutComputer { proposal in
+                    text.measure(in: Size3D(width: proposal.width ?? .infinity, height: proposal.height ?? .infinity))
+                }
+            },
+            draw: {
+                let bounds = inputs.bounds
+                let text = resolved.wrappedValue
+                return GraphicsContext.record(size: bounds.size, environment: inputs.environment.wrappedValue) { context in
+                    context.translateBy(x: bounds.minX, y: bounds.minY)
+                    context.draw(text, in: Rect3D(origin: .zero, size: bounds.size))
+                }.items
+            }
+        )
     }
 }
 
 extension Text {
     public func _resolveText(in environment: EnvironmentValues) -> String {
-        ""
+        plainString(in: environment)
     }
 }
 
@@ -1918,8 +1985,8 @@ extension Text {
 }
 
 extension Text {
-    static func + (lhs: Text, rhs: Text) -> Text {
-        fatalError("not implemented yet")
+    public static func + (lhs: Text, rhs: Text) -> Text {
+        Text(storage: .concatenated(lhs, rhs), modifiers: [])
     }
 }
 
@@ -1934,6 +2001,8 @@ extension Text {
             } else {
                 ""
             }
+        case .concatenated(let lhs, let rhs):
+            lhs._resolveTitle() + rhs._resolveTitle()
         case .none:
             ""
         }

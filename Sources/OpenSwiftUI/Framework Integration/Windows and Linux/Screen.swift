@@ -57,6 +57,11 @@ final class Screen {
 
     let contentScale: Size3D
 
+    /// Device pixels per point on this screen: the x value of ``contentScale``.
+    var displayScale: Double {
+        WindowScale.displayScale(contentScaleX: contentScale.width, framebufferWidth: 0, windowWidth: 0)
+    }
+
     // MARK: - Getting Variable Refresh Rate Details
 
     /// The maximum number of frames per second that the screen supports.

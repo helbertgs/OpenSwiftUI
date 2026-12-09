@@ -185,7 +185,7 @@ extension GraphicsContext {
         public static func tiledImage(
             _ image: Image,
             origin: Point3D = .zero,
-            sourceRect rect: Rect3D = Rect3D(center: .zero, size: .one),
+            sourceRect rect: Rect3D = Rect3D(origin: .zero, size: Size3D(width: 1, height: 1, depth: 0)),
             scale: Double = 1
         ) -> GraphicsContext.Shading {
             .init(storage: .tiledImage(image, origin, rect, scale))
@@ -268,8 +268,10 @@ extension GraphicsContext.Shading {
                 return .shader(shader.resolve(in: environment), rect == .zero ? bounds : rect)
             case .resolved(let resolved):
                 return resolved
-            case .meshGradient, .tiledImage:
-                // Mesh gradients are not supported yet, and tiled images arrive with the image pipeline (US-079).
+            case .tiledImage(let image, let origin, let rect, let scale):
+                return GraphicsContext.ResolvedShading.tiled(image, origin: origin, sourceRect: rect, scale: scale, environment: environment)
+            case .meshGradient:
+                // Mesh gradients are not supported yet.
                 return .color(Color.Resolved(colorSpace: .sRGBLinear, red: 0, green: 0, blue: 0, opacity: 0))
         }
     }
@@ -288,7 +290,9 @@ extension GraphicsContext.Shading {
             case .gradient(let gradient, let geometry, let options):
                 let resolved = GraphicsContext.ResolvedShading.gradient(ResolvedGradient(gradient, options: options, in: environment), geometry, options)
                 return .init(storage: .resolved(resolved))
-            case .shader, .resolved, .meshGradient, .tiledImage:
+            case .tiledImage(let image, let origin, let rect, let scale):
+                return .init(storage: .resolved(GraphicsContext.ResolvedShading.tiled(image, origin: origin, sourceRect: rect, scale: scale, environment: environment)))
+            case .shader, .resolved, .meshGradient:
                 return self
         }
     }

@@ -113,6 +113,6 @@ public struct ProposedViewSize : Equatable, Hashable, Sendable {
     /// - Returns: A new, fully specified size proposal.
     @inlinable
     public func replacingUnspecifiedDimensions(by size: Size3D = Size3D(width: 10, height: 10)) -> Size3D {
-        size
+        Size3D(width: width ?? size.width, height: height ?? size.height, depth: size.depth)
     }
 }

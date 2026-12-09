@@ -50,4 +50,21 @@ struct WindowTests {
         #expect(fixture.outputs.id.wrappedValue == "main")
         #expect(fixture.outputs.title.wrappedValue?._resolveTitle() == "Title")
     }
+
+    @Test func theSceneOwnsAHostForTheContent() throws {
+        let fixture = SceneFixture(Window("Title", id: "main") { Text("content") })
+        let host = try #require(fixture.outputs.host)
+
+        #expect(host.viewGraph.rootView is Attribute<Text>)
+        #expect(host.displayScale == 1)
+    }
+
+    @Test func theHostIsBuiltInTheEnvironmentOfTheScene() throws {
+        var environment = EnvironmentValues()
+        environment.displayScale = 3
+        let fixture = SceneFixture(Window("Title", id: "main") { Text("content") }, environment: environment)
+        let host = try #require(fixture.outputs.host)
+
+        #expect(host.viewGraph.data.environment.displayScale == 3)
+    }
 }

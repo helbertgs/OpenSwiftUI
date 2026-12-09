@@ -29,7 +29,16 @@ extension _ShapeView : View {
     /// implementation of the required ``View/body-swift.property`` property.
     public typealias Body = Never
 
+    /// The shape fills its path in the space it is given.
     public static func _makeView(view: _GraphValue<_ShapeView<Content, Style>>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError("not implemented yet")
+        .makeShape(name: "_ShapeView", inputs: inputs) {
+            let value = view.wrappedValue
+            return ShapeDrawing(
+                sizeThatFits: { value.shape.sizeThatFits($0) },
+                path: { value.shape.path(in: $0) },
+                style: value.style,
+                drawingStyle: .fill(value.fillStyle)
+            )
+        }
     }
 }

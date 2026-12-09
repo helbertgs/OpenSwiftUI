@@ -8,12 +8,14 @@
 
 import Foundation
 import OpenSpatial
+import Synchronization
 
 /// A graph host for a view.
 class ViewGraph : GraphHost {
 
     var accessibilityEnabled: Bool = false
-    var centersRootView: Bool = false
+    /// Whether the root view is centered in the proposed size, as SwiftUI does. When `false` it sits at the top-leading corner.
+    var centersRootView: Bool = true
     var containerShape: Rectangle = .init()
     var defaultLayoutComputer: LayoutComputer = .init()
 //    weak var currentSceneResizeDelegate: ContentSizedSceneDelegate?
@@ -59,6 +61,30 @@ class ViewGraph : GraphHost {
 
     var zeroPoint: Point3D = .zero
 
+    /// The host that draws the display lists (`_HostingView` or `ImageRendererHost`).
+    weak var rendererHost: (any ViewRendererHost)?
+
+    /// The error of the last ``renderDisplayList(_:asynchronously:time:nextTime:targetTimestamp:version:maxVersion:)``, if it failed.
+    private(set) var lastRenderError: RenderingError?
+
+    private(set) var lastUpdateTime: Double = 0
+
+    private let environmentAttribute: Attribute<EnvironmentValues>
+    private let proposedSizeAttribute: Attribute<Size3D>
+    private let rootSizeAttribute: Attribute<Size3D>
+    private let rootDisplayList: Attribute<DisplayList>
+    private let rootLayoutComputer: Attribute<LayoutComputer>?
+    private let layoutReference: RootLayoutReference
+    private var lastDisplayList: DisplayList?
+    private var displayListVersion = DisplayList.Version(value: 0)
+
+    /// Replaces the environment at the root; whatever reads it updates.
+    override func setEnvironment(_ environment: EnvironmentValues) {
+        data.environment = environment
+        environmentAttribute.wrappedValue = environment
+        graph.flushPendingChanges()
+    }
+
     func scrollViewDragAutoScrollIsEnabled() -> Bool {
         fatalError("not implemented yet")
     }
@@ -67,16 +93,31 @@ class ViewGraph : GraphHost {
         fatalError("not implemented yet")
     }
 
+    /// Replaces the root view with a new value of the same type; the graph updates, it is not rebuilt.
     func setRootView<A>(_ rootView: A) where A: View {
-        fatalError("not implemented yet")
+        guard let attribute = self.rootView as? Attribute<A> else {
+            fatalError("setRootView: the root view of this graph is not a \(A.self)")
+        }
+        attribute.wrappedValue = rootView
+        graph.flushPendingChanges()
     }
 
 //    func sendEvents(_ events: [EventID : EventType], rootNode: ResponderNode, at: Time) -> GesturePhase<()> {
 //        fatalError("not implemented yet")
 //    }
 
+    /// The list the root view draws, and its version.
+    ///
+    /// The version increases only when the list draws something different from the previous call: a graph that
+    /// re-evaluated to the same picture keeps its version.
     func displayList() -> (DisplayList, DisplayList.Version) {
-        fatalError("not implemented yet")
+        let list = _GraphContext.withGraph(graph) { rootDisplayList.wrappedValue }
+        if let last = lastDisplayList, last.isEquivalent(to: list) {
+            return (last, displayListVersion)
+        }
+        lastDisplayList = list
+        displayListVersion = .next()
+        return (list, displayListVersion)
     }
 
     func resetEvents() {
@@ -87,12 +128,97 @@ class ViewGraph : GraphHost {
         fatalError("not implemented yet")
     }
 
+    /// Creates a graph for `rootView`.
+    ///
+    /// The root view is proposed `size` (set it with ``setProposedSize(_:)``), reports the size it takes, and is
+    /// centered in the proposal. Nothing is evaluated until the first ``displayList()`` or ``updateOutputs(at:)``.
+    ///
+    /// - Parameters:
+    ///   - rootView: The root view.
+    ///   - environment: The environment at the root.
+    ///   - size: The size the window proposes to the root. Zero until a host sets it.
+    init<A>(rootView: A, environment: EnvironmentValues = EnvironmentValues(), size: Size3D = .zero) where A: View {
+        let graph = Graph()
+        let environmentAttribute = graph.input(name: "environment", environment)
+        let base = _GraphInputs.makeRoot(graph: graph, environment: environmentAttribute, transaction: Transaction())
+        let rootInputs = _ViewInputs.makeRoot(base: base, size: size)
+        let proposedAttribute = rootInputs.size
+        let rootAttribute = graph.input(name: "rootView", rootView)
+
+        // The root's size and position read its own layout computer, which exists only after `_makeView`.
+        let layoutReference = RootLayoutReference()
+        let sizeAttribute = graph.rule(name: "root.size") { () -> Size3D in
+            let proposed = proposedAttribute.wrappedValue
+            return layoutReference.layoutComputer?.wrappedValue.sizeThatFits(ProposedViewSize(proposed)) ?? .zero
+        }
+        let positionAttribute = graph.rule(name: "root.position") { () -> Point3D in
+            guard layoutReference.centers else { return .zero }
+            let proposed = proposedAttribute.wrappedValue
+            let size = sizeAttribute.wrappedValue
+            return Point3D(x: (proposed.width - size.width) / 2, y: (proposed.height - size.height) / 2, z: 0)
+        }
+        var viewInputs = rootInputs
+        viewInputs.size = sizeAttribute
+        viewInputs.position = positionAttribute
+        viewInputs.proposal = graph.rule(name: "root.proposal") { ProposedViewSize(proposedAttribute.wrappedValue) }
+
+        let outputs = _GraphContext.withGraph(graph) {
+            A._makeView(view: _GraphValue(attribute: rootAttribute), inputs: viewInputs)
+        }
+        layoutReference.layoutComputer = outputs.layoutComputer
+
+        let data = GraphHost.Data(
+            environment: environment,
+            globalSubgraph: Subgraph(),
+            graph: graph,
+            hostPreferenceKeys: NoHostPreferenceKey(),
+            inputs: base,
+            isHiddenForReuse: false,
+            isRemoved: false,
+            phase: .inserted,
+            rootSubgraph: Subgraph(),
+            time: 0,
+            transaction: Transaction(),
+            transactionSeed: 0,
+            updateSeed: 0
+        )
+        self.graphIdentity = Self.nextIdentity()
+        self.proposedSize = size
+        self.requestedOutputs = .all
+        self.rootView = rootAttribute
+        self.size = size
+        self.transform = .identity
+        self.viewGraphInputs = base
+        self.environmentAttribute = environmentAttribute
+        self.proposedSizeAttribute = proposedAttribute
+        self.rootSizeAttribute = sizeAttribute
+        self.rootDisplayList = outputs.displayList ?? graph.input(name: "root.displayList", DisplayList())
+        self.rootLayoutComputer = outputs.layoutComputer
+        self.layoutReference = layoutReference
+        super.init(updateGroup: .main, data: data)
+        layoutReference.centers = centersRootView
+    }
+
+    private static let identityCounter = Atomic<Int>(0)
+
+    private static func nextIdentity() -> Int {
+        identityCounter.add(1, ordering: .relaxed).newValue
+    }
+
     static func sizeThatFits(_ size: Size3D, layoutComputer: LayoutComputer?, insets: EdgeInsets) -> Size3D {
         fatalError("not implemented yet")
     }
 
+    /// The size the root view takes for a proposal of `size`.
     func sizeThatFits(_ size: Size3D) -> Size3D {
-        fatalError("not implemented yet")
+        sizeThatFits(proposal: ProposedViewSize(size))
+    }
+
+    /// The size the root view takes for `proposal`, whose dimensions may be `nil` (the ideal size).
+    func sizeThatFits(proposal: ProposedViewSize) -> Size3D {
+        _GraphContext.withGraph(graph) {
+            (rootLayoutComputer?.wrappedValue ?? defaultLayoutComputer).sizeThatFits(proposal)
+        }
     }
 
 //    func scrapeContent() -> ScrapeableContent {
@@ -103,8 +229,14 @@ class ViewGraph : GraphHost {
         fatalError("not implemented yet")
     }
 
+    /// Brings the outputs up to date: flushes the pending changes and evaluates the layout and the display list.
     func updateOutputs(at: Double) {
-        fatalError("not implemented yet")
+        _GraphContext.withGraph(graph) {
+            graph.flushPendingChanges()
+            size = rootSizeAttribute.wrappedValue
+            _ = rootDisplayList.wrappedValue
+        }
+        lastUpdateTime = at
     }
 
     func viewDebugData() -> [_ViewDebug.Data] {
@@ -115,8 +247,12 @@ class ViewGraph : GraphHost {
         fatalError("not implemented yet")
     }
 
+    /// Sets the size the window proposes to the root view.
     func setProposedSize(_ proposedSize: Size3D) {
-        fatalError("not implemented yet")
+        guard proposedSize != self.proposedSize else { return }
+        self.proposedSize = proposedSize
+        proposedSizeAttribute.wrappedValue = proposedSize
+        graph.flushPendingChanges()
     }
 
     func setContainerSize(_ containerSize: Size3D) {
@@ -131,8 +267,18 @@ class ViewGraph : GraphHost {
         fatalError("not implemented yet")
     }
 
+    /// Hands `displayList` to the host that draws it. `asynchronously` is ignored: the host draws on the main actor.
+    ///
+    /// - Returns: The time of the next update, which is `nextTime`. A failed render is kept in `lastRenderError`.
     func renderDisplayList(_ displayList: DisplayList, asynchronously: Bool, time: Double, nextTime: Double, targetTimestamp: Double?, version: DisplayList.Version, maxVersion: DisplayList.Version) -> Double {
-        fatalError("not implemented yet")
+        lastRenderError = nil
+        guard let host = rendererHost else { return nextTime }
+        do {
+            try host.render(displayList)
+        } catch {
+            lastRenderError = error
+        }
+        return nextTime
     }
 
     func setContainerShape(_ containerShape: Rectangle) {
@@ -229,3 +375,14 @@ class ViewGraph : GraphHost {
 }
 
 
+
+/// A host preference key set for a graph that collects no host preferences.
+struct NoHostPreferenceKey : HostPreferenceKey {
+}
+
+/// Lets the root's size and position rules reach the layout computer that `_makeView` returns afterwards.
+@MainActor
+private final class RootLayoutReference {
+    var layoutComputer: Attribute<LayoutComputer>?
+    var centers = true
+}

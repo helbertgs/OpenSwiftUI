@@ -37,6 +37,10 @@ let package = Package(
                 .product(name: "OpenSpatial", package: "OpenSpatial"),
                 .product(name: "OpenSTB", package: "OpenSTB"),
             ],
+            resources: [
+                // `.copy`, not `.process`: `.process` flattens folders and the many `vertex.glsl` files would collide.
+                .copy("Resources/Shaders")
+            ],
             plugins: [
                 // .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLint")
             ]

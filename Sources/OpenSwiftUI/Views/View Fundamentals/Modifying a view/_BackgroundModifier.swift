@@ -21,10 +21,22 @@ extension _BackgroundModifier : ViewModifier {
 
     public typealias Body = Never
 
+    /// The background is laid out in the bounds of the content (proposed that size, placed by `alignment`) and
+    /// drawn below it.
     public static func _makeView(
         modifier: _GraphValue<_BackgroundModifier<Background>>,
         inputs: _ViewInputs,
         body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs) -> _ViewOutputs {
-            fatalError("not implemented yet")
+            let graph = inputs.graph
+            let attribute = modifier.attribute(in: graph)
+            let background = _ViewOutputs.makeSecondary(
+                name: "BackgroundModifier.background",
+                view: graph.rule(name: "BackgroundModifier.view") { attribute.wrappedValue.background },
+                alignment: graph.rule(name: "BackgroundModifier.alignment") { attribute.wrappedValue.alignment },
+                inputs: inputs
+            )
+            return .makeModifier(name: "BackgroundModifier", modifier: modifier, inputs: inputs, body: body, draw: { _, _, list in
+                DisplayList(items: (background.displayList?.wrappedValue.items ?? []) + list.items)
+            })
     }
 }

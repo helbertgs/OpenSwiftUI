@@ -114,30 +114,21 @@ import OpenCombine
 
 extension View {
 
+    /// Default implementation: a composite view outputs what its `body` outputs.
+    ///
+    /// A rule attribute evaluates `view.body`; the body's own `_makeView` builds the outputs. A primitive view
+    /// (`Body == Never`) has no body to expand, so it must provide its own `_makeView`.
+    ///
+    /// `DynamicProperty` values are not updated here yet: `@State`, `@Environment` and friends are outside the
+    /// minimal view graph of F9.
     public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError("Work in progress")
-//        guard Body.self != Never.self else {
-//            fatalError("\(Self.self) must implement _makeView directly (Body == Never)")
-//        }
-//        guard let graph = _GraphContext.current else {
-//            fatalError("_makeView called outside of _GraphContext.withGraph")
-//        }
-//
-//        let bodyAttr = graph.rule(name: "\(Self.self).body") {
-//            let prevEnv = graph.currentEnvironment
-//            graph.currentEnvironment = inputs.environment.projectedValue
-//            defer { graph.currentEnvironment = prevEnv }
-//
-//            let instance = view.wrappedValue
-//            for child in Mirror(reflecting: instance).children {
-//                if var dp = child.value as? DynamicProperty {
-//                    dp.update()
-//                }
-//            }
-//            return instance.body
-//        }
-//
-//        return Body._makeView(view: _GraphValue(attribute: bodyAttr), inputs: inputs)
+        guard Body.self != Never.self else {
+            fatalError("primitive view \(Self.self) has no _makeView")
+        }
+        let bodyAttribute = inputs.graph.rule(name: "\(Self.self).body") {
+            view.wrappedValue.body
+        }
+        return Body._makeView(view: _GraphValue(attribute: bodyAttribute), inputs: inputs)
     }
 
     /// Default implementation: delegates to `_makeView` and wraps its list.

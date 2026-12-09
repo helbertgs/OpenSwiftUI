@@ -71,7 +71,7 @@ public struct GraphicsContext {
     ///           Alternatively, you can call ``draw(_:in:)`` with a ``Text`` view, and that method performs the resolution automatically.
     ///   - rect: The rectangle in the current user space to draw the text in.
     public func draw(_ text: GraphicsContext.ResolvedText, in rect: Rect3D) {
-        fatalError("not implemented yet")
+        recordText(text, origin: rect.origin, width: rect.size.width)
     }
 
     /// Draws text into the context using the specified rectangle as a layout frame.
@@ -82,7 +82,7 @@ public struct GraphicsContext {
     ///   - text: The Text view to draw. Before drawing, the method converts the view to ``GraphicsContext.ResolvedText`` by calling ``resolve(_:)``.
     ///   - rect: The rectangle in the current user space to draw the text in.
     public func draw(_ text: Text, in rect: Rect3D) {
-        fatalError("not implemented yet")
+        draw(resolve(text), in: rect)
     }
 
     /// Draws a resolved image into the context, using the specified rectangle as a layout frame.
@@ -96,7 +96,7 @@ public struct GraphicsContext {
     ///   - rect: The rectangle in the current user space to draw the image in.
     ///   - style: A fill style to use when rasterizing the image.
     public func draw(_ image: GraphicsContext.ResolvedImage, in rect: Rect3D, style: FillStyle = FillStyle()) {
-        fatalError("not implemented yet")
+        recordImage(image, in: rect)
     }
 
     /// Draws an image into the context, using the specified rectangle as a layout frame.
@@ -108,7 +108,7 @@ public struct GraphicsContext {
     ///   - rect: The rectangle in the current user space to draw the image in.
     ///   - style: A fill style to use when rasterizing the image.
     public func draw(_ image: Image, in rect: Rect3D, style: FillStyle = FillStyle()) {
-        fatalError("not implemented yet")
+        recordImage(resolve(image), in: rect)
     }
 
     // MARK: - Drawing into a new layer
@@ -127,7 +127,7 @@ public struct GraphicsContext {
     /// - Parameter image: The ``Image`` to resolve.
     /// - Returns: An image that’s resolved into the current context’s environment, taking into account environment values like the display resolution and current color scheme.
     public func resolve(_ image: Image) -> GraphicsContext.ResolvedImage {
-        fatalError("not implemented yet")
+        GraphicsContext.ResolvedImage(resolved: image.resolve(in: environment), environment: environment)
     }
 
     /// Returns a version of a shading resolved with the current values of the graphics context’s environment.
@@ -146,7 +146,7 @@ public struct GraphicsContext {
     /// - Parameter text: The ``Text`` view to resolve.
     /// - Returns: A text view that’s resolved into the current context’s environment, taking into account environment values like the display resolution and current color scheme.
     public func resolve(_ text: Text) -> GraphicsContext.ResolvedText {
-        fatalError("not implemented yet")
+        GraphicsContext.ResolvedText(shading: .foreground, runs: text.resolvedRuns(in: environment), environment: environment)
     }
 
     /// Gets the identified child view as a resolved symbol, if the view exists.
@@ -317,7 +317,7 @@ public struct GraphicsContext {
     }
 
     /// Records the drawing done by `body` and returns the resulting list.
-    static func record(
+    internal static func record(
         size: Size3D,
         environment: EnvironmentValues = EnvironmentValues(),
         _ body: (inout GraphicsContext) -> Void

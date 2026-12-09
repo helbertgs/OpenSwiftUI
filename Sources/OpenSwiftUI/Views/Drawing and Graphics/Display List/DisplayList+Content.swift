@@ -32,6 +32,10 @@ extension DisplayList {
             case color(Color.Resolved)
             /// A path, filled or stroked with a shading, in the item's local space.
             case shape(Path, GraphicsContext.ResolvedShading, PathDrawingStyle)
+            /// A bitmap drawn into a destination.
+            case image(GraphicsImage, ImageDrawing)
+            /// Laid-out text. `origin` is the top-left corner of the layout in user space.
+            case text(GraphicsContext.ResolvedText, origin: Point3D)
         }
     }
 }

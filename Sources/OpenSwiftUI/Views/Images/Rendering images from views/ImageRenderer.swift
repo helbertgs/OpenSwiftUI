@@ -141,12 +141,17 @@ final public class ImageRenderer<Content> : OpenCombine.ObservableObject where C
     /// - Parameter view: A ``View`` to render.
     @MainActor public init(content view: Content) {
         self.content = view
+        self.viewGraph = ViewGraph(rootView: view)
+        viewGraph.graph.onNeedsUpdate = { [weak self] in self?.contentWasInvalidated() }
     }
 
     // MARK: - Providing the source view
 
     /// The root view rendered by this image renderer.
-    @MainActor final public var content: Content
+    @MainActor final public var content: Content {
+        willSet { willChange() }
+        didSet { updateGraph { $0.setRootView(content) } }
+    }
 
     // MARK: - Accessing renderer properties
 
@@ -156,7 +161,9 @@ final public class ImageRenderer<Content> : OpenCombine.ObservableObject where C
     /// produces an image that matches the original view size. You can provide
     /// a custom ``ProposedViewSize`` to override the view's size in one or
     /// both dimensions.
-    @MainActor final public var proposedSize: ProposedViewSize = .unspecified
+    @MainActor final public var proposedSize: ProposedViewSize = .unspecified {
+        willSet { if newValue != proposedSize { willChange() } }
+    }
 
     /// The scale at which to render the image.
     ///
@@ -177,7 +184,10 @@ final public class ImageRenderer<Content> : OpenCombine.ObservableObject where C
     ///     // Prints "Scaled image: 200 x 100"
     ///
     /// The default value of this property is `1.0`.
-    @MainActor final public var scale: Double = 1.0
+    @MainActor final public var scale: Double = 1.0 {
+        willSet { if newValue != scale { willChange() } }
+        didSet { if scale != oldValue { updateScale() } }
+    }
 
     /// A Boolean value that indicates whether the alpha channel of the image is
     /// fully opaque.
@@ -185,10 +195,14 @@ final public class ImageRenderer<Content> : OpenCombine.ObservableObject where C
     /// Setting this value to `true`, meaning the alpha channel is opaque, may
     /// improve performance. Don't render non-opaque pixels to a renderer
     /// declared as opaque. This property defaults to `false`.
-    @MainActor final public var isOpaque: Bool = false
+    @MainActor final public var isOpaque: Bool = false {
+        willSet { if newValue != isOpaque { willChange() } }
+    }
 
     /// The working color space and storage format of the image.
-    @MainActor final public var colorMode: ColorRenderingMode = .nonLinear
+    @MainActor final public var colorMode: ColorRenderingMode = .nonLinear {
+        willSet { if newValue != colorMode { willChange() } }
+    }
 
     /// The allowed dynamic range of the image, or nil to mark that the
     /// dynamic range of the image should be unrestricted. This
@@ -202,7 +216,19 @@ final public class ImageRenderer<Content> : OpenCombine.ObservableObject where C
     ///
     /// The renderer notifies its `objectWillChange` publisher when
     /// the contents of the image may have changed.
-    @MainActor final public var image: Image? = nil
+    ///
+    /// There is no frame loop: each read updates the graph of the content with ``proposedSize``, rasterizes it once
+    /// with ``scale``, ``isOpaque`` and ``colorMode`` (software backend), and returns an image that carries the
+    /// pixels. The image is `nil` when the content has no size to draw. A view that is `size` points big gives an
+    /// image of `size * scale` pixels.
+    @MainActor final public var image: Image? {
+        guard let rendered = renderContent() else { return nil }
+        let host = ImageRendererHost(size: rendered.size, scale: scale, isOpaque: isOpaque, colorMode: colorMode)
+        host.attach(viewGraph)
+        self.host = host
+        guard let graphicsImage = try? host.rasterize(rendered.list) else { return nil }
+        return Image(graphicsImage: graphicsImage, decorative: true)
+    }
 
     /// Draws the renderer's current contents to an arbitrary Core Graphics
     /// context.
@@ -225,8 +251,25 @@ final public class ImageRenderer<Content> : OpenCombine.ObservableObject where C
     ///     view at the reported size. This function takes a
     ///     <doc://com.apple.documentation/documentation/CoreGraphics/CGContext>
     ///     parameter, and assumes a bottom-left coordinate space origin.
+    ///
+    /// Nothing is rasterized: the draw function records the display list of the view into the context you give it, as
+    /// one layer, so shapes, text and fills stay vector content of your context. `rasterizationScale` is accepted
+    /// and ignored for that reason.
+    ///
+    /// - Note: This differs from Apple's: the closure receives a ``GraphicsContext`` with a top-left origin and a
+    ///   y axis that points down, not a `CGContext` with a bottom-left origin.
+    ///
+    /// When the view has no size to draw, the closure is called with a zero size and a draw function that does
+    /// nothing.
     @MainActor final public func render(rasterizationScale: Double = 1, renderer: (Size3D, (GraphicsContext) -> Void) -> Void) {
-        fatalError("Not implemented")
+        guard let rendered = renderContent() else {
+            renderer(.zero) { _ in }
+            return
+        }
+        let list = rendered.list
+        renderer(rendered.size) { context in
+            context.recordDisplayList(list)
+        }
     }
 
     // MARK: - Producing a stream of images
@@ -246,4 +289,59 @@ final public class ImageRenderer<Content> : OpenCombine.ObservableObject where C
 
     /// The type of publisher that emits before the object has changed.
     public typealias ObjectWillChangePublisher = PassthroughSubject<Void, Never>
+
+    // MARK: - Graph
+
+    /// The graph of ``content``.
+    let viewGraph: ViewGraph
+
+    /// The host that rasterized the last image. It owns nothing but the parameters of that image.
+    @MainActor private var host: ImageRendererHost?
+
+    /// Whether the renderer already told its observers that the image may have changed since the last read.
+    @MainActor private var isDirty = false
+
+    /// Whether the renderer itself is changing the graph, so that the graph's own notification is not a change.
+    @MainActor private var isUpdatingGraph = false
+
+    /// Tells the observers that the image may change, before it does.
+    @MainActor private func willChange() {
+        isDirty = true
+        objectWillChange.send()
+    }
+
+    /// The graph was invalidated from inside (a state of the content changed). One notification per read.
+    @MainActor private func contentWasInvalidated() {
+        guard !isUpdatingGraph, !isDirty else { return }
+        willChange()
+    }
+
+    @MainActor private func updateGraph(_ update: (ViewGraph) -> Void) {
+        isUpdatingGraph = true
+        defer { isUpdatingGraph = false }
+        update(viewGraph)
+    }
+
+    @MainActor private func updateScale() {
+        updateGraph { graph in
+            var environment = graph.data.environment
+            environment.displayScale = scale
+            graph.setEnvironment(environment)
+        }
+    }
+
+    /// Brings the graph up to date with ``proposedSize`` and returns what it draws and how big the view is.
+    @MainActor private func renderContent() -> (list: DisplayList, size: Size3D)? {
+        isUpdatingGraph = true
+        defer {
+            isUpdatingGraph = false
+            isDirty = false
+        }
+        viewGraph.updateOutputs(at: 0)
+        let size = viewGraph.sizeThatFits(proposal: proposedSize)
+        guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return nil }
+        viewGraph.setProposedSize(size)
+        viewGraph.updateOutputs(at: 0)
+        return (viewGraph.displayList().0, size)
+    }
 }

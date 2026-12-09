@@ -101,7 +101,7 @@ extension Font {
     /// default values are typically ``Design/default`` and ``Weight/regular``,
     /// respectively, but might vary depending on the context.
     public static func system(_ style: Font.TextStyle, design: Font.Design? = nil, weight: Font.Weight? = nil) -> Font {
-        .init(provider: SystemProvider(size: 16.0, weight: weight, design: design, textStyle: style, maximumSize: nil))
+        .init(provider: SystemProvider(size: style.defaultPointSize, weight: weight, design: design, textStyle: style, maximumSize: nil))
     }
 }
 

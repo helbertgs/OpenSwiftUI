@@ -72,7 +72,17 @@ extension HStack : View {
     ///   - view: The graph value wrapping this view instance.
     ///   - inputs: The view inputs propagated from the parent context.
     /// - Returns: The `_ViewOutputs` produced for this view.
+    /// The children are offered space least flexible first, each getting an equal share of what is left
+    /// (`ContainerLayout`). Spacing defaults to `8`, alignment to `.center`.
     public static func _makeView(view: _GraphValue<HStack<Content>>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError("not implemented yet")
+        let graph = inputs.graph
+        return .makeContainer(
+            content: graph.rule(name: "HStack.content") { view.wrappedValue._tree.content },
+            arrangement: graph.rule(name: "HStack.arrangement") {
+                let layout = view.wrappedValue._tree.root
+                return ContainerArrangement(kind: .horizontal(layout.alignment), spacing: layout.spacing)
+            },
+            inputs: inputs
+        )
     }
 }

@@ -153,6 +153,6 @@ extension App {
 
 @MainActor
 func run<A>(_ app: A) where A : App {
-    let application = Application()
+    let application = Application.shared
     application.run(AppSceneGraph(app))
 }

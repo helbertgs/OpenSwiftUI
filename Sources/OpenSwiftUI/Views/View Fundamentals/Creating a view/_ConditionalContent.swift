@@ -44,13 +44,9 @@ extension _ConditionalContent : View where TrueContent: View, FalseContent: View
     /// - Parameter view: The view to create the conditional content from.
     /// - Parameter inputs: The inputs for the conditional content.
     /// - Returns: The outputs for the conditional content.
+    /// Only the active branch is built: it is laid out like a `VStack` of its children, and when the condition
+    /// flips the branch is rebuilt (see `makeContainer`).
     public static func _makeView(view: _GraphValue<_ConditionalContent<TrueContent, FalseContent>>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError("not implemented yet")
-        // return switch view.value.storage {
-        //     case .falseContent(let view):
-        //         FalseContent.Body._makeView(view: .init(view.body), inputs: inputs)
-        //     case .trueContent(let view):
-        //         TrueContent.Body._makeView(view: .init(view.body), inputs: inputs)
-        // }
+        .makeImplicitStack(view, inputs: inputs)
     }
 }

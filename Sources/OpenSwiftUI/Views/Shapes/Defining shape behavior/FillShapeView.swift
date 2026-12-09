@@ -73,6 +73,15 @@ extension FillShapeView : ShapeView {
         view: _GraphValue<FillShapeView<Content, Style, Background>>,
         inputs: _ViewInputs
     ) -> _ViewOutputs {
-        Self.ViewType._makeView(view: _GraphValue(value: view.wrappedValue.view), inputs: inputs)
+        // `background` is not drawn yet: the public API always makes it an `EmptyView`.
+        .makeShape(name: "FillShapeView", inputs: inputs) {
+            let value = view.wrappedValue
+            return ShapeDrawing(
+                sizeThatFits: { value.shape.sizeThatFits($0) },
+                path: { value.shape.path(in: $0) },
+                style: value.style,
+                drawingStyle: .fill(value.fillStyle)
+            )
+        }
     }
 }

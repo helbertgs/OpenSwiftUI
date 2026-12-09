@@ -104,16 +104,104 @@ struct AppSceneGraphTests {
     @Test func mainBuildsTheSceneGraphWithoutTrapping() {
         // Entry-point smoke test: `main()` builds the scene graph and hands it to
         // the application. A `fatalError` anywhere in that flow ends the test run.
+        let driver = FakeSceneWindowDriver()
+        driver.opensClosed = true
+        let previous = Application.shared.windowDriver
+        Application.shared.windowDriver = driver
+        defer { Application.shared.windowDriver = previous }
+
         SingleWindowApp.main()
+
+        #expect(driver.windows.count == 1)
     }
 
     @Test func applicationKeepsTheSceneGraphAlive() throws {
-        let application = Application()
+        let driver = FakeSceneWindowDriver()
+        driver.opensClosed = true
+        let application = Application(windowDriver: driver)
         let sceneGraph = AppSceneGraph(SingleWindowApp())
 
         application.run(sceneGraph)
 
         let kept = try #require(application.sceneGraph)
         #expect(kept === sceneGraph)
+    }
+
+    // MARK: - Hosts and windows
+
+    @Test func buildingTheSampleSceneCreatesOneHostWithATextRoot() throws {
+        let sceneGraph = AppSceneGraph(SingleWindowApp())
+        let host = try #require(sceneGraph.outputs.host)
+
+        #expect(host.viewGraph.rootView is Attribute<Text>)
+        #expect(host.viewGraph.rendererHost === host)
+    }
+
+    @Test func openingTheWindowsShowsTheHostInAWindowOfTheDefaultSize() throws {
+        let sceneGraph = AppSceneGraph(SingleWindowApp())
+        let driver = FakeSceneWindowDriver()
+        let loop = WindowLoopCoordinator(driver: NeverWaitingLoopDriver())
+
+        let windows = sceneGraph.openWindows(using: driver, in: loop)
+
+        #expect(windows.count == 1)
+        let window = try #require(driver.windows.first)
+        #expect(window.title == "Main")
+        #expect(window.size == Size3D(width: 900, height: 450))
+        #expect(window.host === sceneGraph.outputs.host)
+        #expect(loop.windows.count == 1)
+    }
+
+    @Test func aWindowWithoutADefaultSizeGetsTheFallbackSize() throws {
+        struct PlainApp : App {
+            var body: some Scene {
+                Window("Plain", id: "plain") { Text("Hello") }
+            }
+        }
+        let driver = FakeSceneWindowDriver()
+        AppSceneGraph(PlainApp()).openWindows(using: driver, in: WindowLoopCoordinator(driver: NeverWaitingLoopDriver()))
+
+        #expect(driver.windows.first?.size == SceneWindowDriverDefaults.size)
+    }
+
+    @Test func aWindowGroupCreatesAHostToo() throws {
+        struct GroupApp : App {
+            var body: some Scene {
+                WindowGroup("Group") { Text("Hello") }
+            }
+        }
+        let sceneGraph = AppSceneGraph(GroupApp())
+        let driver = FakeSceneWindowDriver()
+        sceneGraph.openWindows(using: driver, in: WindowLoopCoordinator(driver: NeverWaitingLoopDriver()))
+
+        #expect(sceneGraph.outputs.host?.viewGraph.rootView is Attribute<Text>)
+        #expect(driver.windows.first?.title == "Group")
+    }
+
+    @Test func aWindowThatCannotBeCreatedIsSkipped() {
+        struct Failure : Swift.Error {}
+        let driver = FakeSceneWindowDriver()
+        driver.failure = Failure()
+        let loop = WindowLoopCoordinator(driver: NeverWaitingLoopDriver())
+
+        let windows = AppSceneGraph(SingleWindowApp()).openWindows(using: driver, in: loop)
+
+        #expect(windows.isEmpty)
+        #expect(loop.windows.isEmpty)
+    }
+
+    @Test func theHostDrawsTheContentOfTheWindow() throws {
+        struct BoxApp : App {
+            var body: some Scene {
+                Window("Box", id: "box") { Color.red.frame(width: 10, height: 10) }
+                    .defaultSize(Size3D(width: 30, height: 30))
+            }
+        }
+        let sceneGraph = AppSceneGraph(BoxApp())
+        let host = try #require(sceneGraph.outputs.host)
+        host.viewGraph.setProposedSize(Size3D(width: 30, height: 30))
+        host.viewGraph.updateOutputs(at: 0)
+
+        #expect(host.viewGraph.displayList().0.colorFrames == [[10, 10, 10, 10]])
     }
 }

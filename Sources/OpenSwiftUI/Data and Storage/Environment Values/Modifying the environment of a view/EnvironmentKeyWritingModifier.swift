@@ -33,8 +33,24 @@ import Swift
 }
 
 extension _EnvironmentKeyWritingModifier : ViewModifier {
+    /// The content is built with an environment that has `value` written at `keyPath`; the layout is untouched.
     public static func _makeView(modifier: _GraphValue<_EnvironmentKeyWritingModifier<Value>>, inputs: _ViewInputs, body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs) -> _ViewOutputs {
-        fatalError("not implemented yet")
+        let graph = inputs.graph
+        let inherited = inputs.environment
+        let modifier = modifier.attribute(in: graph)
+
+        // Same derivation as the scene version: the rule forwards the whole inherited environment, so it must not
+        // use per-key tracking.
+        var inputs = inputs
+        inputs.environment = graph.rule(name: "environment") {
+            _GraphContext.withoutKeyTracking {
+                let writing = modifier.wrappedValue
+                var environment = inherited.wrappedValue
+                environment[keyPath: writing.keyPath] = writing.value
+                return environment
+            }
+        }
+        return body(_Graph(graph), inputs)
     }
 }
 

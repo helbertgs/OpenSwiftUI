@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 import Foundation
+import Synchronization
 
 extension Image {
 
@@ -15,6 +16,19 @@ extension Image {
 
         /// The data of the image.
         let data: Data
+
+        /// The decoded pixels, made on first use.
+        private let decoded = Mutex<GraphicsImage?>(nil)
+
+        /// The image, decoding the data once.
+        var image: GraphicsImage {
+            decoded.withLock { slot in
+                if let slot { return slot }
+                let image = ImageDecoder.decode(data)
+                slot = image
+                return image
+            }
+        }
 
         /// Initializes a new data image provider.
         /// 

@@ -59,6 +59,16 @@ extension StrokeShapeView : ShapeView {
         view: _GraphValue<StrokeShapeView<Content, Style, Background>>,
         inputs: _ViewInputs
     ) -> _ViewOutputs {
-        Self.ViewType._makeView(view: _GraphValue(value: view.wrappedValue.view), inputs: inputs)
+        // The path is the shape's own, drawn with a stroke style: the outline is made by the backend.
+        // `background` is not drawn yet: the public API always makes it an `EmptyView`.
+        .makeShape(name: "StrokeShapeView", inputs: inputs) {
+            let value = view.wrappedValue
+            return ShapeDrawing(
+                sizeThatFits: { value.shape.sizeThatFits($0) },
+                path: { value.shape.path(in: $0) },
+                style: value.style,
+                drawingStyle: .stroke(value.strokeStyle)
+            )
+        }
     }
 }

@@ -104,19 +104,19 @@ extension Shader {
         /// shaders that do not have a natural bounding rect (e.g.
         /// filter effects drawn into `GraphicsContext`).
         public static var boundingRect: Shader.Argument {
-            .init(storage: .none)
+            .init(storage: .boundingRect)
         }
         
         /// Returns an argument value representing `color`. When passed
         /// to a MSL function it will convert to a `flaot4` value, as a
         /// premultiplied color in the target color space.
         public static func color(_ color: Color) -> Shader.Argument {
-            .init(storage: .none)
+            .init(storage: .color(color))
         }
         
         /// Returns an argument value defined by the provided array of color values.
         public static func colorArray(_ array: [Color]) -> Shader.Argument {
-            .init(storage: .none)
+            .init(storage: .colorArray(array))
         }
         
         /// Returns an argument value defined by the provided image.
@@ -134,6 +134,25 @@ extension Shader.Argument {
         case float4(Double, Double, Double, Double)
         case array([Double])
         case image(Image)
-        case none
+        /// The bounds of the shape or view, bound as `vec4(x, y, width, height)`.
+        case boundingRect
+        /// A color that is not resolved yet.
+        case color(Color)
+        case colorArray([Color])
+        /// A color resolved in an environment.
+        case resolvedColor(Color.Resolved)
+        case resolvedColorArray([Color.Resolved])
+    }
+
+    /// The argument with its colors resolved in `environment`.
+    func resolved(in environment: EnvironmentValues) -> Shader.Argument {
+        switch storage {
+        case .color(let color):
+            return .init(storage: .resolvedColor(color.resolve(in: environment)))
+        case .colorArray(let colors):
+            return .init(storage: .resolvedColorArray(colors.map { $0.resolve(in: environment) }))
+        default:
+            return self
+        }
     }
 }

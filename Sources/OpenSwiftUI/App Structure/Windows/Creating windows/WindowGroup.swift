@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: MIT 
 
 import Foundation
+import OpenSpatial
 
 /// A scene that presents a group of identically structured windows.
 ///
@@ -140,7 +141,22 @@ import Foundation
 }
 
 extension WindowGroup {
+    /// Like ``Window``: the scene owns a host for the content, and the window is opened when the app runs.
     public static func _makeScene(scene: _GraphValue<WindowGroup<Content>>, inputs: _SceneInputs) -> _SceneOutputs {
-        fatalError("not implemented yet")
+        let graph = scene.projectedValue.graph
+        let host = _HostingView(
+            rootView: scene.wrappedValue.content,
+            frame: Rect3D(origin: .zero, size: SceneWindowDriverDefaults.size),
+            environment: inputs.environment.wrappedValue
+        )
+        return .init(
+            id: scene[\.id].projectedValue,
+            title: graph.rule(name: "windowGroupTitle") { Optional(Text(verbatim: scene.wrappedValue.title)) },
+            position: graph.input(Point3D.zero),
+            size: graph.input(Size3D.zero),
+            environmentValues: inputs.environment,
+            preferenceValues: graph.input(PreferenceValues()),
+            host: host
+        )
     }
 }

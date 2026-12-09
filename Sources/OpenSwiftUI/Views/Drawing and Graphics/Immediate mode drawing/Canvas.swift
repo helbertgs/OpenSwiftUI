@@ -71,6 +71,60 @@ extension Canvas where Symbols == EmptyView {
 }
 
 /// A descriptor carrying the geometry and drawing closure needed to render a canvas.
+extension Canvas {
+
+    /// A canvas fills the space it is given (`10 x 10` when nothing is proposed). Its renderer is run each time
+    /// the canvas, its size or the environment changes, and the recording is placed at the canvas's frame as a
+    /// sub-list under a translation, so the renderer draws in the canvas's own space with the origin at its
+    /// top-left corner.
+    ///
+    /// `opaque` and `colorMode` reach the renderer through the context's environment (`canvasIsOpaque`,
+    /// `canvasColorMode`): the display list has no field for them and no backend reads them yet.
+    /// `rendersAsynchronously` is ignored, as documented.
+    public static func _makeView(view: _GraphValue<Canvas<Symbols>>, inputs: _ViewInputs) -> _ViewOutputs {
+        .makePrimitive(
+            name: "Canvas",
+            inputs: inputs,
+            layoutComputer: { .flexible(ideal: idealPrimitiveSize) },
+            draw: {
+                let canvas = view.wrappedValue
+                let bounds = inputs.bounds
+                var environment = inputs.environment.wrappedValue
+                environment.canvasIsOpaque = canvas.isOpaque
+                environment.canvasColorMode = canvas.colorMode
+                let list = GraphicsContext.record(size: bounds.size, environment: environment) { context in
+                    canvas.renderer(&context, bounds.size)
+                }
+                let translation = AffineTransform3D.identity.translated(by: Vector3D(x: bounds.minX, y: bounds.minY, z: 0))
+                return [DisplayList.Item(frame: bounds, value: .effect(.transform(translation), list))]
+            }
+        )
+    }
+}
+
+struct CanvasIsOpaqueKey : EnvironmentKey {
+    static var defaultValue: Bool { false }
+}
+
+struct CanvasColorModeKey : EnvironmentKey {
+    static var defaultValue: ColorRenderingMode { .nonLinear }
+}
+
+extension EnvironmentValues {
+
+    /// Whether the canvas being drawn was made `opaque`.
+    var canvasIsOpaque: Bool {
+        get { self[CanvasIsOpaqueKey.self] }
+        set { self[CanvasIsOpaqueKey.self] = newValue }
+    }
+
+    /// The color mode of the canvas being drawn.
+    var canvasColorMode: ColorRenderingMode {
+        get { self[CanvasColorModeKey.self] }
+        set { self[CanvasColorModeKey.self] = newValue }
+    }
+}
+
 struct CanvasRenderDescriptor: @unchecked Sendable {
 
     /// The origin at which the canvas is drawn.

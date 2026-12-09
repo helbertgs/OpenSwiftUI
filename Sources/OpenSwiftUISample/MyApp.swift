@@ -14,6 +14,7 @@ struct MyApp : App {
     var body: some Scene {
         Window("OpenSwiftUI", id: "open-swiftui") {
             Text("Hello, World!")
+                .foregroundColor(Color.white)
         }
         .defaultSize(Size3D(width: 900, height: 450))
     }

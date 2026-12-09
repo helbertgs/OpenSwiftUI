@@ -16,11 +16,25 @@ public struct _ViewModifier_Content<Modifier> : View where Modifier: ViewModifie
 
     // MARK: - Property(ies).
 
-    public var body: Never { fatalError() }
+    /// Builds the outputs of the view that the modifier is applied to. `nil` for a content that was never
+    /// connected to a view.
+    let contentBody: ((_Graph, _ViewInputs) -> _ViewOutputs)?
+
+    public var body: Never { fatalError("primitive view \(Self.self) has no body") }
+
+    // MARK: - Constructor(s).
+
+    init(contentBody: ((_Graph, _ViewInputs) -> _ViewOutputs)? = nil) {
+        self.contentBody = contentBody
+    }
 
     // MARK: - Static Function(s).
 
+    /// Routes back to the `body` closure that `ViewModifier._makeView` was given: the content is the modified view.
     public static func _makeView(view: _GraphValue<_ViewModifier_Content<Modifier>>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError()
+        guard let contentBody = view.wrappedValue.contentBody else {
+            fatalError("_ViewModifier_Content used outside of a modifier's body")
+        }
+        return contentBody(_Graph(inputs.graph), inputs)
     }
 }

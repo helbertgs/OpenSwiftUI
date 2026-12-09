@@ -10,7 +10,8 @@ import OpenSpatial
 
 extension GraphicsContext {
     enum ResolvedShading : Equatable, Hashable, Sendable {
-        // case tiledImage(GraphicsImage, Point3D, Rect3D, Double)
+        /// A bitmap repeated across the plane. `origin` is the top-left corner of one tile (y-down); `sourceRect` is in the unit space of the image.
+        case tiledImage(GraphicsImage, origin: Point3D, sourceRect: Rect3D, scale: Double)
         // case meshGradient(MeshGradient._Paint, Rect3D)
         case color(Color.Resolved)
         // case style(_ShapeStyle_Pack.Style)
