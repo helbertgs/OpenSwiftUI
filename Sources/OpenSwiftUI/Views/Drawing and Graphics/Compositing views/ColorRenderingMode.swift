@@ -12,7 +12,7 @@ import Swift
 ///
 /// Each color space guarantees the preservation of a particular range of color
 /// values.
-public enum ColorRenderingMode : String, Equatable, Hashable {
+public enum ColorRenderingMode : String, Equatable, Hashable, Sendable {
 
     // MARK: - Case(s).
 

@@ -51,8 +51,10 @@ public struct AnyView: View {
     ///   - view: The graph value wrapping this view instance.
     ///   - inputs: The view inputs propagated from the parent context.
     /// - Returns: The `_ViewOutputs` produced for this view.
+    /// The wrapped view is built in place of the `AnyView`; when the wrapped type changes the subtree is rebuilt
+    /// (see `makeContainer`). It is laid out like a `VStack` of that one view, so it takes the view's own size.
     public static func _makeView(view: _GraphValue<AnyView>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError("not implemented yet")
+        .makeImplicitStack(view, inputs: inputs)
     }
 
     // MARK: - Internal Structure(s).
@@ -60,6 +62,9 @@ public struct AnyView: View {
     @usableFromInline
     class AnyViewStorageBase {
         func `as`<T>(_ t: T.Type) -> T? { nil }
+
+        /// The view that was erased, if the storage holds one.
+        var wrappedView: (any View)? { nil }
     }
 
     @usableFromInline
@@ -77,6 +82,10 @@ public struct AnyView: View {
 
         override func `as`<T>(_ t: T.Type) -> T? {
             _view as? T
+        }
+
+        override var wrappedView: (any View)? {
+            _view as? any View
         }
     }
 }

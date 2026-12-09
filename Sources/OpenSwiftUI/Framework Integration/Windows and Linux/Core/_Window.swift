@@ -13,7 +13,7 @@ import OpenSpatial
 import Foundation
 
 @MainActor 
-class _Window : Responder {
+class _Window : Responder, HostingWindow, WindowLoopWindow {
 
     var id: String = UUID().uuidString
     private let pointer: OpaquePointer
@@ -23,15 +23,29 @@ class _Window : Responder {
 
     var environmentValues: EnvironmentValues?
 
-    init(frame: Rect3D) {
+    /// Creates a window with an OpenGL 3.3 core context.
+    ///
+    /// - Throws: ``GLFWPlatform/Error`` when GLFW cannot start, cannot create the window, or the OpenGL loader fails.
+    init(frame: Rect3D) throws(GLFWPlatform.Error) {
         self.frame = frame
-        guard let pointer = glfwCreateWindow(Int32(frame.size.width), Int32(frame.size.height), "_Window", nil, nil) else {
-            fatalError()
+        try GLFWPlatform.shared.acquire()
+        do {
+            self.pointer = try GLFWPlatform.shared.createWindow(
+                width: Int(frame.size.width),
+                height: Int(frame.size.height),
+                title: "_Window"
+            )
+        } catch {
+            GLFWPlatform.shared.release()
+            throw error
         }
-        
-        self.pointer = pointer
         super.init()
-        self.setupCallbacks()
+        do {
+            try self.setupCallbacks()
+        } catch {
+            destroy()
+            throw error
+        }
     }
 
     @MainActor deinit {
@@ -40,7 +54,14 @@ class _Window : Responder {
 
     // MARK: - Configuring the Window’s Content
 
-    var contentView: _View?
+    var contentView: _View? {
+        didSet {
+            oldValue?.window = nil
+            contentView?.frame = frame
+            contentView?.window = self
+            contentView?.viewDidMoveToWindow()
+        }
+    }
 
     // MARK: - Sizing Windows
 
@@ -96,7 +117,7 @@ class _Window : Responder {
 
         guard canBecomeKey else { return }
         isKeyWindow = true
-        makeContextCurrent()
+        try? makeContextCurrent()
     }
 
     /// Moves the window to the front of the screen list, within its level, and makes it the key window; that is, it shows the window.
@@ -156,7 +177,10 @@ class _Window : Responder {
     }
 
     /// A Boolean value that indicates whether any of the window’s views need to be displayed.
-    var viewsNeedDisplay: Bool = true
+    var viewsNeedDisplay: Bool {
+        get { contentView?.needsDisplay ?? false }
+        set { contentView?.needsDisplay = newValue }
+    }
 
     /// A Boolean value that indicates whether the window allows multithreaded view drawing.
     var allowsConcurrentViewDrawing: Bool = false
@@ -171,6 +195,11 @@ class _Window : Responder {
         if isShouldClose {
             destroy()
         }
+    }
+
+    /// A Boolean value that indicates whether the window is still on screen and has not been asked to close.
+    var isOpen: Bool {
+        !isDestroyed && glfwWindowShouldClose(pointer) != GLFW_TRUE
     }
 
     // MARK: - Closing Windows
@@ -247,20 +276,53 @@ class _Window : Responder {
 
     // MARK: - GLFW Function(s)
 
-    private func makeContextCurrent() {
+    private func makeContextCurrent() throws(GLFWPlatform.Error) {
         guard !isDestroyed else { return }
-        glfwMakeContextCurrent(pointer)
-
-        guard gladLoaderLoadGL() != GL_FALSE else {
-            fatalError("GLAD: Fail to initialize")
-        }
+        try GLFWPlatform.shared.makeCurrent(pointer)
+        // Wait for the display's refresh, so the loop does not draw faster than the screen shows.
+        swapInterval(1)
     }
 
     /// Destroys the GLFW window. Safe to call multiple times.
+    ///
+    /// The GL resources of the content view are deleted first, while the window's context is current.
     func destroy() {
         guard !isDestroyed else { return }
         isDestroyed = true
-        glfwDestroyWindow(pointer)
+        let resources = (contentView as? any GLWindowResourceOwner)?.windowResources ?? []
+        GLFWWindowTeardown(selector: Self.contextSelector).destroy(pointer, resources: resources)
+        GLFWPlatform.shared.release()
+    }
+
+    // MARK: - HostingWindow
+
+    /// Chooses the window that is drawn into, and only switches contexts when it must.
+    static let contextSelector = GLFWContextSelector()
+
+    func selectContext() throws(GLFWContextSelectionError) {
+        guard !isDestroyed else { throw .selectionFailed }
+        try Self.contextSelector.select(pointer)
+    }
+
+    var framebufferSize: (width: Int, height: Int) {
+        guard !isDestroyed else { return (0, 0) }
+        var width: Int32 = 0, height: Int32 = 0
+        glfwGetFramebufferSize(pointer, &width, &height)
+        return (Int(width), Int(height))
+    }
+
+    var windowSize: (width: Int, height: Int) {
+        guard !isDestroyed else { return (0, 0) }
+        var width: Int32 = 0, height: Int32 = 0
+        glfwGetWindowSize(pointer, &width, &height)
+        return (Int(width), Int(height))
+    }
+
+    var contentScaleX: Double? {
+        guard !isDestroyed else { return nil }
+        var x: Float = 0, y: Float = 0
+        glfwGetWindowContentScale(pointer, &x, &y)
+        return x > 0 ? Double(x) : nil
     }
 
     private func hide() {
@@ -301,12 +363,13 @@ class _Window : Responder {
     // MARK: - GLFW Callbacks
 
     /// Sets up the callbacks for the window.
-    private func setupCallbacks() {
-        makeContextCurrent()
+    private func setupCallbacks() throws(GLFWPlatform.Error) {
+        try makeContextCurrent()
         setupUserPointer()
         setWindowCloseCallback()
         setWindowSizeCallback()
         setFramebufferSizeCallback()
+        setWindowContentScaleCallback()
         setWindowPosCallback()
         setWindowIconifyCallback()
         setWindowMaximizeCallback()
@@ -338,8 +401,27 @@ class _Window : Responder {
     /// Sets the framebuffer size callback of the window.
     private func setFramebufferSizeCallback() {
         glfwSetFramebufferSizeCallback(pointer) { pointer, width, height in
-            glad_glViewport(0, 0, width, height)
+            let window = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
+            window.framebufferSizeDidChange(width: Int(width), height: Int(height))
         }
+    }
+
+    /// Sets the content scale callback of the window.
+    private func setWindowContentScaleCallback() {
+        glfwSetWindowContentScaleCallback(pointer) { pointer, xScale, _ in
+            let window = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
+            window.contentScaleDidChange(x: Double(xScale))
+        }
+    }
+
+    private func framebufferSizeDidChange(width: Int, height: Int) {
+        guard let target = contentView as? any FramebufferResizeTarget else { return }
+        GLFWFramebufferResize.framebufferSizeChanged(width: width, height: height, on: target)
+    }
+
+    private func contentScaleDidChange(x: Double) {
+        guard let target = contentView as? any FramebufferResizeTarget else { return }
+        GLFWFramebufferResize.contentScaleChanged(x: x, windowWidth: windowSize.width, on: target)
     }
 
     /// Sets the position callback of the window.
@@ -379,8 +461,13 @@ class _Window : Responder {
         }
     }
 
+    /// Draws again when the system asks for it. While the user drags a window edge on some platforms the event loop is stuck in a
+    /// modal loop and only this callback runs.
     private func setWindowRefreshCallback() {
         glfwSetWindowRefreshCallback(pointer) { pointer in
+            let window = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
+            window.viewsNeedDisplay = true
+            window.displayIfNeeded()
         }
     }
 }

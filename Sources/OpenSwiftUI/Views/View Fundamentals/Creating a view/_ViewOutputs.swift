@@ -18,8 +18,12 @@ public struct _ViewOutputs {
     let layoutComputer: Attribute<LayoutComputer>?
     let preferences: PreferencesOutputs
 
-    init(layoutComputer: Attribute<LayoutComputer>?, preferences: PreferencesOutputs) {
+    /// The view's drawing, in root coordinates. `nil` for a view that draws nothing and has no children.
+    let displayList: Attribute<DisplayList>?
+
+    init(layoutComputer: Attribute<LayoutComputer>?, preferences: PreferencesOutputs, displayList: Attribute<DisplayList>? = nil) {
         self.layoutComputer = layoutComputer
         self.preferences = preferences
+        self.displayList = displayList
     }
 }

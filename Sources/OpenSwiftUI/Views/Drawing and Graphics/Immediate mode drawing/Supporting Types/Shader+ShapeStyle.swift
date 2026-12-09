@@ -12,7 +12,7 @@ extension Shader : ShapeStyle {
 
     /// Resolves the shader to a pure value. Nothing is compiled here: programs are built later, by the renderer that draws it.
     public func resolve(in environment: EnvironmentValues) -> Resolved {
-        Resolved(function: function, arguments: arguments, options: options)
+        Resolved(function: function, arguments: arguments.map { $0.resolved(in: environment) }, options: options)
     }
 
     /// A shader whose function, arguments and options are fixed.

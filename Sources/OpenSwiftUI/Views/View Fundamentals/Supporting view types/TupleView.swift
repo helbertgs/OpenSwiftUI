@@ -33,39 +33,9 @@ import Swift
     ///   - view: The graph value wrapping this view instance.
     ///   - inputs: The view inputs propagated from the parent context.
     /// - Returns: The `_ViewOutputs` produced for this view.
+    /// A `TupleView` outside a stack is laid out like a `VStack` with the default alignment and spacing
+    /// (see Open Questions, Q-14 of the rendering PRD). Inside a stack the tuple expands into the stack's children.
     public static func _makeView(view: _GraphValue<TupleView<T>>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError("not implemented yet")
-//        guard let graph = _GraphContext.current else {
-//            fatalError("TupleView._makeView called outside of _GraphContext.withGraph")
-//        }
-//        var outputs = _ViewOutputs()
-//        let tuple = view.wrappedValue.value
-//        let mirror = Mirror(reflecting: tuple)
-//        for (i, child) in mirror.children.enumerated() {
-//            guard let childView = child.value as? any View else { continue }
-//            let childOutputs = _makeChildView(childView, index: i, graph: graph, inputs: inputs)
-//            outputs.viewList.append(contentsOf: childOutputs.viewList)
-//            if let ps = childOutputs.preferenceStore {
-//                if outputs.preferenceStore == nil {
-//                    outputs.preferenceStore = ps
-//                } else {
-//                    let existing = outputs.preferenceStore!
-//                    outputs.preferenceStore = graph.rule(name: "TupleView.merge[\(i)]") {
-//                        var merged = existing.wrappedValue
-//                        merged.merge(ps.wrappedValue)
-//                        return merged
-//                    }
-//                }
-//            }
-//        }
-//        return outputs
-    }
-
-    /// Type-erases the dispatch to `V._makeView` so `TupleView._makeView` can call it
-    /// for an `any View` without knowing the concrete type statically.
-    @MainActor
-    private static func _makeChildView<V: View>(_ view: V, index: Int, graph: Graph, inputs: _ViewInputs) -> _ViewOutputs {
-        let attribute = graph.rule(name: "\(V.self)[\(index)]") { view }
-        return V._makeView(view: _GraphValue(attribute: attribute), inputs: inputs)
+        .makeImplicitStack(view, inputs: inputs)
     }
 }

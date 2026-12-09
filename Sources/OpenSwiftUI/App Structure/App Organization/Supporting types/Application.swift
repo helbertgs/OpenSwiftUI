@@ -24,7 +24,15 @@ final class Application {
     /// control to the event loop.
     private(set) var sceneGraph: AppSceneGraph?
 
-    init() {
+    /// The frame loop. Windows added to it are redrawn when they ask for it, until the last one closes.
+    let windowLoop: WindowLoopCoordinator
+
+    /// Creates the windows of the scenes. GLFW windows by default; tests replace it.
+    var windowDriver: any SceneWindowDriver
+
+    init(windowLoop: WindowLoopCoordinator = WindowLoopCoordinator(), windowDriver: any SceneWindowDriver = GLFWSceneWindowDriver()) {
+        self.windowLoop = windowLoop
+        self.windowDriver = windowDriver
     }
 
 
@@ -45,14 +53,18 @@ final class Application {
 
     /// Takes ownership of the app's scene graph and runs the application.
     ///
+    /// Opens the windows of the scene graph and runs the frame loop until the last one closes.
+    ///
     /// - Parameter sceneGraph: The scene graph built from the app's `body`.
     func run(_ sceneGraph: AppSceneGraph) {
         self.sceneGraph = sceneGraph
+        sceneGraph.openWindows(using: windowDriver, in: windowLoop)
         run()
-
-        dump(sceneGraph.outputs)
     }
 
+    /// Runs the frame loop: sleeps until an event arrives, then renders every host that needs a frame.
+    /// Returns when the last window has closed. Without a window it returns at once.
     func run() {
+        windowLoop.run()
     }
 }

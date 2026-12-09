@@ -49,6 +49,8 @@ extension Font {
             var resolved = context.resolved
             resolved.weight = weight
             resolved.design = design
+            resolved.name = "System"
+            resolved.pointSize = style.defaultPointSize
             resolved.textStyle = style
 
             return resolved

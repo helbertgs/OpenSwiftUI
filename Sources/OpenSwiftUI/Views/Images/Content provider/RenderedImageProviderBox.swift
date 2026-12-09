@@ -8,6 +8,7 @@
 
 import Foundation
 import OpenSpatial
+import Synchronization
 
 extension Image {
 
@@ -28,6 +29,9 @@ extension Image {
 
         /// The renderer of the image.
         let renderer: (inout GraphicsContext) -> Void
+
+        /// The bitmaps already drawn, by display scale. The closure runs once per scale.
+        let cache = Mutex<[Double: GraphicsImage]>([:])
 
         /// Initializes a new rendered image provider box.
         /// 

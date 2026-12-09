@@ -9,17 +9,17 @@
 import Swift
 
 /// The inset distances for the sides of a rectangle.
-@frozen public struct EdgeInsets : Equatable {
+@frozen public struct EdgeInsets : Equatable, Sendable {
 
-    public var top: Float
+    public var top: Double
 
-    public var leading: Float
+    public var leading: Double
 
-    public var bottom: Float
+    public var bottom: Double
 
-    public var trailing: Float
+    public var trailing: Double
 
-    @inlinable public init(top: Float, leading: Float, bottom: Float, trailing: Float) {
+    @inlinable public init(top: Double, leading: Double, bottom: Double, trailing: Double) {
         self.top = top
         self.leading = leading
         self.bottom = bottom

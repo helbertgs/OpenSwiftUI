@@ -8,7 +8,8 @@
 
 import Foundation
 
-/// A reference to a function in a Metal shader library.
+/// A reference to a function in a shader library.
+@dynamicCallable
 public struct ShaderFunction : Equatable, Hashable, Sendable, SendableMetatype {
     
     /// The shader library storing the function.
@@ -44,5 +45,12 @@ public struct ShaderFunction : Equatable, Hashable, Sendable, SendableMetatype {
                 name: name),
             arguments: arguments
         )
+    }
+
+    /// Reads the GLSL of this function from its library. A missing function is reported here, not when the function is named.
+    ///
+    /// - Throws: `shaderSourceMissing(path)` or `unsupported`.
+    func resolveSources() throws(RenderingError) -> ShaderSource.Sources {
+        try library.sources(forFunction: name)
     }
 }

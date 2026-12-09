@@ -17,4 +17,10 @@ public struct _SceneOutputs {
     var size: Attribute<Size3D>
     var environmentValues: Attribute<EnvironmentValues>
     var preferenceValues: Attribute<PreferenceValues>
+
+    /// The host of the scene's root view, for the scenes that show one (`Window`, `WindowGroup`).
+    ///
+    /// The host owns the `ViewGraph` of the content. The window that shows it is created when the app runs
+    /// (``AppSceneGraph/openWindows(using:in:)``), not when the scene is built.
+    var host: (_View & ViewRendererHost)? = nil
 }

@@ -621,7 +621,39 @@ extension Image : View {
     ///   - view: The view to create.
     ///   - inputs: The inputs for the view.
     /// - Returns: The outputs for the view.
+    ///
+    /// A fixed image is as big as its pixels divided by its scale; a resizable one takes the proposal and
+    /// is as big as its pixels when nothing is proposed. An image that cannot be loaded is empty.
     public static func _makeView(view: _GraphValue<Image>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError("not implemented yet")
+        let resolved = inputs.graph.rule(name: "Image.resolved") {
+            ResolvedImageValue(image: view.wrappedValue, environment: inputs.environment.wrappedValue)
+        }
+        return .makePrimitive(
+            name: "Image",
+            inputs: inputs,
+            layoutComputer: {
+                let value = resolved.wrappedValue
+                guard let image = value.resolved?.image else { return LayoutComputer() }
+                return value.isResizable ? .flexible(ideal: image.pointSize) : .fixed(image.pointSize)
+            },
+            draw: {
+                let value = resolved.wrappedValue
+                guard let image = value.resolved else { return [] }
+                let bounds = inputs.bounds
+                return [.drawing(.image(image.image, image.drawing(in: bounds, environment: inputs.environment.wrappedValue)), in: bounds)]
+            }
+        )
+    }
+}
+
+/// An image resolved in an environment, and whether it was made resizable. A struct, so that a rule can hold
+/// an image that failed to load.
+struct ResolvedImageValue {
+    var resolved: Image.Resolved?
+    var isResizable: Bool
+
+    init(image: Image, environment: EnvironmentValues) {
+        resolved = image.resolve(in: environment)
+        isResizable = image.unwrapped().modifiers.contains { $0 is Image.ResizableProvider }
     }
 }

@@ -90,28 +90,35 @@ extension ViewModifier where Self.Body == Never {
     /// `content` is a proxy for the view that will have the modifier
     /// represented by `Self` applied to it.
     public func body(content: Self.Content) -> Self.Body {
-        fatalError("not implemented yet")
+        fatalError("primitive modifier \(Self.self) has no body")
     }
 
+    /// A primitive modifier (`Body == Never`) has no body to expand, so it must provide its own `_makeView`.
     public static func _makeView(
         modifier: _GraphValue<Self>,
         inputs: _ViewInputs,
         body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs
     ) -> _ViewOutputs {
-        // guard let graph = _GraphContext.current else {
-        //     fatalError("ViewModifier._makeView called outside of _GraphContext.withGraph")
-        // }
-        // let bodyAttr = graph.rule(name: "\(Self.self).body") {
-        //     modifier.wrappedValue.body(
-        //         content: _ViewModifier_Content(
-        //             modifierAttr: modifier.wrappedValue,
-        //             contentBody: contentBody
-        //         )
-        //     )
-        // }
-        // return Body._makeView(view: _GraphValue(attribute: bodyAttr), inputs: inputs)
+        fatalError("primitive modifier \(Self.self) has no _makeView")
+    }
+}
 
-        fatalError("not implemented yet")
+extension ViewModifier {
+
+    /// Default implementation: a composite modifier outputs what its `body(content:)` outputs.
+    ///
+    /// A rule attribute evaluates `body(content:)`. The content it receives is a `_ViewModifier_Content` that
+    /// carries the `body` closure, so when the body uses `content`, its `_makeView` routes back and builds the
+    /// modified view.
+    public static func _makeView(
+        modifier: _GraphValue<Self>,
+        inputs: _ViewInputs,
+        body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs
+    ) -> _ViewOutputs {
+        let bodyAttribute = inputs.graph.rule(name: "\(Self.self).body") {
+            modifier.wrappedValue.body(content: _ViewModifier_Content(contentBody: body))
+        }
+        return Body._makeView(view: _GraphValue(attribute: bodyAttribute), inputs: inputs)
     }
 }
 

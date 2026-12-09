@@ -45,4 +45,21 @@ extension StrokeBorderShapeView : ShapeView {
     /// When you create a custom view, Swift infers this type from your
     /// implementation of the required ``View/body-swift.property`` property.
     public typealias Body = Never
+
+    /// The shape is inset by half the line width, so that the stroke stays inside the bounds.
+    /// `background` is not drawn yet: the public API always makes it an `EmptyView`.
+    public static func _makeView(
+        view: _GraphValue<StrokeBorderShapeView<Content, Style, Background>>,
+        inputs: _ViewInputs
+    ) -> _ViewOutputs {
+        .makeShape(name: "StrokeBorderShapeView", inputs: inputs) {
+            let value = view.wrappedValue
+            return ShapeDrawing(
+                sizeThatFits: { value.shape.sizeThatFits($0) },
+                path: { value.shape.inset(by: value.strokeStyle.lineWidth / 2).path(in: $0) },
+                style: value.style,
+                drawingStyle: .stroke(value.strokeStyle)
+            )
+        }
+    }
 }

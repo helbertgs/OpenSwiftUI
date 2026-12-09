@@ -471,7 +471,16 @@ extension Color: View {
         fatalError()
     }
 
+    /// A color fills the space it is given: it takes the proposal, and `10 x 10` when nothing is proposed.
     public static func _makeView(view: _GraphValue<Color>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError("not implemented yet")
+        .makePrimitive(
+            name: "Color",
+            inputs: inputs,
+            layoutComputer: { .flexible(ideal: idealPrimitiveSize) },
+            draw: {
+                let color = view.wrappedValue.resolve(in: inputs.environment.wrappedValue)
+                return [.drawing(.color(color), in: inputs.bounds)]
+            }
+        )
     }
 }

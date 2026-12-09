@@ -82,9 +82,7 @@ extension ModifiedContent : View where Content : View, Modifier : ViewModifier {
     }
 
     public static func _makeView(view: _GraphValue<ModifiedContent<Content, Modifier>>, inputs: _ViewInputs) -> _ViewOutputs {
-        guard let graph = _GraphContext.current else {
-            fatalError("ModifiedContent._makeView called outside of _GraphContext.withGraph")
-        }
+        let graph = inputs.graph
         let contentAttr  = graph.rule(name: "\(Content.self)") { view.wrappedValue.content }
         let modifierAttr = graph.rule(name: "\(Modifier.self)") { view.wrappedValue.modifier }
         return Modifier._makeView(

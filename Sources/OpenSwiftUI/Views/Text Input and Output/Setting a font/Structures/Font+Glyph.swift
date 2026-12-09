@@ -2,78 +2,52 @@
 // Font+Glyph.swift
 // OpenSwiftUI
 //
-// Created by Helbert Gomes on Feb 10, 2026.
+// Created by Helbert Gomes on Dec 08, 2026.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
+//
 
 import Foundation
-import OpenSpatial
 
 extension Font {
 
-    /// A glyph in a font.
-    struct Glyph : Equatable, Hashable, @unchecked Sendable {
+    /// A rendered glyph. The coverage bitmap is owned by the value.
+    struct Glyph : Equatable, Hashable, Sendable {
 
-        /// The glyph index.
+        /// The glyph id in its face.
         var index: UInt32 = 0
 
-        /// The glyph advance.
-        var advance: Point3D = .zero
+        /// How far the pen moves after the glyph, in pixels.
+        var advance: Double = 0
 
-        /// The glyph offset.
-        var offset: Point3D = .zero
+        /// Pixels from the pen to the left edge of the bitmap.
+        var bearingX: Int = 0
 
-        /// The glyph bearing.
-        var bearing: Point3D = .zero
+        /// Pixels from the baseline up to the top edge of the bitmap.
+        var bearingY: Int = 0
 
-        /// The glyph size.
-        var size: Size3D = .zero
+        /// The size of the bitmap, in pixels.
+        var width: Int = 0
+        var height: Int = 0
 
-        /// The glyph UV coordinates.
-        var uv: (u0: Double, v0: Double, u1: Double, v1: Double) = (0, 0, 0, 0)
+        /// 8-bit coverage, `width × height`, top row first.
+        var bitmap: [UInt8] = []
 
-        /// The glyph buffer.
-        var buffer: UnsafeBufferPointer<UInt8>? = nil
+        /// Where the glyph sits in its atlas page, in `0...1`. Set when the glyph is added to an atlas.
+        var uv: UVRect = UVRect()
 
-        /// Creates a new glyph with the given index, advance, and offset.
-        ///
-        /// - Parameter index: The glyph index.
-        /// - Parameter advance: The glyph advance.
-        /// - Parameter offset: The glyph offset.
-        /// - Parameter bearing: The glyph bearing.
-        /// - Parameter size: The glyph size.
-        /// - Parameter uv: The glyph UV coordinates.
-        init(index: UInt32 = 0, advance: Point3D = .zero, offset: Point3D = .zero, bearing: Point3D = .zero, size: Size3D = .zero, uv: (u0: Double, v0: Double, u1: Double, v1: Double) = (0, 0, 0, 0)) {
-            self.index = index
-            self.advance = advance
-            self.offset = offset
-            self.bearing = bearing
-            self.size = size
-            self.uv = uv
+        /// A rectangle in texture space.
+        struct UVRect : Equatable, Hashable, Sendable {
+            var u0 = 0.0, v0 = 0.0, u1 = 0.0, v1 = 0.0
         }
 
-        /// Checks if two glyphs are equal.
-        ///
-        /// - Parameter lhs: The left glyph.
-        /// - Parameter rhs: The right glyph.
-        /// - Returns: `true` if the glyphs are equal, `false` otherwise.
-        static func == (lhs: Font.Glyph, rhs: Font.Glyph) -> Bool {
-            lhs.index == rhs.index && lhs.advance == rhs.advance && lhs.offset == rhs.offset && lhs.bearing == rhs.bearing && lhs.size == rhs.size && lhs.uv == rhs.uv
-        }
+        /// Whether the glyph draws nothing (a space).
+        var isEmpty: Bool { width == 0 || height == 0 }
 
-        /// Hashes the glyph into the given hasher.
-        ///
-        /// - Parameter hasher: The hasher to hash the glyph into.
-        func hash(into hasher: inout Hasher) {
-            hasher.combine(index)
-            hasher.combine(advance)
-            hasher.combine(offset)
-            hasher.combine(bearing)
-            hasher.combine(size)
-            hasher.combine(uv.u0)
-            hasher.combine(uv.v0)
-            hasher.combine(uv.u1)
-            hasher.combine(uv.v1)
+        /// The coverage at a pixel of the bitmap.
+        func coverage(x: Int, y: Int) -> UInt8 {
+            guard x >= 0, x < width, y >= 0, y < height else { return 0 }
+            return bitmap[y * width + x]
         }
     }
 }

@@ -52,6 +52,34 @@ extension GraphicsContext {
         record(frame: Self.frame(of: list), effect: .identity, list: list)
     }
 
+    /// Records a finished list as one layer, wrapped in the context's effects like any other drawing.
+    func recordDisplayList(_ list: DisplayList) {
+        guard !list.items.isEmpty else { return }
+        record(frame: Self.frame(of: list), effect: .identity, list: list)
+    }
+
+    func recordImage(_ image: ResolvedImage, in rect: Rect3D) {
+        guard let resolved = image.resolved, !resolved.image.isEmpty, !rect.isNull,
+              rect.origin.x.isFinite, rect.origin.y.isFinite, rect.size.width.isFinite, rect.size.height.isFinite,
+              rect.size.width > 0, rect.size.height > 0 else { return }
+        record(frame: rect, .image(resolved.image, resolved.drawing(in: rect, environment: environment)))
+    }
+
+    func recordText(_ text: ResolvedText, origin: Point3D, width: Double?) {
+        guard origin.x.isFinite, origin.y.isFinite else { return }
+        let layout = text.layout(width: width.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil })
+        guard !layout.lines.isEmpty else { return }
+        // Text laid out in a given width is placed inside it, so the frame spans the widest of the two.
+        let frame = Rect3D(origin: origin, size: Size3D(width: max(layout.size.width, width.flatMap { $0.isFinite ? $0 : nil } ?? 0), height: layout.size.height, depth: 0))
+        var copy = text
+        copy.recorded = ResolvedText.Recorded(
+            layout: layout,
+            shading: text.shading.resolved(in: frame, environment: environment),
+            partShadings: text.parts.map { part in part.style.color.map { Shading.color($0).resolved(in: frame, environment: environment) } }
+        )
+        record(frame: frame, .text(copy, origin: origin))
+    }
+
     // MARK: - Clipping
 
     mutating func pushClip(_ path: Path, style: FillStyle, options: ClipOptions) {

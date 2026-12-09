@@ -7,7 +7,6 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import OpenSTB
 
 extension GraphicsContext {
 
@@ -39,23 +38,24 @@ extension GraphicsContext {
             self.shading = shading
         }
 
-        init(image: Image) {
-            self.size = .zero
-            self.baseline = 0
-            
-            if let imageProvider = image.provider as? Image.ImageProviderBox<Image.DataImageProviderBox> {
-                var width: Int32 = 0
-                var height: Int32 = 0
-                var channels: Int32 = 0
+        /// The pixels and how to draw them, or `nil` when the image has none.
+        var resolved: Image.Resolved?
 
-                imageProvider.provider.data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
-                    let data = bytes.bindMemory(to: UInt8.self)
-                    if let img = stbi_load_from_memory(data.baseAddress, Int32(data.count), &width, &height, &channels, 0) {
-                        self.size = .init(width: Double(width), height: Double(height))
-                        stbi_image_free(img)
-                    }
-                }
+        init(resolved: Image.Resolved?, environment: EnvironmentValues) {
+            self.resolved = resolved
+            if let resolved {
+                size = resolved.image.pointSize
+                baseline = 0
+                shading = resolved.options.isTemplate ? .foreground : nil
+            } else {
+                size = .zero
+                baseline = 0
+                shading = nil
             }
+        }
+
+        init(image: Image) {
+            self.init(resolved: image.resolve(in: EnvironmentValues()), environment: EnvironmentValues())
         }
     }
 }

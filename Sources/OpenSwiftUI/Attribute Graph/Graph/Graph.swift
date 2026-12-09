@@ -50,7 +50,7 @@ final class Graph {
     ///
     /// `ViewGraph` sets this to `{ [weak self] in self?.needsUpdate = true }` so
     /// the render loop learns about state changes without polling.
-    var onNeedsUpdate: (() -> Void)?
+    var onNeedsUpdate: (@MainActor () -> Void)?
 
     /// The current environment attribute for this graph.
     ///

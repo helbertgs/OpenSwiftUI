@@ -10,13 +10,13 @@
 /// A tree of drawing operations that a renderer replays.
 ///
 /// A `GraphicsContext` records into a display list; a backend (software or OpenGL) walks it.
-struct DisplayList : Equatable, Sendable {
+internal struct DisplayList : Equatable, Sendable {
 
     /// The items, in drawing order (first is drawn first).
-    public var items: [Item]
+    var items: [Item]
 
     /// Creates a list with the given items.
-    public init(items: [Item] = []) {
+    init(items: [Item] = []) {
         self.items = items
     }
 }
