@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 5, 2026.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -46,9 +46,19 @@ import Foundation
 /// presenting will reappear when this action is performed.
 @MainActor
 public struct DismissWindowAction {
-
-     /// The action to perform when the window is closed.
+    /// The action to perform when the window is closed.
     let action: @MainActor @Sendable (String) -> Void
+
+    /// Dismisses the window the action was read in. `nil` where there is no window to dismiss.
+    let dismissCurrent: (@MainActor @Sendable () -> Void)?
+
+    nonisolated init(
+        action: @escaping @MainActor @Sendable (String) -> Void,
+        dismissCurrent: (@MainActor @Sendable () -> Void)? = nil,
+    ) {
+        self.action = action
+        self.dismissCurrent = dismissCurrent
+    }
 
     /// Dismisses the current window.
     ///
@@ -62,7 +72,7 @@ public struct DismissWindowAction {
     /// [Methods with Special Names](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/declarations#Methods-with-Special-Names)
     /// in *The Swift Programming Language*.
     @MainActor public func callAsFunction() {
-        fatalError("not implemented yet")
+        dismissCurrent?()
     }
 
     /// Dismisses the window that's associated with the specified identifier.
@@ -84,7 +94,7 @@ public struct DismissWindowAction {
     ///
     /// - Parameter id: The identifier of the scene to dismiss.
     @MainActor public func callAsFunction(id: String) {
-        fatalError("not implemented yet")
+        action(id)
     }
 
     /// Dismisses the window defined by the window group that is presenting the
@@ -107,8 +117,8 @@ public struct DismissWindowAction {
     ///
     /// - Parameters:
     ///   - value: The value which is currently presented.
-    @MainActor public func callAsFunction<D>(value: D) where D : Decodable, D : Encodable, D : Hashable {
-        fatalError("not implemented yet")
+    @MainActor public func callAsFunction(value _: some Decodable & Encodable & Hashable) {
+        // No scene accepts a value yet (`WindowGroup(for:)`), so there is no window to dismiss.
     }
 
     /// Dismisses the window defined by the window group that is presenting the
@@ -128,63 +138,60 @@ public struct DismissWindowAction {
     /// - Parameters:
     ///   - id: The identifier of the scene to dismiss.
     ///   - value: The value which is currently presented.
-    @MainActor public func callAsFunction<D>(id: String, value: D) where D : Decodable, D : Encodable, D : Hashable {
-        fatalError("not implemented yet")
+    @MainActor public func callAsFunction(id _: String, value _: some Decodable & Encodable & Hashable) {
+        // No scene accepts a value yet (`WindowGroup(for:)`), so there is no window to dismiss.
     }
 }
 
-extension EnvironmentValues {
-
-    /// A window dismissal action stored in a view's environment.
-    ///
-    /// Use the `dismissWindow` environment value to get an
-    /// ``DismissWindowAction`` instance for a given ``Environment``. Then call
-    /// the instance to dismiss a window. You call the instance directly because
-    /// it defines a ``DismissWindowAction/callAsFunction(id:)`` method that
-    /// Swift calls when you call the instance.
-    ///
-    /// For example, you can define a button that dismisses an auxiliary window:
-    ///
-    ///     @main
-    ///     struct MyApp: App {
-    ///         var body: some Scene {
-    ///             WindowGroup {
-    ///                 ContentView()
-    ///             }
-    ///             #if os(Windows)
-    ///             Window("Auxiliary", id: "auxiliary") {
-    ///                 AuxiliaryContentView()
-    ///             }
-    ///             #endif
-    ///         }
-    ///     }
-    ///
-    ///     struct DismissWindowButton: View {
-    ///         @Environment(\.dismissWindow) private var dismissWindow
-    ///
-    ///         var body: some View {
-    ///             Button("Close Auxiliary Window") {
-    ///                 dismissWindow(id: "auxiliary")
-    ///             }
-    ///         }
-    ///     }
-    ///
-    /// If the window was opened with ``EnvironmentValues/pushWindow``, the
-    /// presenting window will reappear when this action is performed.
-    public var dismissWindow: DismissWindowAction {
-        get { self[DismissWindowActionKey.self] }
-        set { self[DismissWindowActionKey.self] = newValue }
+public extension EnvironmentValues {
+    // A window dismissal action stored in a view's environment.
+    //
+    // Use the `dismissWindow` environment value to get an
+    // ``DismissWindowAction`` instance for a given ``Environment``. Then call
+    // the instance to dismiss a window. You call the instance directly because
+    // it defines a ``DismissWindowAction/callAsFunction(id:)`` method that
+    // Swift calls when you call the instance.
+    //
+    // For example, you can define a button that dismisses an auxiliary window:
+    //
+    //     @main
+    //     struct MyApp: App {
+    //         var body: some Scene {
+    //             WindowGroup {
+    //                 ContentView()
+    //             }
+    //             #if os(Windows)
+    //             Window("Auxiliary", id: "auxiliary") {
+    //                 AuxiliaryContentView()
+    //             }
+    //             #endif
+    //         }
+    //     }
+    //
+    //     struct DismissWindowButton: View {
+    //         @Environment(\.dismissWindow) private var dismissWindow
+    //
+    //         var body: some View {
+    //             Button("Close Auxiliary Window") {
+    //                 dismissWindow(id: "auxiliary")
+    //             }
+    //         }
+    //     }
+    //
+    // If the window was opened with ``EnvironmentValues/pushWindow``, the
+    // presenting window will reappear when this action is performed.
+    var dismissWindow: DismissWindowAction {
+        get { self[DismissWindowEntryKey.self] }
+        set { self[DismissWindowEntryKey.self] = newValue }
     }
 }
 
-struct DismissWindowActionKey : EnvironmentKey {
-    static var defaultValue: DismissWindowAction {
-        DismissWindowAction(action: { _ in }) 
-    }
-}
-
-extension DismissWindowAction : @MainActor Equatable {
+extension DismissWindowAction: @MainActor Equatable {
     public static func == (_ lhs: DismissWindowAction, _ rhs: DismissWindowAction) -> Bool {
         ObjectIdentifier(type(of: lhs.self)) == ObjectIdentifier(type(of: rhs.self))
     }
+}
+
+private struct DismissWindowEntryKey: EnvironmentKey {
+    static var defaultValue: DismissWindowAction { .init(action: { _ in }) }
 }

@@ -68,16 +68,15 @@ import Swift
 /// [Concurrency](https://docs.swift.org/swift-book/LanguageGuide/Concurrency.html)
 /// in *The Swift Programming Language*.
 public struct RefreshAction {
-
     // MARK: - Property(ies).
 
     @usableFromInline
-    internal var action: () -> Void
+    var action: () -> Void
 
     // MARK: - Constructor(s).
 
     @usableFromInline
-    internal init(action: @escaping () -> Void) {
+    init(action: @escaping () -> Void) {
         self.action = action
     }
 
@@ -113,7 +112,7 @@ public struct RefreshAction {
     }
 }
 
-extension RefreshAction : Equatable {
+extension RefreshAction: Equatable {
     public static func == (_ lhs: RefreshAction, _ rhs: RefreshAction) -> Bool {
         ObjectIdentifier(type(of: lhs.self)) == ObjectIdentifier(type(of: rhs.self))
     }

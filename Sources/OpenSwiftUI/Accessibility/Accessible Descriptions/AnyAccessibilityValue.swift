@@ -8,5 +8,4 @@
 
 import Foundation
 
-struct AnyAccessibilityValue {
-}
+struct AnyAccessibilityValue {}

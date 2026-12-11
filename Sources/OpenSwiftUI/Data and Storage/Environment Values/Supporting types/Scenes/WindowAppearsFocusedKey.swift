@@ -9,12 +9,12 @@
 import OpenSpatial
 
 private struct WindowAppearsFocusedKey: EnvironmentKey {
-    static let defaultValue: Bool = false
+  static let defaultValue: Bool = false
 }
 
 extension EnvironmentValues {
-    public var windowAppearsFocused: Bool {
-        get { self[WindowAppearsFocusedKey.self] }
-        set { self[WindowAppearsFocusedKey.self] = newValue }
-    }
+  public var windowAppearsFocused: Bool {
+    get { self[WindowAppearsFocusedKey.self] }
+    set { self[WindowAppearsFocusedKey.self] = newValue }
+  }
 }

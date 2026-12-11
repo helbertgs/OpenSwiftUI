@@ -52,18 +52,17 @@ import Foundation
 ///
 /// Whenever the user taps the `PlayButton`, the `PlayerView` updates its
 /// `isPlaying` state.
-@MainActor 
-@propertyWrapper 
-@dynamicMemberLookup 
-public struct Binding<Value> : DynamicProperty {
-
+@MainActor
+@propertyWrapper
+@dynamicMemberLookup
+public struct Binding<Value>: DynamicProperty {
     // MARK: - Private Property(ies).
 
     /// The getter closure.
-    private let getter:  @MainActor  () -> Value
+    private let getter: @MainActor () -> Value
 
     /// /// The setter closure.
-    private let setter:  @MainActor  (Value, Transaction) -> Void
+    private let setter: @MainActor (Value, Transaction) -> Void
 
     private let transaction: Transaction
 
@@ -90,7 +89,7 @@ public struct Binding<Value> : DynamicProperty {
     /// When a mutable binding value changes, the new value is immediately
     /// available. However, updates to a view displaying the value happens
     /// asynchronously, so the view may not show the change immediately.
-    public var wrappedValue : Value {
+    public var wrappedValue: Value {
         get { getter() }
         nonmutating set { setter(newValue, transaction) }
     }
@@ -127,7 +126,9 @@ public struct Binding<Value> : DynamicProperty {
     /// - Parameter keyPath: A key path to a specific resulting value.
     ///
     /// - Returns: A new binding.
-    public subscript<Subject>(dynamicMember keyPath: WritableKeyPath<Value, Subject>) -> Binding<Subject> {
+    public subscript<Subject>(dynamicMember keyPath: WritableKeyPath<Value, Subject>) -> Binding<
+        Subject,
+    > {
         get { Binding<Subject>.constant(wrappedValue[keyPath: keyPath]) }
         set { wrappedValue[keyPath: keyPath] = newValue.wrappedValue }
     }
@@ -161,7 +162,7 @@ public struct Binding<Value> : DynamicProperty {
         self.getter = base.getter
         self.transaction = base.transaction
         self.setter = { value, transaction in
-            guard let value = value else { return }
+            guard let value else { return }
             base.setter(value, transaction)
         }
     }
@@ -170,7 +171,7 @@ public struct Binding<Value> : DynamicProperty {
     ///
     /// - Parameters:
     ///   - base: A `Hashable` value to project to an `AnyHashable` value.
-    public init<V>(_ base: Binding<V>) where Value == AnyHashable, V : Hashable {
+    public init<V>(_ base: Binding<V>) where Value == AnyHashable, V: Hashable {
         self.getter = base.getter
         self.transaction = base.transaction
         self.setter = { value, transaction in
@@ -208,6 +209,7 @@ public struct Binding<Value> : DynamicProperty {
     public static func constant(_ value: Value) -> Binding<Value> {
         .init(
             get: { value },
-            set: { _ in })
+            set: { _ in },
+        )
     }
 }

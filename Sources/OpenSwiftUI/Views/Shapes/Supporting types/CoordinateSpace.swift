@@ -1,5 +1,5 @@
 //
-// _ResolvedAppearance.swift
+// CoordinateSpace.swift
 // OpenSwiftUI
 //
 // Created by Helbert Gomes on Oct 27, 2026.

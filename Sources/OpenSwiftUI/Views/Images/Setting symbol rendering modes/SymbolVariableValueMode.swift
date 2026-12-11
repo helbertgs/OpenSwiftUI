@@ -7,8 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 /// A method of rendering the variable value of a symbol image.
-public struct SymbolVariableValueMode : Equatable, Sendable {
-
+public struct SymbolVariableValueMode: Equatable, Sendable {
     // MARK: - Checking Characteristics.
 
     /// The storage for the symbol variable value mode.
@@ -17,13 +16,14 @@ public struct SymbolVariableValueMode : Equatable, Sendable {
     // MARK: - Creating a Symbol Variable Value Mode.
 
     /// Creates a symbol variable value mode with the given storage.
-    /// 
+    ///
     /// - Parameter storage: The storage for the symbol variable value mode.
     init(storage: Storage) {
         self.storage = storage
     }
 
     // MARK: - Getting symbol variable value modes
+
     /// The "color" variable value mode. Sets the opacity of
     /// each variable layer to either on or off depending on
     /// how its threshold compared to the current value.
@@ -36,10 +36,8 @@ public struct SymbolVariableValueMode : Equatable, Sendable {
 }
 
 extension SymbolVariableValueMode {
-
     /// The storage for the symbol variable value mode.
-    enum Storage : String, Codable, Equatable, Hashable, Sendable {
-
+    enum Storage: String, Codable, Equatable, Hashable, Sendable {
         /// The "color" variable value mode.
         case color
 

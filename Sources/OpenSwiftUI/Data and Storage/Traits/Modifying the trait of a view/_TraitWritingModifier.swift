@@ -10,8 +10,7 @@
 import Foundation
 
 @frozen
-public struct _TraitWritingModifier<Trait> where Trait : _ViewTraitKey {
-
+public struct _TraitWritingModifier<Trait: _ViewTraitKey> {
     public let value: Trait.Value
 
     @inlinable public init(value: Trait.Value) {
@@ -19,30 +18,29 @@ public struct _TraitWritingModifier<Trait> where Trait : _ViewTraitKey {
     }
 
     public static func _makeView(
-        modifier: _GraphValue<_TraitWritingModifier<Trait>>,
-        inputs: _ViewInputs,
-        body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs
+        modifier _: _GraphValue<_TraitWritingModifier<Trait>>,
+        inputs _: _ViewInputs,
+        body _: @escaping (_Graph, _ViewInputs) -> _ViewOutputs,
     ) -> _ViewOutputs {
         fatalError("not implemented yet")
     }
 
     public static func _makeViewList(
-        modifier: _GraphValue<_TraitWritingModifier<Trait>>,
-        inputs: _ViewListInputs,
-        body: @escaping (_Graph, _ViewListInputs) -> _ViewListOutputs
+        modifier _: _GraphValue<_TraitWritingModifier<Trait>>,
+        inputs _: _ViewListInputs,
+        body _: @escaping (_Graph, _ViewListInputs) -> _ViewListOutputs,
     ) -> _ViewListOutputs {
         fatalError("not implemented yet")
     }
 
     public static func _viewListCount(
-        inputs: _ViewListCountInputs,
-        body: (_ViewListCountInputs) -> Int?
+        inputs _: _ViewListCountInputs,
+        body _: (_ViewListCountInputs) -> Int?,
     ) -> Int? {
         fatalError("not implemented yet")
     }
 }
 
-extension _TraitWritingModifier : ViewModifier {
-
+extension _TraitWritingModifier: ViewModifier {
     public typealias Body = Never
 }

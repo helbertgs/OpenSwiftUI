@@ -36,5 +36,5 @@ public struct AccessibilityTextContentType: Sendable {
     /// A type that represents text used in a document, like in the Pages app.
     public static let wordProcessing: AccessibilityTextContentType = .init()
 
-    init() { }
+    init() {}
 }

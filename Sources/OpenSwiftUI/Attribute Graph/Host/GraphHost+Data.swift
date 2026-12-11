@@ -10,7 +10,7 @@ extension GraphHost {
     class Data {
         var environment: EnvironmentValues = .init()
         var globalSubgraph: Subgraph
-        var graph: Graph?
+        var graph: Graph
         var hostPreferenceKeys: HostPreferenceKey
         var inputs: _GraphInputs
         var isHiddenForReuse: Bool
@@ -22,7 +22,12 @@ extension GraphHost {
         var transactionSeed: Int
         var updateSeed: Int
 
-        init(environment: EnvironmentValues, globalSubgraph: Subgraph, graph: Graph? = nil, hostPreferenceKeys: HostPreferenceKey, inputs: _GraphInputs, isHiddenForReuse: Bool, isRemoved: Bool, phase: _GraphInputs.Phase, rootSubgraph: Subgraph, time: Double, transaction: Transaction, transactionSeed: Int, updateSeed: Int) {
+        init(
+            environment: EnvironmentValues, globalSubgraph: Subgraph, graph: Graph,
+            hostPreferenceKeys: HostPreferenceKey, inputs: _GraphInputs, isHiddenForReuse: Bool,
+            isRemoved: Bool, phase: _GraphInputs.Phase, rootSubgraph: Subgraph, time: Double,
+            transaction: Transaction, transactionSeed: Int, updateSeed: Int,
+        ) {
             self.environment = environment
             self.globalSubgraph = globalSubgraph
             self.graph = graph

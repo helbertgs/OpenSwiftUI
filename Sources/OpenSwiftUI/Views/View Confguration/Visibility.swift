@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Oct 11, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Swift
 
@@ -13,8 +13,7 @@ import Swift
 ///
 /// For example, the preferred visibility of list row separators can be
 /// configured using the ``View/listRowSeparator(_:edges:)``.
-@frozen public enum Visibility : String, CaseIterable, Hashable {
-
+@frozen public enum Visibility: String, CaseIterable, Hashable {
     /// The element may be visible or hidden depending on the policies of the
     /// component accepting the visibility configuration.
     ///

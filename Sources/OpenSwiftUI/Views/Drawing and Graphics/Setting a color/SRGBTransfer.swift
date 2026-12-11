@@ -12,7 +12,6 @@ import Foundation
 ///
 /// Negative inputs are mirrored (`f(-v) == -f(v)`) so extended-range colors survive a round trip.
 enum SRGBTransfer {
-
     /// Converts an sRGB-encoded component to a linear component.
     static func decode(_ v: Double) -> Double {
         if v < 0 { return -decode(-v) }

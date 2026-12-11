@@ -7,8 +7,8 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("PathStorage")
 struct PathStorageTests {
@@ -22,7 +22,7 @@ struct PathStorageTests {
         return path
     }
 
-    @Test func forEachReturnsElementsInInsertionOrder() {
+    @Test func `for each returns elements in insertion order`() {
         var seen: [Path.Element] = []
         Self.sample().forEach { seen.append($0) }
         #expect(seen == [
@@ -34,7 +34,7 @@ struct PathStorageTests {
         ])
     }
 
-    @Test func pathsBuiltTheSameWayAreEqual() {
+    @Test func `paths built the same way are equal`() {
         let a = Self.sample()
         let b = Self.sample()
         #expect(a == b)
@@ -44,7 +44,7 @@ struct PathStorageTests {
         #expect(a != c)
     }
 
-    @Test func tokenIsSharedUntilMutation() {
+    @Test func `token is shared until mutation`() {
         let original = Self.sample()
         var copy = original
         #expect(copy.token == original.token)
@@ -55,7 +55,7 @@ struct PathStorageTests {
         #expect(untouched.token == token)
     }
 
-    @Test func emptyPath() {
+    @Test func `empty path`() {
         let path = Path()
         #expect(path.isEmpty)
         #expect(path.currentPoint == nil)
@@ -64,10 +64,10 @@ struct PathStorageTests {
         #expect(Self.sample().description.hasSuffix("h"))
     }
 
-    @Test func appendingIsLinear() {
+    @Test func `appending is linear`() {
         var path = Path()
         path.move(to: .zero)
-        for i in 1...100_000 {
+        for i in 1 ... 100_000 {
             path.addLine(to: Point3D(x: Double(i), y: Double(i % 7)))
         }
         #expect(path.elements.count == 100_001)

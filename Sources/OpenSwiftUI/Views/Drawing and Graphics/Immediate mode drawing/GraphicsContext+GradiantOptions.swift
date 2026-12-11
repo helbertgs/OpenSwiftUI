@@ -8,22 +8,20 @@
 
 import Foundation
 
-extension GraphicsContext {
-
+public extension GraphicsContext {
     /// Options that affect the rendering of color gradients.
-    /// 
+    ///
     /// Use these options to affect how OpenSwiftUI manages a gradient that you create for a ``GraphicsContext.Shading`` instance for use in a ``GraphicsContext``.
-    @frozen public struct GradientOptions : Equatable, Hashable, OptionSet, Sendable {
-
+    @frozen struct GradientOptions: Equatable, Hashable, OptionSet, Sendable {
         // MARK: - Accessing the Raw Value
-        
+
         /// The corresponding value of the raw type.
         public let rawValue: Int
 
         // MARK: - Creating a Value
 
         /// Creates a new instance with the specified raw value.
-        /// 
+        ///
         /// - Parameter rawValue: The raw value to use for the new instance.
         @inlinable public init(rawValue: Int) {
             self.rawValue = rawValue
@@ -33,17 +31,17 @@ extension GraphicsContext {
 
         /// An option that repeats the gradient outside its nominal range.
         @inlinable public static var `repeat`: GraphicsContext.GradientOptions {
-            get { Self(rawValue: 1 << 0)  }
+            Self(rawValue: 1 << 0)
         }
 
         /// An option that repeats the gradient outside its nominal range, reflecting every other instance.
         @inlinable public static var mirror: GraphicsContext.GradientOptions {
-            get { Self(rawValue: 1 << 1) }
+            Self(rawValue: 1 << 1)
         }
 
         /// An option that interpolates between colors in a linear color space.
         @inlinable public static var linearColor: GraphicsContext.GradientOptions {
-            get { Self(rawValue: 1 << 2) }
+            Self(rawValue: 1 << 2)
         }
     }
 }

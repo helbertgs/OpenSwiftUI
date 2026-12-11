@@ -6,16 +6,15 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import OpenCombine
 import Foundation
+import OpenCombine
 
 /// A property wrapper type that subscribes to an observable object and
 /// invalidates a view whenever the observable object changes.
-@MainActor 
-@frozen 
-@propertyWrapper 
-public struct ObservedObject<ObjectType> where ObjectType : OpenCombine.ObservableObject {
-
+@MainActor
+@frozen
+@propertyWrapper
+public struct ObservedObject<ObjectType: OpenCombine.ObservableObject>: DynamicProperty {
     // MARK: - Public Property(ies).
 
     /// The underlying value referenced by the observed object.
@@ -41,24 +40,34 @@ public struct ObservedObject<ObjectType> where ObjectType : OpenCombine.Observab
     /// Creates an observed object with an initial value.
     /// - Parameter initialValue: An initial value.
     @inlinable public init(wrappedValue: ObjectType) {
-        self.projectedValue = .init(value: wrappedValue)
+        projectedValue = .init(value: wrappedValue)
+    }
+
+    public static func _makeProperty(
+        in buffer: inout _DynamicPropertyBuffer, container _: _GraphValue<some Any>, fieldOffset: Int,
+        inputs: inout _GraphInputs,
+    ) {
+        buffer.append(
+            ObservedObjectBox<ObjectType>(
+                observation: ObjectObservation(graph: inputs.environment.graph),
+            ), fieldOffset: fieldOffset,
+        )
     }
 
     // MARK: - Wrapper
 
     /// A wrapper of the underlying observable object that can create bindings to
     /// its properties using dynamic member lookup.
-    @MainActor 
-    @frozen 
-    @dynamicMemberLookup 
+    @MainActor
+    @frozen
+    @dynamicMemberLookup
     public struct Wrapper {
-
         // MARK: - Property(ies).
-        
+
         let value: ObjectType
-        
+
         // MARK: - Constructor(s).
-        
+
         public init(value: ObjectType) {
             self.value = value
         }
@@ -69,11 +78,27 @@ public struct ObservedObject<ObjectType> where ObjectType : OpenCombine.Observab
         ///
         /// - Parameter keyPath  : A key path to a specific resulting value.
         /// - Returns: A new binding.
-        public subscript<Subject>(dynamicMember keyPath: ReferenceWritableKeyPath<ObjectType, Subject>) -> Binding<Subject> {
+        public subscript<Subject>(dynamicMember keyPath: ReferenceWritableKeyPath<ObjectType, Subject>)
+            -> Binding<Subject>
+        {
             .init(
                 get: { value[keyPath: keyPath] },
-                set: { value[keyPath: keyPath] = $0 }
+                set: { value[keyPath: keyPath] = $0 },
             )
         }
     }
+}
+
+/// Subscribes to the object the view holds now, and to the next one if the view is handed another.
+@MainActor
+private struct ObservedObjectBox<ObjectType: OpenCombine.ObservableObject>: DynamicPropertyBox {
+    let observation: ObjectObservation
+
+    func update(property: inout ObservedObject<ObjectType>, phase _: _GraphInputs.Phase) -> Bool {
+        observation.observe(property.wrappedValue)
+        observation.track()
+        return false
+    }
+
+    func destroy() { observation.destroy() }
 }

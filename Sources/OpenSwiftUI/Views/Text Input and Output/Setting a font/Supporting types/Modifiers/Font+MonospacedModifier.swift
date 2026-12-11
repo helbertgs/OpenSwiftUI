@@ -10,34 +10,34 @@ import Foundation
 
 extension Font {
 
-    /// The monospaced modifier.
-    struct MonospacedModifier : FontModifier {
+  /// The monospaced modifier.
+  struct MonospacedModifier: FontModifier {
 
-        // MARK: - Checking Characteristics
+    // MARK: - Checking Characteristics
 
-        /// Whether the monospaced modifier is active.
-        let isActive: Bool
+    /// Whether the monospaced modifier is active.
+    let isActive: Bool
 
-        // MARK: - Creating a Monospaced modifier
+    // MARK: - Creating a Monospaced modifier
 
-        /// Creates a new monospaced modifier with the given active state.
-        ///
-        /// - Parameter isActive: Whether the monospaced modifier is active.
-        init(_ isActive: Bool = true) {
-            self.isActive = isActive
-        }
-
-        // MARK: - Resolving a Font
-
-        /// Resolves a font with the monospaced modifier applied.
-        /// 
-        /// - Parameter context: The font context to resolve the font with.
-        /// - Returns: A resolved font with the monospaced modifier applied.
-        func resolve(_ context: Font.Context) -> Font.Resolved {
-            var resolved = context.resolved
-            resolved.isMonospaced = isActive
-
-            return resolved
-        }
+    /// Creates a new monospaced modifier with the given active state.
+    ///
+    /// - Parameter isActive: Whether the monospaced modifier is active.
+    init(_ isActive: Bool = true) {
+      self.isActive = isActive
     }
+
+    // MARK: - Resolving a Font
+
+    /// Resolves a font with the monospaced modifier applied.
+    ///
+    /// - Parameter context: The font context to resolve the font with.
+    /// - Returns: A resolved font with the monospaced modifier applied.
+    func resolve(_ context: Font.Context) -> Font.Resolved {
+      var resolved = context.resolved
+      resolved.isMonospaced = isActive
+
+      return resolved
+    }
+  }
 }

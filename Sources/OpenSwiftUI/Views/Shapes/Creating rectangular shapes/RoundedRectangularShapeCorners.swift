@@ -9,8 +9,7 @@
 import OpenSpatial
 
 /// A type describing the corner styles of a ``RoundedRectangularShape``.
-public struct RoundedRectangularShapeCorners : Sendable, Hashable {
-
+public struct RoundedRectangularShapeCorners: Sendable, Hashable {
     /// The top leading corner style.
     public var topLeading: Double
 
@@ -29,7 +28,10 @@ public struct RoundedRectangularShapeCorners : Sendable, Hashable {
     ///   - bottomLeading: Bottom leading corner style.
     ///   - topTrailing: Top trailing corner style.
     ///   - bottomTrailing: Bottom trailing corner style.
-    public init(topLeading: Double = 0, topTrailing: Double = 0, bottomLeading: Double = 0, bottomTrailing: Double = 0) {
+    public init(
+        topLeading: Double = 0, topTrailing: Double = 0, bottomLeading: Double = 0,
+        bottomTrailing: Double = 0,
+    ) {
         self.topLeading = topLeading
         self.topTrailing = topTrailing
         self.bottomLeading = bottomLeading
@@ -39,10 +41,10 @@ public struct RoundedRectangularShapeCorners : Sendable, Hashable {
     /// Create corner styles with all corner having the same style.
     /// - Parameter all: corner style for all corners.
     public init(all value: Double) {
-        self.topLeading = value
-        self.topTrailing = value
-        self.bottomLeading = value
-        self.bottomTrailing = value
+        topLeading = value
+        topTrailing = value
+        bottomLeading = value
+        bottomTrailing = value
     }
 
     /// Corner styles with fixed radius in all four corners.

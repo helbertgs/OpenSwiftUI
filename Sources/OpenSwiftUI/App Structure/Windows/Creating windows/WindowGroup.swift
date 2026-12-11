@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Oct 11, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 import OpenSpatial
@@ -38,8 +38,7 @@ import OpenSpatial
 ///
 /// You typically use a window group for the main interface of an app that isn't
 /// document-based. For document-based apps, use a ``DocumentGroup`` instead.
-@frozen public struct WindowGroup<Content> : @MainActor Scene where Content : View {
-    
+@frozen public struct WindowGroup<Content: View>: @MainActor Scene {
     // MARK: - Type Alias.
 
     /// The type of scene that represents the body of this scene.
@@ -53,12 +52,15 @@ import OpenSpatial
 
     /// The stable identifier for programmatic open/dismiss.
     public let id: String
-    
+
     /// The window title.
     public let title: String
 
     /// The root content of the window.
-    public let content: Content
+    /// Makes the content of one window. The group calls it once for every window it opens, so each window has its own
+    /// view values, its own `ViewGraph` and its own `@State`.
+    @usableFromInline
+    let makeContent: () -> Content
 
     // MARK: - Public Property(ies).
 
@@ -81,10 +83,10 @@ import OpenSpatial
     /// content of each window in the group.
     ///
     /// - Parameter content: A closure that creates the content for each
-    @inlinable public init(@ViewBuilder content: () -> Content) {
-        self.id = UUID().uuidString
-        self.title = ""
-        self.content = content()
+    @inlinable public init(@ViewBuilder content: @escaping () -> Content) {
+        id = UUID().uuidString
+        title = ""
+        makeContent = content
     }
 
     /// Creates a window group with title string.
@@ -96,10 +98,10 @@ import OpenSpatial
     ///   - title: The string to use for the title of the group.
     ///   - content: A clousure that creates the content for each instance of the group.
     @_disfavoredOverload
-    @inlinable public init<S>(_ title: S, @ViewBuilder content: () -> Content) where S: StringProtocol {
-        self.id = UUID().uuidString
+    @inlinable public init(_ title: some StringProtocol, @ViewBuilder content: @escaping () -> Content) {
+        id = UUID().uuidString
         self.title = String(title)
-        self.content = content()
+        makeContent = content
     }
 
     /// Creates a window group with an identifier.
@@ -113,10 +115,10 @@ import OpenSpatial
     ///   - content: A closure that creates the content for each instance
     ///     of the group.
     @_disfavoredOverload
-    @inlinable public init(id: String, @ViewBuilder content: () -> Content) {
+    @inlinable public init(id: String, @ViewBuilder content: @escaping () -> Content) {
         self.id = id
-        self.title = ""
-        self.content = content()
+        title = ""
+        makeContent = content
     }
 
     /// Creates a window group with a title string and an identifier.
@@ -133,30 +135,29 @@ import OpenSpatial
     ///   - content: A closure that creates the content for each instance
     ///     of the group.note
     @_disfavoredOverload
-    @inlinable public init<S>(_ title: S, id: String, @ViewBuilder content: () -> Content) where S: StringProtocol {
+    @inlinable public init(_ title: some StringProtocol, id: String, @ViewBuilder content: @escaping () -> Content) {
         self.title = String(title)
         self.id = id
-        self.content = content()
+        makeContent = content
     }
 }
 
-extension WindowGroup {
-    /// Like ``Window``: the scene owns a host for the content, and the window is opened when the app runs.
-    public static func _makeScene(scene: _GraphValue<WindowGroup<Content>>, inputs: _SceneInputs) -> _SceneOutputs {
+public extension WindowGroup {
+    /// Like ``Window``: the scene declares an entry, and the window is opened when the app runs.
+    static func _makeScene(scene: _GraphValue<WindowGroup<Content>>, inputs: _SceneInputs)
+        -> _SceneOutputs
+    {
         let graph = scene.projectedValue.graph
-        let host = _HostingView(
-            rootView: scene.wrappedValue.content,
-            frame: Rect3D(origin: .zero, size: SceneWindowDriverDefaults.size),
-            environment: inputs.environment.wrappedValue
-        )
-        return .init(
-            id: scene[\.id].projectedValue,
-            title: graph.rule(name: "windowGroupTitle") { Optional(Text(verbatim: scene.wrappedValue.title)) },
-            position: graph.input(Point3D.zero),
-            size: graph.input(Size3D.zero),
-            environmentValues: inputs.environment,
-            preferenceValues: graph.input(PreferenceValues()),
-            host: host
-        )
+        let entries = graph.rule(name: "windowGroup.entries") { () -> [SceneEntry] in
+            let group = scene.wrappedValue
+            return [
+                SceneEntry.make(
+                    id: group.id, kind: .windowGroup, title: Text(verbatim: group.title),
+                    makeContent: group.makeContent,
+                    environment: inputs.environment.wrappedValue,
+                ),
+            ]
+        }
+        return _SceneOutputs(graph: graph, inputs: inputs, name: "windowGroup", entries: entries)
     }
 }

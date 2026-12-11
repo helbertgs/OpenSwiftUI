@@ -6,16 +6,15 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Testing
 import OpenSpatial
 @testable import OpenSwiftUI
+import Testing
 
 /// Scene outputs must keep following the scene value held in the graph, as the
 /// view flow does, instead of being frozen when `_makeScene` runs.
 @MainActor
 struct SceneReactivityTests {
-
-    @Test func windowIdAndTitleFollowTheScene() {
+    @Test func `window id and title follow the scene`() {
         let fixture = SceneFixture(makeWindow(title: "First", id: "first"))
 
         #expect(fixture.outputs.id.wrappedValue == "first")
@@ -27,7 +26,7 @@ struct SceneReactivityTests {
         #expect(fixture.outputs.title.wrappedValue?._resolveTitle() == "Second")
     }
 
-    @Test func defaultSizeFollowsTheScene() {
+    @Test func `default size follows the scene`() {
         let fixture = SceneFixture(makeSizedWindow(width: 900, height: 450))
 
         #expect(fixture.outputs.size.wrappedValue == Size3D(width: 900, height: 450))
@@ -36,11 +35,11 @@ struct SceneReactivityTests {
 
         #expect(
             fixture.outputs.size.wrappedValue == Size3D(width: 640, height: 480),
-            "The default size must follow the modifier stored in the scene attribute"
+            "The default size must follow the modifier stored in the scene attribute",
         )
     }
 
-    @Test func modifierDoesNotChangeTheWrappedWindowOutputs() {
+    @Test func `modifier does not change the wrapped window outputs`() {
         let fixture = SceneFixture(makeSizedWindow(width: 900, height: 450))
 
         #expect(fixture.outputs.id.wrappedValue == "id")
@@ -48,7 +47,7 @@ struct SceneReactivityTests {
         #expect(fixture.outputs.position.wrappedValue == .zero)
     }
 
-    @Test func outermostDefaultSizeWins() {
+    @Test func `outermost default size wins`() {
         let scene = Window("title", id: "id") { Text("content") }
             .defaultSize(Size3D(width: 100, height: 100))
             .defaultSize(Size3D(width: 300, height: 200))

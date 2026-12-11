@@ -8,8 +8,8 @@
 
 import Foundation
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("PathArc")
 struct PathArcTests {
@@ -18,14 +18,14 @@ struct PathArcTests {
         return abs(a.x - x) <= tolerance && abs(a.y - y) <= tolerance
     }
 
-    @Test func startAndEndPoints() {
+    @Test func `start and end points`() {
         var path = Path()
         path.addArc(center: Point3D(x: 10, y: 20), radius: 5, startAngle: Angle2D(degrees: 0), endAngle: Angle2D(degrees: 90), clockwise: false)
-        #expect(Self.close(path.elements.first.flatMap { if case .move(to: let p) = $0 { p } else { nil } }, 15, 20))
+        #expect(Self.close(path.elements.first.flatMap { if case let .move(to: p) = $0 { p } else { nil } }, 15, 20))
         #expect(Self.close(path.currentPoint, 10, 25))
     }
 
-    @Test func counterClockwiseFromZeroToNinetyPassesThroughPlusY() {
+    @Test func `counter clockwise from zero to ninety passes through plus Y`() {
         // y-down: was (cx, cy + r) in OCG's math, kept because angles go from +x toward +y.
         var path = Path()
         path.addArc(center: Point3D(x: 0, y: 0), radius: 10, startAngle: Angle2D(degrees: 0), endAngle: Angle2D(degrees: 90), clockwise: false)
@@ -34,7 +34,7 @@ struct PathArcTests {
         #expect(path.boundingRect.minY > -1e-9)
     }
 
-    @Test func clockwiseKeepsTheCoreGraphicsMeaning() {
+    @Test func `clockwise keeps the core graphics meaning`() {
         var path = Path()
         path.addArc(center: .zero, radius: 10, startAngle: Angle2D(degrees: 0), endAngle: Angle2D(degrees: 90), clockwise: true)
         // The long way round: 270° through -y and -x.
@@ -43,14 +43,14 @@ struct PathArcTests {
         #expect(Self.close(path.currentPoint, 0, 10))
     }
 
-    @Test func fullCircleEndsAtItsStart() {
+    @Test func `full circle ends at its start`() {
         var path = Path()
         path.addArc(center: Point3D(x: 3, y: 4), radius: 2, startAngle: .zero, endAngle: Angle2D(degrees: 360), clockwise: false)
         #expect(Self.close(path.currentPoint, 5, 4))
     }
 
     @Test(arguments: [(90.0, 1), (91.0, 2), (180.0, 2), (270.0, 3), (360.0, 4)])
-    func segmentCountIsCeilOfSweepOverNinety(_ degrees: Double, _ expected: Int) {
+    func `segment count is ceil of sweep over ninety`(_ degrees: Double, _ expected: Int) {
         var path = Path()
         path.addRelativeArc(center: .zero, radius: 10, startAngle: .zero, delta: Angle2D(degrees: degrees))
         var curves = 0
@@ -58,20 +58,20 @@ struct PathArcTests {
         #expect(curves == expected)
     }
 
-    @Test func negativeDeltaTurnsTheOtherWay() {
+    @Test func `negative delta turns the other way`() {
         var path = Path()
         path.addRelativeArc(center: .zero, radius: 10, startAngle: .zero, delta: Angle2D(degrees: -90))
         #expect(Self.close(path.currentPoint, 0, -10))
     }
 
-    @Test func existingCurrentPointGetsALineToTheArcStart() {
+    @Test func `existing current point gets A line to the arc start`() {
         var path = Path()
         path.move(to: Point3D(x: 0, y: 0))
         path.addArc(center: Point3D(x: 10, y: 10), radius: 5, startAngle: .zero, endAngle: Angle2D(degrees: 90), clockwise: false)
         #expect(path.elements[1] == .line(to: Point3D(x: 15, y: 10)))
     }
 
-    @Test func arcPointsStayOnTheCircle() {
+    @Test func `arc points stay on the circle`() {
         var path = Path()
         path.addArc(center: Point3D(x: 1, y: 2), radius: 7, startAngle: .zero, endAngle: Angle2D(degrees: 270), clockwise: false)
         let bounds = path.boundingRect
@@ -80,7 +80,7 @@ struct PathArcTests {
 
     // MARK: Tangent arc
 
-    @Test func tangentArcCornerEndsOnTheSecondTangentPoint() {
+    @Test func `tangent arc corner ends on the second tangent point`() {
         var path = Path()
         path.move(to: Point3D(x: 0, y: 0))
         path.addArc(tangent1End: Point3D(x: 100, y: 0), tangent2End: Point3D(x: 100, y: 100), radius: 10)
@@ -88,21 +88,21 @@ struct PathArcTests {
         #expect(path.elements[1] == .line(to: Point3D(x: 90, y: 0)))
     }
 
-    @Test func tangentArcCollinearFallsBackToALine() {
+    @Test func `tangent arc collinear falls back to A line`() {
         var path = Path()
         path.move(to: Point3D(x: 0, y: 0))
         path.addArc(tangent1End: Point3D(x: 50, y: 0), tangent2End: Point3D(x: 100, y: 0), radius: 10)
         #expect(path.elements == [.move(to: Point3D(x: 0, y: 0)), .line(to: Point3D(x: 50, y: 0))])
     }
 
-    @Test func tangentArcWithZeroRadiusFallsBackToALine() {
+    @Test func `tangent arc with zero radius falls back to A line`() {
         var path = Path()
         path.move(to: Point3D(x: 0, y: 0))
         path.addArc(tangent1End: Point3D(x: 100, y: 0), tangent2End: Point3D(x: 100, y: 100), radius: 0)
         #expect(path.elements == [.move(to: Point3D(x: 0, y: 0)), .line(to: Point3D(x: 100, y: 0))])
     }
 
-    @Test func tangentArcAppliesTheTransformConsistently() {
+    @Test func `tangent arc applies the transform consistently`() {
         var path = Path()
         path.move(to: Point3D(x: 0, y: 0))
         path.addArc(tangent1End: Point3D(x: 100, y: 0), tangent2End: Point3D(x: 100, y: 100), radius: 10, transform: .translation(x: 0, y: 0))

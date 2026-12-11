@@ -14,14 +14,11 @@ import Synchronization
 ///
 /// This is internal on purpose: no public API exposes pixels (D-9). Every `GraphicsImage` has its own `identity`,
 /// which caches (textures, glyph pages) use as a key.
-final class GraphicsImage : Sendable, Hashable {
-
+final class GraphicsImage: Sendable, Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(identity) }
-
 
     /// Two images are equal when they are the same instance.
     static func == (lhs: GraphicsImage, rhs: GraphicsImage) -> Bool { lhs === rhs }
-
 
     /// The width, in pixels.
     let width: Int
@@ -46,14 +43,20 @@ final class GraphicsImage : Sendable, Hashable {
 
     private static let counter = Atomic<Int>(0)
 
-    init(width: Int, height: Int, scale: Double = 1, pixelFormat: Pixel.Format = .rgba8Premultiplied, pixels: [UInt8], isOpaque: Bool? = nil) {
-        precondition(width >= 0 && height >= 0 && pixels.count == width * height * pixelFormat.bytesPerPixel, "pixel count does not match the size")
+    init(
+        width: Int, height: Int, scale: Double = 1, pixelFormat: Pixel.Format = .rgba8Premultiplied,
+        pixels: [UInt8], isOpaque: Bool? = nil,
+    ) {
+        precondition(
+            width >= 0 && height >= 0 && pixels.count == width * height * pixelFormat.bytesPerPixel,
+            "pixel count does not match the size",
+        )
         self.width = width
         self.height = height
         self.scale = scale
         self.pixelFormat = pixelFormat
         self.pixels = pixels
-        self.identity = Self.counter.add(1, ordering: .relaxed).newValue
+        identity = Self.counter.add(1, ordering: .relaxed).newValue
         if let isOpaque {
             self.isOpaque = isOpaque
         } else {
@@ -63,7 +66,13 @@ final class GraphicsImage : Sendable, Hashable {
             case .rgba8Premultiplied:
                 var opaque = true
                 var i = 3
-                while i < pixels.count { if pixels[i] != 255 { opaque = false; break }; i += 4 }
+                while i < pixels.count {
+                    if pixels[i] != 255 {
+                        opaque = false
+                        break
+                    }
+                    i += 4
+                }
                 self.isOpaque = opaque
             }
         }
@@ -76,7 +85,10 @@ final class GraphicsImage : Sendable, Hashable {
 
     /// A copy of a surface's pixels.
     convenience init(surface: Pixel.Surface, scale: Double = 1, isOpaque: Bool? = nil) {
-        self.init(width: surface.width, height: surface.height, scale: scale, pixelFormat: surface.format, pixels: surface.bytes, isOpaque: isOpaque)
+        self.init(
+            width: surface.width, height: surface.height, scale: scale, pixelFormat: surface.format,
+            pixels: surface.bytes, isOpaque: isOpaque,
+        )
     }
 
     /// Whether the image has no pixels.
@@ -90,7 +102,8 @@ final class GraphicsImage : Sendable, Hashable {
         guard x >= 0, x < width, y >= 0, y < height else { return nil }
         let o = (y * width + x) * pixelFormat.bytesPerPixel
         switch pixelFormat {
-        case .rgba8Premultiplied: return .init(red: pixels[o], green: pixels[o + 1], blue: pixels[o + 2], alpha: pixels[o + 3])
+        case .rgba8Premultiplied:
+            return .init(red: pixels[o], green: pixels[o + 1], blue: pixels[o + 2], alpha: pixels[o + 3])
         case .gray8: return .init(red: pixels[o], green: pixels[o], blue: pixels[o], alpha: 255)
         case .alpha8: return .init(red: 0, green: 0, blue: 0, alpha: pixels[o])
         }

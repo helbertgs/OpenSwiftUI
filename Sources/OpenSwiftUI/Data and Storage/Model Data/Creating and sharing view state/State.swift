@@ -8,119 +8,89 @@
 
 import Foundation
 
+/// A property wrapper type that can read and write a value managed by OpenSwiftUI.
+///
+/// The value lives in a box owned by the view's *node* in the graph, not by the view struct, so it
+/// survives the struct being recreated. The box is created when the node is built (`_makeProperty`)
+/// and handed to each new copy of the struct before `body` runs (`update`).
 @propertyWrapper
 @MainActor
-public struct State<Value>: _StateConnectable {
+public struct State<Value>: DynamicProperty {
+    /// The value before the property is attached to a node.
+    private nonisolated(unsafe) let _initial: Value
 
-    /// The stable per-instance key identifying the backing attribute.
-    private let _key: String
-
-    /// The initial value used when creating the backing attribute.
-    private let _initial: Value
-
-    /// The local buffer used before connection to the graph.
-    private var _localValue: Value
+    /// The node's box; `nil` until the node updates this copy.
+    fileprivate nonisolated(unsafe) var _box: StateBox<Value>?
 
     /// Creates a state wrapper with an initial value.
-    /// 
+    ///
     /// - Parameter wrappedValue: The initial state value.
-    public init(wrappedValue: Value) {
-        self._key        = UUID().uuidString
-        self._initial    = wrappedValue
-        self._localValue = wrappedValue
+    public nonisolated init(wrappedValue: Value) {
+        _initial = wrappedValue
     }
 
-    /// Connects the state to the active graph.
-    ///
-    /// The actual connection is lazy, happening in the `wrappedValue` getter via `_StateRegistry`.
-    mutating func _connectToGraph() {
-        guard _GraphContext.current != nil else { return }
+    /// Creates a state wrapper with an initial value.
+    public nonisolated init(initialValue value: Value) {
+        self.init(wrappedValue: value)
     }
 
     /// The current state value.
     ///
-    /// Reads from and writes to the backing attribute when a graph is active,
-    /// otherwise falls back to the local buffer.
+    /// Reading inside `body` makes the view depend on the state. Before the view is attached to a node
+    /// the initial value is returned, and writes are ignored.
     public var wrappedValue: Value {
         get {
-            guard let graph = _GraphContext.current else { return _localValue }
-            return _StateRegistry.shared.attribute(forKey: _key, initial: _initial, graph: graph).wrappedValue
+            guard let box = _box else { return _initial }
+            return box.value
         }
         nonmutating set {
-            guard let graph = _GraphContext.current else {
-                return
-            }
-            _StateRegistry.shared.attribute(forKey: _key, initial: _initial, graph: graph).wrappedValue = newValue
+            guard let box = _box else { return }
+            box.value = newValue
         }
     }
 
     /// The projected value: a `Binding` to the state value.
     public var projectedValue: Binding<Value> {
-        Binding(get: { self.wrappedValue }, set: { self.wrappedValue = $0 })
+        Binding(get: { wrappedValue }, set: { wrappedValue = $0 })
     }
-}
 
-extension State {
-
-    /// A reference-type box wrapping a state attribute.
-    final class Storage<V> {
-
-        /// The wrapped attribute.
-        var attribute: Attribute<V>
-
-        /// Creates a storage box around the given attribute.
-        /// - Parameter attribute: The attribute to wrap.
-        init(attribute: Attribute<V>) { self.attribute = attribute }
-    }
-}
-
-/// A type that can connect its state to the active graph.
-@MainActor
-protocol _StateConnectable {
-
-    /// Connects this state to the active graph.
-    mutating func _connectToGraph()
-}
-
-/// A global registry of state nodes keyed by a stable string key.
-///
-/// It solves the fundamental Mirror problem: extracting `child.value` as `Any`
-/// and casting to `_StateConnectable` yields a copy, so mutating that copy would
-/// not affect the original `@State` on the view struct. `@State` uses the
-/// registry to obtain/create its `Attribute<Value>` without being mutated
-/// externally. Each key is unique per `(ViewType, propertyName, graphIdentity)`.
-@MainActor
-final class _StateRegistry {
-
-    /// The shared registry instance.
-    static let shared = _StateRegistry()
-
-    /// The registered nodes keyed by their string key.
-    private var nodes: [String: Any] = [:]
-
-    private init() {}
-
-    /// Returns the attribute for the given key, creating it if necessary.
-    /// - Parameters:
-    ///   - key: The stable key identifying the state node.
-    ///   - initial: The initial value used when creating a new attribute.
-    ///   - graph: The graph in which to create the attribute.
-    /// - Returns: The existing or newly created attribute.
-    func attribute<Value>(forKey key: String, initial: Value, graph: Graph) -> Attribute<Value> {
-        if let existing = nodes[key] as? Attribute<Value> {
-            return existing
+    public static func _makeProperty(
+        in buffer: inout _DynamicPropertyBuffer, container: _GraphValue<some Any>, fieldOffset: Int,
+        inputs: inout _GraphInputs,
+    ) {
+        // The view the node was built from holds the initial value in its field.
+        let state = withUnsafeBytes(of: container.wrappedValue) { bytes in
+            (bytes.baseAddress! + fieldOffset).assumingMemoryBound(to: State<Value>.self).pointee
         }
-        let attr = graph.input(name: key, initial)
-        nodes[key] = attr
-        return attr
+        let attribute = inputs.environment.graph.input(name: "state \(Value.self)", state._initial)
+        buffer.append(
+            StateBox<Value>.Handle(box: StateBox(attribute: attribute)), fieldOffset: fieldOffset,
+        )
+    }
+}
+
+/// The node-owned storage behind a ``State``: a graph input.
+@MainActor
+final class StateBox<Value> {
+    let attribute: Attribute<Value>
+
+    init(attribute: Attribute<Value>) {
+        self.attribute = attribute
     }
 
-    /// Resets the registry for the given graph.
-    ///
-    /// For simplicity the entire registry is cleared when a new graph is installed
-    /// (e.g. on hot reload).
-    /// - Parameter graph: The graph being reset.
-    func reset(forGraph graph: Graph) {
-        nodes.removeAll()
+    /// The state value. Reading inside a rule registers a dependency; writing marks dependents dirty.
+    var value: Value {
+        get { attribute.wrappedValue }
+        set { attribute.wrappedValue = newValue }
+    }
+
+    /// The `DynamicPropertyBox` that gives each copy of the view its node's box.
+    struct Handle: DynamicPropertyBox {
+        let box: StateBox<Value>
+
+        func update(property: inout State<Value>, phase _: _GraphInputs.Phase) -> Bool {
+            property._box = box
+            return false
+        }
     }
 }

@@ -14,10 +14,12 @@ import Swift
 /// The view gives values to these properties prior to recomputing the view's
 /// ``View/body-swift.property``.
 public protocol DynamicProperty {
-
     // MARK: - Property(ies).
 
     static var _propertyBehaviors: UInt32 { get }
+
+    /// The number of bytes the property occupies inside its container.
+    static var _propertyStorageSize: Int { get }
 
     // MARK: - Function*s).
 
@@ -30,14 +32,18 @@ public protocol DynamicProperty {
 
     // MARK: - Static Function*s).
 
-    static func _makeProperty<V>(in buffer: inout _DynamicPropertyBuffer, container: _GraphValue<V>, fieldOffset: Int, inputs: inout _GraphInputs)
+    @MainActor static func _makeProperty(
+        in buffer: inout _DynamicPropertyBuffer, container: _GraphValue<some Any>, fieldOffset: Int,
+        inputs: inout _GraphInputs,
+    )
 }
 
-extension DynamicProperty {
-
+public extension DynamicProperty {
     // MARK: - Property(ies).
 
-    public static var _propertyBehaviors: UInt32 { 0 }
+    static var _propertyBehaviors: UInt32 { 0 }
+
+    static var _propertyStorageSize: Int { MemoryLayout<Self>.size }
 
     // MARK: - Function*s).
 
@@ -46,11 +52,21 @@ extension DynamicProperty {
     /// OpenSwiftUI calls this function before rendering a view's
     /// ``View/body-swift.property`` to ensure the view has the most recent
     /// value.
-    public mutating func update() { }
+    mutating func update() {}
 
     // MARK: - Static Function*s).
 
-    public static func _makeProperty<V>(in buffer: inout _DynamicPropertyBuffer, container: _GraphValue<V>, fieldOffset: Int, inputs: inout _GraphInputs) {
-        fatalError()
+    /// Registers the dynamic properties stored inside this type.
+    ///
+    /// The default walks the stored fields of `Self` and calls `_makeProperty` on every field that is
+    /// itself a `DynamicProperty`, adding the field's offset. This is what lets a user type that wraps
+    /// `@State` be a `DynamicProperty` too.
+    @MainActor static func _makeProperty(
+        in buffer: inout _DynamicPropertyBuffer, container: _GraphValue<some Any>, fieldOffset: Int,
+        inputs: inout _GraphInputs,
+    ) {
+        buffer.addProperties(
+            of: Self.self, container: container, baseOffset: fieldOffset, inputs: &inputs,
+        )
     }
 }

@@ -38,8 +38,7 @@ import Foundation
 /// > Note: If you need a vertical stack that conforms to the ``Layout``
 /// protocol, like when you want to create a conditional layout using
 /// ``AnyLayout``, use ``VStackLayout`` instead.
-public struct VStack<Content> where Content : View {
-
+public struct VStack<Content: View> {
     let _tree: _VariadicView.Tree<VStackLayout, Content>
 
     /// Creates an instance with the given spacing and horizontal alignment.
@@ -51,15 +50,17 @@ public struct VStack<Content> where Content : View {
     ///     want the stack to choose a default distance for each pair of
     ///     subviews.
     ///   - content: A view builder that creates the content of this stack.
-    public init(alignment: HorizontalAlignment = .center, spacing: Double? = nil, @ViewBuilder content: () -> Content) {
+    public init(
+        alignment: HorizontalAlignment = .center, spacing: Double? = nil,
+        @ViewBuilder content: () -> Content,
+    ) {
         _tree = .init(VStackLayout(alignment: alignment, spacing: spacing)) {
             content()
         }
     }
 }
 
-extension VStack : View {
-
+extension VStack: View {
     /// The type of view representing the body of this view.
     ///
     /// When you create a custom view, Swift infers this type from your
@@ -74,7 +75,9 @@ extension VStack : View {
     /// - Returns: The `_ViewOutputs` produced for this view.
     /// The children are offered space least flexible first, each getting an equal share of what is left
     /// (`ContainerLayout`). Spacing defaults to `8`, alignment to `.center`.
-    public static func _makeView(view: _GraphValue<VStack<Content>>, inputs: _ViewInputs) -> _ViewOutputs {
+    public static func _makeView(view: _GraphValue<VStack<Content>>, inputs: _ViewInputs)
+        -> _ViewOutputs
+    {
         let graph = inputs.graph
         return .makeContainer(
             content: graph.rule(name: "VStack.content") { view.wrappedValue._tree.content },
@@ -82,7 +85,7 @@ extension VStack : View {
                 let layout = view.wrappedValue._tree.root
                 return ContainerArrangement(kind: .vertical(layout.alignment), spacing: layout.spacing)
             },
-            inputs: inputs
+            inputs: inputs,
         )
     }
 }

@@ -95,8 +95,7 @@ import Foundation
 /// uses the ``EnvironmentValues/dismiss`` property to dismiss the sheet,
 /// and the ``EnvironmentValues/dismissSearch`` property to reset the
 /// search field.
-public struct DismissSearchAction : Equatable {
-
+public struct DismissSearchAction: Equatable {
     // MARK: - Checking characteristics
 
     /// The action to perform when the search is dismissed.
@@ -150,7 +149,7 @@ public struct DismissSearchAction : Equatable {
     }
 }
 
-extension EnvironmentValues {
+public extension EnvironmentValues {
     /// An action that ends the current search interaction.
     ///
     /// Use this environment value to get the ``DismissSearchAction`` instance
@@ -237,13 +236,12 @@ extension EnvironmentValues {
     /// and the search interaction at this point, the button's closure also
     /// uses the ``EnvironmentValues/dismiss`` property to dismiss the sheet,
     /// and the `dismissSearch` property to reset the search field.
-    public var dismissSearch: DismissSearchAction {
-        get { self[DismissSearchActionKey.self] }
+    var dismissSearch: DismissSearchAction {
+        self[DismissSearchActionKey.self]
     }
 }
 
-struct DismissSearchActionKey : EnvironmentKey {
-    
+struct DismissSearchActionKey: EnvironmentKey {
     /// The default value of the dismiss search action.
     static var defaultValue: DismissSearchAction {
         .init()

@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-protocol AnyAttribute { }
+protocol AnyAttribute {}
 
 /// A lightweight handle to a node in the attribute graph.
 ///
@@ -18,22 +18,26 @@ protocol AnyAttribute { }
 /// This design mirrors Apple's internal AttributeGraph, where `Attribute<V>` is
 /// a `UInt32` and the graph is an implicit context of the evaluating thread.
 @MainActor
-struct Attribute<V> : AnyAttribute {
-
+struct Attribute<V>: AnyAttribute {
     /// The index identifying this attribute's storage slot inside the graph arena.
-    public let index: UInt32
+    let index: UInt32
 
     /// The graph that owns this attribute's storage slot.
     ///
-    /// Stored directly so that `wrappedValue` can be read at any time — not
-    /// just inside `_GraphContext.withGraph`. Recomputation of derived
-    /// attributes and dependency registration go through this graph's own
-    /// evaluation stack, so plain reads (e.g. from `_Window.init` or tests)
-    /// work without an active context.
-    let graph: Graph
+    /// Held weakly so that rules stored in the graph arena, which capture
+    /// attributes, do not form a retain cycle back to the graph (G-05).
+    /// Reading an attribute after its graph was released is a programming error.
+    private weak let _graph: Graph?
+
+    var graph: Graph {
+        guard let graph = _graph else {
+            fatalError("Attribute #\(index) was read after its Graph was deallocated")
+        }
+        return graph
+    }
 
     /// The backing storage slot for this attribute within the graph's arena.
-    var storage: Graph.Storage { graph.arena[Int(index)] }
+    var storage: Graph.Storage { graph.storage(at: index) }
 
     /// The current value of the attribute.
     ///
@@ -41,7 +45,7 @@ struct Attribute<V> : AnyAttribute {
     /// computed, even outside `_GraphContext.withGraph`. Reading inside a rule
     /// additionally registers a dependency on the attribute being evaluated.
     /// Writing is only valid for input attributes.
-    public var wrappedValue: V {
+    var wrappedValue: V {
         get {
             registerDependencyIfNeeded()
             recomputeIfNeeded()
@@ -49,15 +53,22 @@ struct Attribute<V> : AnyAttribute {
         }
         nonmutating set {
             assert(storage.recompute == nil, "Não é possível setar um atributo derivado (rule)")
+            // Equality cut: an equal value neither dirties dependents nor wakes the loop.
+            if let old = storage._cachedValue, isEqual(old, newValue) { return }
             storage._cachedValue = newValue
             graph.recordChange(on: storage)
         }
     }
 
+    /// Whether a write or invalidation is waiting to be consumed by this attribute
+    /// (it is stale and will recompute on next read).
+    var isPending: Bool { storage.isDirty }
+
     /// Sets a new `PropertyList`-backed value and records which keys changed,
     /// enabling fine-grained dirty propagation to downstream rules.
     func setValue(_ newValue: V, changedKeys: Set<ObjectIdentifier>) {
         assert(storage.recompute == nil, "Não é possível setar um atributo derivado (rule)")
+        if let old = storage._cachedValue, isEqual(old, newValue) { return }
         storage._cachedValue = newValue
         graph.recordChange(on: storage, changedKeys: changedKeys)
     }
@@ -66,9 +77,10 @@ struct Attribute<V> : AnyAttribute {
     /// being evaluated, when appropriate.
     private func registerDependencyIfNeeded() {
         guard let currentIdx = graph.currentStorageIndex,
-              currentIdx != index else { return }
+              currentIdx != index
+        else { return }
 
-        let currentStorage = graph.arena[Int(currentIdx)]
+        let currentStorage = graph.storage(at: currentIdx)
         guard !storage.outgoing.contains(where: { $0.to === currentStorage }) else { return }
 
         let edge = Graph.Edge(from: storage, to: currentStorage)
@@ -88,8 +100,7 @@ struct Attribute<V> : AnyAttribute {
     /// record which keys were accessed. The recorded keys are stored on the
     /// storage for use by `flushPendingChanges`.
     private func recomputeIfNeeded() {
-        guard let recompute = storage.recompute else { return }
-        guard storage.isDirty || storage._cachedValue == nil else { return }
+        guard let recompute = storage.recompute, storage.isDirty || storage._cachedValue == nil else { return }
 
         storage.removeIncomingEdges()
 
@@ -121,14 +132,13 @@ struct Attribute<V> : AnyAttribute {
     ///   - graph: The graph that owns this slot.
     init(index: UInt32, graph: Graph) {
         self.index = index
-        self.graph = graph
+        _graph = graph
     }
 }
 
 // MARK: - Fine-grained EnvironmentValues mutation
 
 extension Attribute where V == EnvironmentValues {
-
     /// Sets a single environment key on this attribute, recording the changed
     /// key identity so `flushPendingChanges` can skip downstream rules that
     /// never read that key.
@@ -137,4 +147,14 @@ extension Attribute where V == EnvironmentValues {
         env[key] = value
         setValue(env, changedKeys: [ObjectIdentifier(K.self)])
     }
+}
+
+/// Compares two type-erased values; `false` unless both are the same `Equatable` type.
+private func isEqual(_ lhs: Any, _ rhs: Any) -> Bool {
+    func open<T: Equatable>(_ l: T) -> Bool {
+        guard let r = rhs as? T else { return false }
+        return l == r
+    }
+    guard let l = lhs as? any Equatable else { return false }
+    return open(l)
 }

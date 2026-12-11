@@ -7,8 +7,8 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("PathFlattenerCache")
 struct PathFlattenerCacheTests {
@@ -16,19 +16,19 @@ struct PathFlattenerCacheTests {
         Path(ellipseIn: Rect3D(x: seed, y: seed * 0.5, width: 40.25, height: 20.75))
     }
 
-    @Test func repeatedFlatteningHitsTheCache() {
+    @Test func `repeated flattening hits the cache`() {
         let cache = PathFlattener.Cache()
         let path = Self.unique(1234.5)
         #expect(cache.hitCount(for: path) == nil)
         let first = cache.flatten(path)
-        for _ in 0..<99 {
+        for _ in 0 ..< 99 {
             #expect(cache.flatten(path) == first)
         }
         #expect(cache.hitCount(for: path) == 99)
         #expect(cache.count == 1)
     }
 
-    @Test func mutatingThePathMisses() {
+    @Test func `mutating the path misses`() {
         let cache = PathFlattener.Cache()
         var path = Self.unique(1)
         _ = cache.flatten(path)
@@ -40,7 +40,7 @@ struct PathFlattenerCacheTests {
         #expect(cache.count == 2)
     }
 
-    @Test func transformAndToleranceArePartOfTheKey() {
+    @Test func `transform and tolerance are part of the key`() {
         let cache = PathFlattener.Cache()
         let path = Self.unique(2)
         let coarse = cache.flatten(path, tolerance: 2)
@@ -51,7 +51,7 @@ struct PathFlattenerCacheTests {
         #expect(cache.flatten(path, tolerance: 2) == coarse)
     }
 
-    @Test func leastRecentlyUsedEntryIsEvictedAtTheLimit() {
+    @Test func `least recently used entry is evicted at the limit`() {
         let cache = PathFlattener.Cache(limit: 2)
         let a = Self.unique(1), b = Self.unique(2), c = Self.unique(3)
         _ = cache.flatten(a)
@@ -64,22 +64,22 @@ struct PathFlattenerCacheTests {
         #expect(cache.hitCount(for: c) != nil)
     }
 
-    @Test func defaultLimitIs256() {
+    @Test func `default limit is 256`() {
         let cache = PathFlattener.Cache()
-        for i in 0..<300 {
+        for i in 0 ..< 300 {
             _ = cache.flatten(Self.unique(Double(i)))
         }
         #expect(cache.count == 256)
     }
 
-    @Test func concurrentAccessFromEightTasks() async {
+    @Test func `concurrent access from eight tasks`() async {
         let cache = PathFlattener.Cache(limit: 16)
-        let paths = (0..<32).map { Self.unique(Double($0)) }
+        let paths = (0 ..< 32).map { Self.unique(Double($0)) }
         await withTaskGroup(of: Int.self) { group in
-            for worker in 0..<8 {
+            for worker in 0 ..< 8 {
                 group.addTask {
                     var total = 0
-                    for round in 0..<200 {
+                    for round in 0 ..< 200 {
                         total += cache.flatten(paths[(worker + round) % paths.count]).count
                     }
                     return total

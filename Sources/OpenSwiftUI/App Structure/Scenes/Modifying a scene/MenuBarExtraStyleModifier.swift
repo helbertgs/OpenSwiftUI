@@ -9,30 +9,30 @@
 import Foundation
 
 @frozen
-public struct MenuBarExtraStyleModifier<Style> : SceneModifier, Sendable where Style : MenuBarExtraStyle {
-    
+public struct MenuBarExtraStyleModifier<Style: MenuBarExtraStyle>: SceneModifier, Sendable {
     // MARK: - Property(ies).
-    
-    nonisolated(unsafe) public let style: Style
-    
+
+    public nonisolated(unsafe) let style: Style
+
     // MARK: - Constructor(s).
-    
+
     @inlinable
     public init(style: Style) {
         self.style = style
     }
-    
+
     // MARK: - Function(s).
-    
-    public func body(content: Content) -> some Scene {
+
+    public func body(content _: Content) -> some Scene {
         fatalError()
     }
-    
+
     public static func _makeScene(
         modifier: _GraphValue<MenuBarExtraStyleModifier<Style>>,
         inputs: _SceneInputs,
-        body: (_Graph, _SceneInputs) -> _SceneOutputs
+        body: (_Graph, _SceneInputs) -> _SceneOutputs,
     ) -> _SceneOutputs {
-        fatalError()
+        // Declared but not applied yet: the scene passes through unchanged.
+        body(_Graph(modifier.projectedValue.graph), inputs)
     }
 }

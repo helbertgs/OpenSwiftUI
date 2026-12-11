@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 5, 2026.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -56,8 +56,7 @@ import Foundation
 ///          }
 ///      }
 ///
-public struct WindowVisibilityToggle<Label> : View where Label : View {
-
+public struct WindowVisibilityToggle<Label: View>: View {
     // MARK: - Checking characteristics
 
     /// The id of the window to toggle.
@@ -69,7 +68,7 @@ public struct WindowVisibilityToggle<Label> : View where Label : View {
     /// - Parameter windowID: The `id` of the singleton window type that
     ///   should be toggled. If this is not a valid id, the toggle will be
     ///   disabled and non-functional.
-    public init(windowID: String) {
+    public init(windowID _: String) {
         fatalError("not implemented yet")
     }
 
@@ -88,7 +87,7 @@ public struct WindowVisibilityToggle<Label> : View where Label : View {
     ///
     /// For more information about composing views and a view hierarchy,
     /// see <doc:Declaring-a-Custom-View>.
-    public var body: some View { 
+    public var body: some View {
         fatalError("not implemented yet")
     }
 
@@ -100,7 +99,9 @@ public struct WindowVisibilityToggle<Label> : View where Label : View {
     ///   - view: The window visibility toggle to create.
     ///   - inputs: The inputs for the view.
     /// - Returns: The outputs for the view.
-    public static func _makeView(view: _GraphValue<WindowVisibilityToggle<Label>>, inputs: _ViewInputs) -> _ViewOutputs {
+    public static func _makeView(
+        view _: _GraphValue<WindowVisibilityToggle<Label>>, inputs _: _ViewInputs,
+    ) -> _ViewOutputs {
         fatalError("not implemented yet")
     }
 }

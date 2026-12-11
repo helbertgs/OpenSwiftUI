@@ -8,8 +8,7 @@
 
 import Swift
 
-@frozen public enum Edge : Int8, CaseIterable, Equatable, Hashable {
-
+@frozen public enum Edge: Int8, CaseIterable, Equatable, Hashable {
     // MARK: - Case(s).
 
     case top
@@ -49,19 +48,20 @@ import Swift
     ///     // Prints "true"
     public var rawValue: Int8 {
         switch self {
-            case .top: return 0
-            case .leading: return 1
-            case .bottom: return 2
-            case .trailing: return 3
+        case .top: 0
+        case .leading: 1
+        case .bottom: 2
+        case .trailing: 3
         }
     }
 
     // MARK: - Static Property(ies).
 
     /// A collection of all values of this type.
-    public static var allCases: [Edge] { [ .top, .leading, .bottom, .trailing ] }
+    public static var allCases: [Edge] { [.top, .leading, .bottom, .trailing] }
 
     // MARK: - Constructor(s).
+
     /// Creates a new instance with the specified raw value.
     ///
     /// If there is no value of the type that corresponds with the specified raw
@@ -80,11 +80,11 @@ import Swift
     /// - Parameter rawValue: The raw value to use for the new instance.
     @inlinable public init?(rawValue: Int8) {
         switch rawValue {
-            case 0: self = .top
-            case 1: self = .leading
-            case 2: self = .bottom
-            case 3: self = .trailing
-            default: return nil
+        case 0: self = .top
+        case 1: self = .leading
+        case 2: self = .bottom
+        case 3: self = .trailing
+        default: return nil
         }
     }
 
@@ -122,12 +122,11 @@ import Swift
     }
 }
 
-extension Edge {
-
+public extension Edge {
     /// An efficient set of `Edge`s.
-    @frozen public struct Set : OptionSet {
-
+    @frozen struct Set: OptionSet {
         // MARK: - Type Alias.
+
         /// The element type of the option set.
         ///
         /// To inherit all the default implementations from the `OptionSet` protocol,
@@ -146,6 +145,7 @@ extension Edge {
         public typealias RawValue = Int8
 
         // MARK: - Public Property(ies).
+
         /// The corresponding value of the raw type.
         ///
         /// A new instance initialized with `rawValue` will be equivalent to this
@@ -164,6 +164,7 @@ extension Edge {
         public let rawValue: Int8
 
         // MARK: - Static Property(ies).
+
         public static let top: Edge.Set = .init(rawValue: 1)
         public static let leading: Edge.Set = .init(rawValue: 2)
         public static let bottom: Edge.Set = .init(rawValue: 4)
@@ -173,6 +174,7 @@ extension Edge {
         public static let vertical: Edge.Set = .init(rawValue: 5)
 
         // MARK: - Constructor(s).
+
         /// Creates a new option set from the given raw value.
         ///
         /// This initializer always succeeds, even if the value passed as `rawValue`
@@ -196,10 +198,10 @@ extension Edge {
         /// Creates an instance containing just `e`
         @inlinable public init(_ e: Edge) {
             switch e {
-                case .leading: self.rawValue = 2
-                case .bottom: self.rawValue = 4
-                case .trailing: self.rawValue = 8
-                case .top: self.rawValue = 1
+            case .leading: rawValue = 2
+            case .bottom: rawValue = 4
+            case .trailing: rawValue = 8
+            case .top: rawValue = 1
             }
         }
 

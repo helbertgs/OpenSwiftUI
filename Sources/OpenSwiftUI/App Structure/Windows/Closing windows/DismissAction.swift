@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Oct 11, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -76,7 +76,6 @@ import Foundation
 /// presented. If you need to query whether OpenSwiftUI is currently presenting
 /// a view, read the ``EnvironmentValues/isPresented`` environment value.
 public struct DismissAction {
-
     // MARK: - Property(ies).
 
     @usableFromInline
@@ -116,13 +115,13 @@ public struct DismissAction {
     }
 }
 
-extension DismissAction : Equatable {
+extension DismissAction: Equatable {
     public static func == (_ lhs: DismissAction, _ rhs: DismissAction) -> Bool {
         ObjectIdentifier(type(of: lhs.self)) == ObjectIdentifier(type(of: rhs.self))
     }
 }
 
-extension EnvironmentValues {
+public extension EnvironmentValues {
     /// An action that dismisses the current presentation.
     ///
     /// Use this environment value to get the ``DismissAction`` instance
@@ -190,12 +189,12 @@ extension EnvironmentValues {
     /// The dismiss action has no effect on a view that isn't currently
     /// presented. If you need to query whether OpenSwiftUI is currently presenting
     /// a view, read the ``EnvironmentValues/isPresented`` environment value.
-    public var dismiss: DismissAction {
-        get { self[DismissActionKey.self] }
+    var dismiss: DismissAction {
+        self[DismissActionKey.self]
     }
 }
 
-struct DismissActionKey : EnvironmentKey {
+struct DismissActionKey: EnvironmentKey {
     static var defaultValue: DismissAction {
         .init()
     }

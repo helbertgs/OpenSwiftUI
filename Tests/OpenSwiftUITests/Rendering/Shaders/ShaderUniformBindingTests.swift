@@ -8,13 +8,12 @@
 
 import Foundation
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor
 @Suite("ShaderUniformBinding")
 struct ShaderUniformBindingTests {
-
     static let bounds = Rect3D(x: 0, y: 0, width: 100, height: 50)
 
     static func make(_ shading: GraphicsContext.ResolvedShading, transform: AffineTransform3D = .identity) throws -> (ShaderProgramDescriptor, ShaderUniforms) {
@@ -27,7 +26,7 @@ struct ShaderUniformBindingTests {
         return ResolvedGradient(stops: [.init(location: 0, color: red), .init(location: 1, color: blue)], interpolatesInLinearLight: linear)
     }
 
-    @Test func redAtHalfOpacityIsPremultipliedLinear() throws {
+    @Test func `red at half opacity is premultiplied linear`() throws {
         let pureRed = Color(.sRGB, red: 1, green: 0, blue: 0)
         let red = pureRed.opacity(0.5).resolve(in: EnvironmentValues())
 
@@ -38,7 +37,7 @@ struct ShaderUniformBindingTests {
         #expect(uniforms["uColor"] == .vec4(linearRed * 0.5, 0, 0, 0.5))
     }
 
-    @Test func levelsUseTheFirstLevel() throws {
+    @Test func `levels use the first level`() throws {
         let red = Color.red.resolve(in: EnvironmentValues())
         let blue = Color.blue.resolve(in: EnvironmentValues())
 
@@ -48,7 +47,7 @@ struct ShaderUniformBindingTests {
         #expect(uniforms["uColor"] == .premultiplied(red))
     }
 
-    @Test func axialGradientGivesStopsSpreadAndDevicePoints() throws {
+    @Test func `axial gradient gives stops spread and device points`() throws {
         let transform = AffineTransform3D.scale(x: 2, y: 2).concatenating(.translation(x: 10, y: 0))
         let geometry = GraphicsContext.GradientGeometry.axial(Point3D(x: 0, y: 0), Point3D(x: 50, y: 0))
 
@@ -63,7 +62,7 @@ struct ShaderUniformBindingTests {
         #expect(uniforms["uLocations"] == .floatArray([0, 1]))
     }
 
-    @Test func spreadModes() throws {
+    @Test func `spread modes`() throws {
         let geometry = GraphicsContext.GradientGeometry.axial(.zero, Point3D(x: 1, y: 0))
         for (options, expected) in [(GraphicsContext.GradientOptions([]), 0), ([.repeat], 1), ([.mirror], 2), ([.repeat, .mirror], 1)] {
             let (_, uniforms) = try Self.make(.gradient(Self.twoStops(), geometry, options))
@@ -71,14 +70,14 @@ struct ShaderUniformBindingTests {
         }
     }
 
-    @Test func stopColorsAreEncodedUnlessInterpolatingInLinearLight() throws {
+    @Test func `stop colors are encoded unless interpolating in linear light`() throws {
         let geometry = GraphicsContext.GradientGeometry.axial(.zero, Point3D(x: 1, y: 0))
         let red = Color.red.resolve(in: EnvironmentValues())
 
         let (_, encoded) = try Self.make(.gradient(Self.twoStops(), geometry, []))
         let (_, linear) = try Self.make(.gradient(Self.twoStops(linear: true), geometry, [.linearColor]))
 
-        guard case .vec4Array(let encodedColors)? = encoded["uColors"], case .vec4Array(let linearColors)? = linear["uColors"] else {
+        guard case let .vec4Array(encodedColors)? = encoded["uColors"], case let .vec4Array(linearColors)? = linear["uColors"] else {
             Issue.record("uColors missing")
             return
         }
@@ -87,7 +86,7 @@ struct ShaderUniformBindingTests {
         #expect(linear["uLinearColor"] == .int(1))
     }
 
-    @Test func radialRadiiScaleWithTheTransform() throws {
+    @Test func `radial radii scale with the transform`() throws {
         let geometry = GraphicsContext.GradientGeometry.radial(Point3D(x: 5, y: 5), 1, 10)
 
         let (descriptor, uniforms) = try Self.make(.gradient(Self.twoStops(), geometry, []), transform: .scale(x: 3, y: 3))
@@ -95,7 +94,7 @@ struct ShaderUniformBindingTests {
         #expect(descriptor == .radialGradient)
         #expect(uniforms["uStartCenter"] == .vec2(15, 15))
         #expect(uniforms["uEndCenter"] == .vec2(15, 15))
-        guard case .float(let start)? = uniforms["uStartRadius"], case .float(let end)? = uniforms["uEndRadius"] else {
+        guard case let .float(start)? = uniforms["uStartRadius"], case let .float(end)? = uniforms["uEndRadius"] else {
             Issue.record("radii missing")
             return
         }
@@ -103,7 +102,7 @@ struct ShaderUniformBindingTests {
         #expect(abs(end - 30) < 1e-12)
     }
 
-    @Test func twoPointRadialKeepsBothCenters() throws {
+    @Test func `two point radial keeps both centers`() throws {
         let geometry = GraphicsContext.GradientGeometry.radial2(Point3D(x: 0, y: 0), 2, Point3D(x: 10, y: 0), 4)
 
         let (descriptor, uniforms) = try Self.make(.gradient(Self.twoStops(), geometry, []))
@@ -113,7 +112,7 @@ struct ShaderUniformBindingTests {
         #expect(uniforms["uEndCenter"] == .vec2(10, 0))
     }
 
-    @Test func conicAndAngularUseTheAngularProgram() throws {
+    @Test func `conic and angular use the angular program`() throws {
         let center = Point3D(x: 1, y: 2)
         let (conic, conicUniforms) = try Self.make(.gradient(Self.twoStops(), .conic(center, 0.5), []))
         let (angular, angularUniforms) = try Self.make(.gradient(Self.twoStops(), .angular(center, .radians(0.25), .radians(1)), []))
@@ -127,23 +126,23 @@ struct ShaderUniformBindingTests {
         #expect(angularUniforms["uEndAngle"] == .float(1))
     }
 
-    @Test func angularStartAngleFollowsTheTransformRotation() throws {
+    @Test func `angular start angle follows the transform rotation`() throws {
         let (_, uniforms) = try Self.make(.gradient(Self.twoStops(), .conic(.zero, 0), []), transform: .rotation(.radians(0.5)))
 
-        guard case .float(let angle)? = uniforms["uStartAngle"] else {
+        guard case let .float(angle)? = uniforms["uStartAngle"] else {
             Issue.record("uStartAngle missing")
             return
         }
         #expect(abs(angle - 0.5) < 1e-12)
     }
 
-    @Test func ellipticalMapsDeviceSpaceToTheUnitEllipse() throws {
+    @Test func `elliptical maps device space to the unit ellipse`() throws {
         let rect = Rect3D(x: 10, y: 20, width: 100, height: 50)
 
         let (descriptor, uniforms) = try Self.make(.gradient(Self.twoStops(), .elliptical(rect, 0, 0.5), []))
 
         #expect(descriptor == .ellipticalGradient)
-        guard case .mat3(let m)? = uniforms["uGradientTransform"] else {
+        guard case let .mat3(m)? = uniforms["uGradientTransform"] else {
             Issue.record("uGradientTransform missing")
             return
         }
@@ -156,7 +155,7 @@ struct ShaderUniformBindingTests {
         #expect(uniforms["uEndRadius"] == .float(0.5))
     }
 
-    @Test func tiledImageUsesTheImagePaintProgram() throws {
+    @Test func `tiled image uses the image paint program`() throws {
         let image = GraphicsImage(width: 4, height: 2, pixels: [UInt8](repeating: 255, count: 4 * 2 * 4))
         let source = Rect3D(x: 0, y: 0, width: 1, height: 1)
 
@@ -166,7 +165,7 @@ struct ShaderUniformBindingTests {
         #expect(uniforms["uImage"] == .sampler(0))
         #expect(uniforms["uOpacity"] == .float(1))
         #expect(uniforms["uSourceRect"] == .vec4(0, 0, 1, 1))
-        guard case .mat3(let m)? = uniforms["uTextureTransform"] else {
+        guard case let .mat3(m)? = uniforms["uTextureTransform"] else {
             Issue.record("uTextureTransform missing")
             return
         }
@@ -175,7 +174,7 @@ struct ShaderUniformBindingTests {
         #expect(abs(m[1] * 12 + m[4] * 2 + m[7] - 1) < 1e-12)
     }
 
-    @Test func shaderAndBackdropHaveNoBuiltInProgram() {
+    @Test func `shader and backdrop have no built in program`() {
         let red = Color.red.resolve(in: EnvironmentValues())
 
         #expect(throws: RenderingError.unsupported("backdrop shading")) {
@@ -187,7 +186,7 @@ struct ShaderUniformBindingTests {
         }
     }
 
-    @Test func everyProgramUniformIsReserved() throws {
+    @Test func `every program uniform is reserved`() throws {
         let geometries: [GraphicsContext.GradientGeometry] = [
             .axial(.zero, Point3D(x: 1, y: 0)), .radial(.zero, 0, 1), .radial2(.zero, 0, Point3D(x: 1, y: 0), 1),
             .conic(.zero, 0), .angular(.zero, .radians(0), .radians(1)), .elliptical(Self.bounds, 0, 1),
@@ -203,7 +202,7 @@ struct ShaderUniformBindingTests {
 
     // MARK: - Driver
 
-    @Test func applyUploadsOnlyUniformsTheProgramUses() throws {
+    @Test func `apply uploads only uniforms the program uses`() throws {
         let driver = FakeGLProgramDriver()
         let program = try ShaderCache(driver: driver).program(for: .color)
         var uniforms = ShaderUniforms()
@@ -217,7 +216,7 @@ struct ShaderUniformBindingTests {
         #expect(driver.uploaded.first?.value == .vec4(1, 0, 0, 1))
     }
 
-    @Test func settingANameTwiceReplacesIt() {
+    @Test func `setting A name twice replaces it`() {
         var uniforms = ShaderUniforms()
         uniforms.set("a", .float(1))
         uniforms.set("b", .int(2))

@@ -29,76 +29,76 @@ import Foundation
 /// premultiplied color value in the color space of the destination
 /// (typically extended sRGB).
 ///
-public struct Shader : Equatable, Hashable, Sendable {
-    
-    var _variant: UInt32 = 0
-    
-    var options: [Option] = []
-    
-    /// The shader function called by the shader.
-    public var function: ShaderFunction
+public struct Shader: Equatable, Hashable, Sendable {
 
-    /// The uniform argument values passed to the shader function.
-    public var arguments: [Shader.Argument]
+  var _variant: UInt32 = 0
 
-    /// For shader functions that return color values, whether the
-    /// returned color has dither noise added to it, or is simply
-    /// rounded to the output bit-depth. For shaders generating smooth
-    /// gradients, dithering is usually necessary to prevent visible
-    /// banding in the result.
-    public var dithersColor: Bool {
-        options.contains(.dithersColor)
-    }
+  var options: [Option] = []
 
-    /// Creates a new shader from a function and the uniform argument
-    /// values to bind to the function.
-    public init(function: ShaderFunction, arguments: [Shader.Argument]) {
-        self.function = function
-        self.arguments = arguments
-    }
+  /// The shader function called by the shader.
+  public var function: ShaderFunction
+
+  /// The uniform argument values passed to the shader function.
+  public var arguments: [Shader.Argument]
+
+  /// For shader functions that return color values, whether the
+  /// returned color has dither noise added to it, or is simply
+  /// rounded to the output bit-depth. For shaders generating smooth
+  /// gradients, dithering is usually necessary to prevent visible
+  /// banding in the result.
+  public var dithersColor: Bool {
+    options.contains(.dithersColor)
+  }
+
+  /// Creates a new shader from a function and the uniform argument
+  /// values to bind to the function.
+  public init(function: ShaderFunction, arguments: [Shader.Argument]) {
+    self.function = function
+    self.arguments = arguments
+  }
 }
 
 extension Shader {
 
-    /// Attempts to asynchronously compile a shader function, to
-    /// minimize the chance of stalling when it is first used for
-    /// rendering.
-    ///
-    /// Before being available for rendering each shader must be
-    /// compiled for the current GPU. By default this happens on first
-    /// use, but that may cause that frame to be delayed waiting for
-    /// the compiler, i.e. cause a visible "glitch" in animations.
-    ///
-    /// Calling this method for each shader before it's first used
-    /// allows the necessary compilation to happen ahead of time,
-    /// eliminating the delay on the first actual use (provided
-    /// `compile()` completes before the first use of the shader).
-    ///
-    /// For compilation to be successful the specified usage type must
-    /// match how the shader is eventually used to render, and its
-    /// current argument values must match the types of the arguments
-    /// used when rendering (however array and data sizes may be
-    /// empty).
-    ///
-    /// For example, to compile a fill shader asynchronously when your
-    /// app launches:
-    ///
-    ///     Task {
-    ///         let shader = ShaderLibrary.example(.color(.clear), .float(0))
-    ///         try! await shader.compile(as: .shapeStyle)
-    ///     }
-    ///
-    /// Here the MSL shader function `example` takes two uniform
-    /// arguments: a color and a numeric value. The placeholder values
-    /// are replaced with actual values when using the shader, in this
-    /// case to fill a circle:
-    ///
-    ///     Circle().fill(
-    ///         ShaderLibrary.example(.color(.orange), .float(32)))
-    ///
-    /// - Parameter type: how the shader will eventually be used.
-    ///
-    /// - Throws: an error describing why compilation failed.
-    func compile(as: UsageType) async throws {
-    }
+  /// Attempts to asynchronously compile a shader function, to
+  /// minimize the chance of stalling when it is first used for
+  /// rendering.
+  ///
+  /// Before being available for rendering each shader must be
+  /// compiled for the current GPU. By default this happens on first
+  /// use, but that may cause that frame to be delayed waiting for
+  /// the compiler, i.e. cause a visible "glitch" in animations.
+  ///
+  /// Calling this method for each shader before it's first used
+  /// allows the necessary compilation to happen ahead of time,
+  /// eliminating the delay on the first actual use (provided
+  /// `compile()` completes before the first use of the shader).
+  ///
+  /// For compilation to be successful the specified usage type must
+  /// match how the shader is eventually used to render, and its
+  /// current argument values must match the types of the arguments
+  /// used when rendering (however array and data sizes may be
+  /// empty).
+  ///
+  /// For example, to compile a fill shader asynchronously when your
+  /// app launches:
+  ///
+  ///     Task {
+  ///         let shader = ShaderLibrary.example(.color(.clear), .float(0))
+  ///         try! await shader.compile(as: .shapeStyle)
+  ///     }
+  ///
+  /// Here the MSL shader function `example` takes two uniform
+  /// arguments: a color and a numeric value. The placeholder values
+  /// are replaced with actual values when using the shader, in this
+  /// case to fill a circle:
+  ///
+  ///     Circle().fill(
+  ///         ShaderLibrary.example(.color(.orange), .float(32)))
+  ///
+  /// - Parameter type: how the shader will eventually be used.
+  ///
+  /// - Throws: an error describing why compilation failed.
+  func compile(as: UsageType) async throws {
+  }
 }

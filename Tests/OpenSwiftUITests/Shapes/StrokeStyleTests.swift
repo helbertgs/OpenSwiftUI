@@ -6,8 +6,8 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("StrokeStyle")
 struct StrokeStyleTests {
@@ -21,7 +21,7 @@ struct StrokeStyleTests {
         #expect(style.dashPhase == 0)
     }
 
-    @Test func propertiesAreMutable() {
+    @Test func `properties are mutable`() {
         var style = StrokeStyle()
         style.lineWidth = 4
         style.lineCap = .round

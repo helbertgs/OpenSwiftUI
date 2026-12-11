@@ -13,9 +13,9 @@ import OpenSpatial
 
 extension Font {
 
-    /// Information used to resolve a font.
-    public struct Context {
+  /// Information used to resolve a font.
+  public struct Context {
 
-        var resolved: Font.Resolved = .init()
-    }
+    var resolved: Font.Resolved = .init()
+  }
 }

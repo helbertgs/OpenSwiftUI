@@ -7,10 +7,10 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
-private struct Three : View {
+private struct Three: View {
     var body: some View {
         FixedBox(10, 10, color: .red)
         FixedBox(10, 20, color: .green)
@@ -18,7 +18,7 @@ private struct Three : View {
     }
 }
 
-private struct Branch : View {
+private struct Branch: View {
     var flag: Bool
     var color: Color = .red
     var body: some View {
@@ -30,7 +30,7 @@ private struct Branch : View {
     }
 }
 
-private struct BranchWithTuple : View {
+private struct BranchWithTuple: View {
     var flag: Bool
     var body: some View {
         if flag {
@@ -42,7 +42,7 @@ private struct BranchWithTuple : View {
     }
 }
 
-private struct Erased : View {
+private struct Erased: View {
     var wide: Bool
     var color: Color = .red
     var body: some View {
@@ -59,12 +59,12 @@ struct ContainerViewTests {
     let size = Size3D(width: 100, height: 100)
 
     private func colors(_ list: DisplayList) -> [Color.Resolved] {
-        list.leaves.compactMap { if case .color(let color) = $0.value { color } else { nil } }
+        list.leaves.compactMap { if case let .color(color) = $0.value { color } else { nil } }
     }
 
     // MARK: - TupleView
 
-    @Test func threeChildrenAreLaidOutInOrderLikeAVStack() {
+    @Test func `three children are laid out in order like AV stack`() {
         let list = displayList(of: Three(), size: size)
 
         // 10 + 20 + 10 high with two gaps of 8 = 56, centered in 100: the stack starts at y = 22.
@@ -73,13 +73,13 @@ struct ContainerViewTests {
         #expect(measure(Three(), ProposedViewSize(width: 100, height: 100)) == Size3D(width: 10, height: 56))
     }
 
-    @Test func aTupleViewValueIsAView() {
+    @Test func `a tuple view value is A view`() {
         let tuple = TupleView((FixedBox(10, 10, color: .red), FixedBox(10, 10, color: .blue)))
         #expect(displayList(of: tuple, size: size).colorFrames == [[45, 36, 10, 10], [45, 54, 10, 10]])
     }
 
-    @Test func anEmptyViewTakesPartInTheOrder() {
-        struct WithEmpty : View {
+    @Test func `an empty view takes part in the order`() {
+        struct WithEmpty: View {
             var body: some View {
                 FixedBox(10, 10, color: .red)
                 EmptyView()
@@ -92,12 +92,12 @@ struct ContainerViewTests {
 
     // MARK: - _ConditionalContent
 
-    @Test func theActiveBranchIsDrawn() {
+    @Test func `the active branch is drawn`() {
         #expect(displayList(of: Branch(flag: true), size: size).colorFrames == [[45, 45, 10, 10]])
         #expect(displayList(of: Branch(flag: false), size: size).colorFrames == [[40, 40, 20, 20]])
     }
 
-    @Test func flippingTheConditionSwitchesTheBranch() {
+    @Test func `flipping the condition switches the branch`() {
         let graph = ViewGraph(rootView: Branch(flag: true), size: size)
         let first = graph.displayList()
         #expect(colors(first.0) == [.of(.red)])
@@ -114,7 +114,7 @@ struct ContainerViewTests {
         #expect(colors(third.0) == [.of(.red)])
     }
 
-    @Test func aBranchCanHoldSeveralChildren() {
+    @Test func `a branch can hold several children`() {
         let graph = ViewGraph(rootView: BranchWithTuple(flag: true), size: size)
         #expect(graph.displayList().0.colorFrames == [[45, 36, 10, 10], [45, 54, 10, 10]])
         graph.setRootView(BranchWithTuple(flag: false))
@@ -123,7 +123,7 @@ struct ContainerViewTests {
         #expect(graph.displayList().0.colorFrames == [[45, 36, 10, 10], [45, 54, 10, 10]])
     }
 
-    @Test func aValueChangeInsideABranchDoesNotRebuild() {
+    @Test func `a value change inside A branch does not rebuild`() {
         let graph = ViewGraph(rootView: Branch(flag: true, color: .red), size: size)
         _ = graph.displayList()
         let attributes = graph.graph.arena.count
@@ -141,12 +141,12 @@ struct ContainerViewTests {
 
     // MARK: - AnyView
 
-    @Test func anyViewExposesTheWrappedView() {
+    @Test func `any view exposes the wrapped view`() {
         #expect(displayList(of: AnyView(FixedBox(30, 10)), size: size).colorFrames == [[35, 45, 30, 10]])
         #expect(measure(AnyView(FixedBox(30, 10)), .unspecified) == Size3D(width: 30, height: 10))
     }
 
-    @Test func changingTheWrappedTypeRebuildsTheSubtree() {
+    @Test func `changing the wrapped type rebuilds the subtree`() {
         let graph = ViewGraph(rootView: Erased(wide: true), size: size)
         #expect(graph.displayList().0.colorFrames == [[35, 45, 30, 10]])
 
@@ -159,7 +159,7 @@ struct ContainerViewTests {
         #expect(graph.displayList().0.colorFrames == [[35, 45, 30, 10]])
     }
 
-    @Test func changingTheValueInsideAnyViewDoesNotRebuild() {
+    @Test func `changing the value inside any view does not rebuild`() {
         let graph = ViewGraph(rootView: Erased(wide: true, color: .red), size: size)
         _ = graph.displayList()
         let attributes = graph.graph.arena.count

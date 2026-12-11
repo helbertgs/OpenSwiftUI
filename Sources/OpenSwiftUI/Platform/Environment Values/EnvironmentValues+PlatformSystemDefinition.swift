@@ -1,14 +1,12 @@
 import Foundation
 
-struct PlatformSystemDefinitionKey : EnvironmentKey {
-    static var defaultValue: PlatformSystemDefinition {
-        .none
+extension EnvironmentValues {
+    var platformSystem: PlatformSystemDefinition {
+        get { self[PlatformSystemEntryKey.self] }
+        set { self[PlatformSystemEntryKey.self] = newValue }
     }
 }
 
-extension EnvironmentValues {
-    var platformSystem: PlatformSystemDefinition {
-        get { self[PlatformSystemDefinitionKey.self] }
-        set { self[PlatformSystemDefinitionKey.self] = newValue }
-    }
+private struct PlatformSystemEntryKey: EnvironmentKey {
+    static var defaultValue: PlatformSystemDefinition { .none }
 }

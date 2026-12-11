@@ -8,13 +8,12 @@
 
 import Foundation
 
-struct RootModifier : ViewModifier {
-
+struct RootModifier: ViewModifier {
     // MARK: - Type Alias.
 
-    public typealias Body = Never
+    typealias Body = Never
 
     // MARK: - Property(ies).
 
-    public var body: Never { fatalError() }
+    var body: Never { fatalError() }
 }

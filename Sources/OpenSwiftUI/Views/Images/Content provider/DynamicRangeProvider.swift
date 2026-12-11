@@ -9,10 +9,8 @@
 import Foundation
 
 extension Image {
-
     /// A provider that specifies the dynamic range of the image.
     class DynamicRangeProvider {
-
         /// The base provider.
         let base: AnyImageProviderBox
 
@@ -20,7 +18,7 @@ extension Image {
         let range: Image.DynamicRange?
 
         /// Initializes a new dynamic range provider.
-        /// 
+        ///
         /// - Parameters:
         ///   - base: The base provider.
         ///   - range: The dynamic range of the image.

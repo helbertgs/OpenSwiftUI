@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Oct 11, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 import OpenSpatial
@@ -19,7 +19,6 @@ import OpenSpatial
 /// (for example `.environment(_:_:)`) can derive a new environment attribute
 /// from the inherited one and changes keep flowing down to the scene.
 public struct _SceneInputs {
-
     /// The environment inherited by the scene's view graph.
     var environment: Attribute<EnvironmentValues>
 
@@ -43,7 +42,10 @@ public struct _SceneInputs {
     ///   - environment: The environment to inherit. Defaults to an empty environment.
     ///   - phase: The initial scene phase. Defaults to `.inactive`.
     @MainActor
-    init(graph: Graph, environment: EnvironmentValues = EnvironmentValues(), phase: ScenePhase = .inactive) {
+    init(
+        graph: Graph, environment: EnvironmentValues = EnvironmentValues(),
+        phase: ScenePhase = .inactive,
+    ) {
         self.init(environment: graph.input(name: "environment", environment), phase: phase)
     }
 }

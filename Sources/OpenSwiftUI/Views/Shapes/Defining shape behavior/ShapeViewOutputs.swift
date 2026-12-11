@@ -10,7 +10,6 @@ import OpenSpatial
 
 /// What a shape view needs to measure and draw itself, read afresh each time the view changes.
 struct ShapeDrawing {
-
     /// How big the shape wants to be for a proposal. A shape takes the proposal and is `10 x 10` when nothing is
     /// proposed (`Shape.sizeThatFits`).
     var sizeThatFits: (ProposedViewSize) -> Size3D
@@ -20,20 +19,19 @@ struct ShapeDrawing {
 }
 
 extension ShapeDrawing {
-
     /// A shape drawn with `style`. The path is the shape's path in `bounds`, in root coordinates.
-    init<Style: ShapeStyle>(
+    init(
         sizeThatFits: @escaping (ProposedViewSize) -> Size3D,
         path: @escaping (Rect3D) -> Path,
-        style: Style,
-        drawingStyle: PathDrawingStyle
+        style: some ShapeStyle,
+        drawingStyle: PathDrawingStyle,
     ) {
         self.sizeThatFits = sizeThatFits
-        self.draw = { bounds, environment in
+        draw = { bounds, environment in
             let path = path(bounds)
             let shading = style._resolveShading(in: bounds, environment: environment)
             var frame = bounds
-            if case .stroke(let stroke) = drawingStyle {
+            if case let .stroke(stroke) = drawingStyle {
                 // A stroke paints outside the bounds of its path.
                 let outline = path.strokedPath(stroke).boundingRect
                 if !outline.isNull { frame = outline }
@@ -45,9 +43,10 @@ extension ShapeDrawing {
 
 @MainActor
 extension _ViewOutputs {
-
     /// The outputs of a view that draws one shape.
-    static func makeShape(name: String, inputs: _ViewInputs, drawing: @escaping () -> ShapeDrawing) -> _ViewOutputs {
+    static func makeShape(name: String, inputs: _ViewInputs, drawing: @escaping () -> ShapeDrawing)
+        -> _ViewOutputs
+    {
         let graph = inputs.graph
         let shape = graph.rule(name: "\(name).drawing") { drawing() }
         return _ViewOutputs(
@@ -59,7 +58,7 @@ extension _ViewOutputs {
             displayList: graph.rule(name: "\(name).displayList") {
                 let shape = shape.wrappedValue
                 return DisplayList(items: [shape.draw(inputs.bounds, inputs.environment.wrappedValue)])
-            }
+            },
         )
     }
 }

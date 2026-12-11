@@ -8,8 +8,8 @@
 //
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 /// Renders representative scenes at 128×128 and compares them with stored images.
 ///
@@ -40,7 +40,7 @@ struct SoftwareGoldenTests {
     /// Wrapped, centered and truncated paragraphs in `tiny-test.ttf` (the glyphs are plain boxes, so only layout shows).
     @Test func text() throws { try Self.check("text") }
 
-    @Test func everyGoldenSceneIsListed() {
+    @Test func `every golden scene is listed`() {
         #expect(GoldenScenes.all.map(\.name) == ["shapes", "gradients", "clips", "groups-opacity", "groups-mask", "blend", "effects", "text"])
     }
 }

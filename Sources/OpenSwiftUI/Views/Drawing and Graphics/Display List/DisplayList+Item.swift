@@ -10,24 +10,24 @@
 import OpenSpatial
 
 extension DisplayList {
-
     /// One node of the tree.
-    struct Item : Equatable, Sendable {
-
+    struct Item: Equatable, Sendable {
         /// The bounds of the item, in the parent item's space.
-        public var frame: Rect3D
+        var frame: Rect3D
 
         /// The version at which the item was recorded.
-        public var version: Version
+        var version: Version
 
         /// The name of the item.
-        public var identity: Identity
+        var identity: Identity
 
         /// What the item draws.
-        public var value: Value
+        var value: Value
 
         /// Creates an item. A new version and identity are drawn unless given.
-        public init(frame: Rect3D, version: Version = .next(), identity: Identity = .next(), value: Value) {
+        init(
+            frame: Rect3D, version: Version = .next(), identity: Identity = .next(), value: Value,
+        ) {
             self.frame = frame
             self.version = version
             self.identity = identity
@@ -35,7 +35,7 @@ extension DisplayList {
         }
 
         /// The payload of an item.
-        public enum Value : Equatable, Sendable {
+        enum Value: Equatable, Sendable {
             /// Nothing.
             case empty
             /// Painted content.

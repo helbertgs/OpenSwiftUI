@@ -9,12 +9,12 @@
 import OpenSpatial
 
 private struct SceneCapturedKey: EnvironmentKey {
-    static let defaultValue: Bool = true
+  static let defaultValue: Bool = true
 }
 
 extension EnvironmentValues {
-    public var isSceneCaptured: Bool {
-        get { self[SceneCapturedKey.self] }
-        set { self[SceneCapturedKey.self] = newValue }
-    }
+  public var isSceneCaptured: Bool {
+    get { self[SceneCapturedKey.self] }
+    set { self[SceneCapturedKey.self] = newValue }
+  }
 }

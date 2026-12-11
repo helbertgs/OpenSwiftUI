@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 extension _GraphInputs {
-    enum Phase : String, Codable, CaseIterable, Equatable, Hashable, Sendable {
+    enum Phase: String, Codable, CaseIterable, Equatable, Hashable, Sendable {
         case invalid
         case inserted
         case removed

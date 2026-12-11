@@ -9,10 +9,8 @@
 import Foundation
 
 extension Image {
-
     /// A provider that specifies the symbol variable value mode of the image.
     class SymbolVariableValueModeProvider {
-
         /// The base provider.
         let base: AnyImageProviderBox
 
@@ -20,7 +18,7 @@ extension Image {
         let mode: SymbolVariableValueMode?
 
         /// Initializes a new symbol variable value mode provider.
-        /// 
+        ///
         /// - Parameters:
         ///   - base: The base provider.
         ///   - mode: The symbol variable value mode of the image.

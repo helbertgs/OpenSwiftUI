@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 5, 2026.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -28,8 +28,7 @@ import Foundation
 ///         }
 ///     }
 ///
-public struct WindowToolbarFullScreenVisibility : Sendable {
-
+public struct WindowToolbarFullScreenVisibility: Sendable {
     // MARK: - Checking characteristics
 
     /// The internal role of the window toolbar full screen visibility.
@@ -66,11 +65,9 @@ public struct WindowToolbarFullScreenVisibility : Sendable {
     }
 }
 
-extension WindowToolbarFullScreenVisibility {
-
+package extension WindowToolbarFullScreenVisibility {
     /// The role of the window toolbar full screen visibility.
-    package enum Role : String, Equatable, Sendable {
-
+    enum Role: String, Equatable, Sendable {
         /// The automatic role.
         case automatic
         /// The visible role.

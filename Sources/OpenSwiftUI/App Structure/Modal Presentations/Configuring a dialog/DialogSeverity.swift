@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 4, 2025.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -13,22 +13,21 @@ import Foundation
 /// You can use dialog severity to indicate that people need to take extra
 /// care when interacting with the dialog, like when an action taken from
 /// the dialog permanently deletes data.
-public struct DialogSeverity : Equatable, Sendable {
-
+public struct DialogSeverity: Equatable, Sendable {
     // MARK: - Accessing the Raw Value
-    
+
     /// The corresponding value of the raw type.
     package var rawValue: Int
-    
+
     // MARK: - Creating a Value
 
     /// Creates a new instance with the specified raw value.
-    /// 
-    /// - Parameter rawValue: 
+    ///
+    /// - Parameter rawValue:
     package init(rawValue: Int) {
         self.rawValue = rawValue
     }
-    
+
     // MARK: - Type Properties
 
     /// The default dialog severity. Alerts that present an error will use `.critical`

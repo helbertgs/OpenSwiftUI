@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Dec 22, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Swift
 
@@ -67,101 +67,101 @@ import Swift
 /// It’s important to test your app for the different locales that you
 /// distribute your app in. For more information about the localization process,
 /// see <doc://com.apple.documentation/documentation/Xcode/localization>.
-@frozen public struct UnitPoint : Equatable, Hashable {
+@frozen public struct UnitPoint: Equatable, Hashable {
 
-    /// The normalized distance from the origin to the point in the horizontal
-    /// direction.
-    public var x: Double
+  /// The normalized distance from the origin to the point in the horizontal
+  /// direction.
+  public var x: Double
 
-    /// The normalized distance from the origin to the point in the vertical
-    /// dimension.
-    public var y: Double
+  /// The normalized distance from the origin to the point in the vertical
+  /// dimension.
+  public var y: Double
 
-    /// Creates a unit point with the specified horizontal and vertical offsets.
-    ///
-    /// Values outside the range `[0, 1]` project to points outside of a view.
-    ///
-    /// - Parameters:
-    ///   - x: The normalized distance from the origin to the point in the
-    ///     horizontal direction.
-    ///   - y: The normalized distance from the origin to the point in the
-    ///     vertical direction.
-    @inlinable public init(x: Double, y: Double) {
-        self.x = x
-        self.y = y
-    }
+  /// Creates a unit point with the specified horizontal and vertical offsets.
+  ///
+  /// Values outside the range `[0, 1]` project to points outside of a view.
+  ///
+  /// - Parameters:
+  ///   - x: The normalized distance from the origin to the point in the
+  ///     horizontal direction.
+  ///   - y: The normalized distance from the origin to the point in the
+  ///     vertical direction.
+  @inlinable public init(x: Double, y: Double) {
+    self.x = x
+    self.y = y
+  }
 
-    /// The origin of a view.
-    ///
-    /// A view's origin appears in the top-left corner in a left-to-right
-    /// language environment, with positive x toward the right. It appears in
-    /// the top-right corner in a right-to-left language, with positive x toward
-    /// the left. Positive y is always toward the bottom of the view.
-    public static let zero: UnitPoint = .init(x: 0, y: 0)
+  /// The origin of a view.
+  ///
+  /// A view's origin appears in the top-left corner in a left-to-right
+  /// language environment, with positive x toward the right. It appears in
+  /// the top-right corner in a right-to-left language, with positive x toward
+  /// the left. Positive y is always toward the bottom of the view.
+  public static let zero: UnitPoint = .init(x: 0, y: 0)
 
-    /// A point that's centered in a view.
-    ///
-    /// This point occupies the position where the horizontal and vertical
-    /// alignment guides intersect for ``Alignment/center`` alignment.
-    public static let center: UnitPoint = .init(x: 0.5, y: 0.5)
+  /// A point that's centered in a view.
+  ///
+  /// This point occupies the position where the horizontal and vertical
+  /// alignment guides intersect for ``Alignment/center`` alignment.
+  public static let center: UnitPoint = .init(x: 0.5, y: 0.5)
 
-    /// A point that's centered vertically on the leading edge of a view.
-    ///
-    /// This point occupies the position where the horizontal and vertical
-    /// alignment guides intersect for ``Alignment/leading`` alignment.
-    /// The leading edge appears on the left in a left-to-right language
-    /// environment and on the right in a right-to-left environment.
-    public static let leading: UnitPoint = .init(x: 0, y: 0.5)
+  /// A point that's centered vertically on the leading edge of a view.
+  ///
+  /// This point occupies the position where the horizontal and vertical
+  /// alignment guides intersect for ``Alignment/leading`` alignment.
+  /// The leading edge appears on the left in a left-to-right language
+  /// environment and on the right in a right-to-left environment.
+  public static let leading: UnitPoint = .init(x: 0, y: 0.5)
 
-    /// A point that's centered vertically on the trailing edge of a view.
-    ///
-    /// This point occupies the position where the horizontal and vertical
-    /// alignment guides intersect for ``Alignment/trailing`` alignment.
-    /// The trailing edge appears on the right in a left-to-right language
-    /// environment and on the left in a right-to-left environment.
-    public static let trailing: UnitPoint = .init(x: 1, y: 0.5)
+  /// A point that's centered vertically on the trailing edge of a view.
+  ///
+  /// This point occupies the position where the horizontal and vertical
+  /// alignment guides intersect for ``Alignment/trailing`` alignment.
+  /// The trailing edge appears on the right in a left-to-right language
+  /// environment and on the left in a right-to-left environment.
+  public static let trailing: UnitPoint = .init(x: 1, y: 0.5)
 
-    /// A point that's centered horizontally on the top edge of a view.
-    ///
-    /// This point occupies the position where the horizontal and vertical
-    /// alignment guides intersect for ``Alignment/top`` alignment.
-    public static let top: UnitPoint = .init(x: 0.5, y: 0)
+  /// A point that's centered horizontally on the top edge of a view.
+  ///
+  /// This point occupies the position where the horizontal and vertical
+  /// alignment guides intersect for ``Alignment/top`` alignment.
+  public static let top: UnitPoint = .init(x: 0.5, y: 0)
 
-    /// A point that's centered horizontally on the bottom edge of a view.
-    ///
-    /// This point occupies the position where the horizontal and vertical
-    /// alignment guides intersect for ``Alignment/bottom`` alignment.
-    public static let bottom: UnitPoint = .init(x: 0.5, y: 1)
+  /// A point that's centered horizontally on the bottom edge of a view.
+  ///
+  /// This point occupies the position where the horizontal and vertical
+  /// alignment guides intersect for ``Alignment/bottom`` alignment.
+  public static let bottom: UnitPoint = .init(x: 0.5, y: 1)
 
-    /// A point that's in the top, leading corner of a view.
-    ///
-    /// This point occupies the position where the horizontal and vertical
-    /// alignment guides intersect for ``Alignment/topLeading`` alignment.
-    /// The leading edge appears on the left in a left-to-right language
-    /// environment and on the right in a right-to-left environment.
-    public static let topLeading: UnitPoint = .init(x: 0, y: 0)
+  /// A point that's in the top, leading corner of a view.
+  ///
+  /// This point occupies the position where the horizontal and vertical
+  /// alignment guides intersect for ``Alignment/topLeading`` alignment.
+  /// The leading edge appears on the left in a left-to-right language
+  /// environment and on the right in a right-to-left environment.
+  public static let topLeading: UnitPoint = .init(x: 0, y: 0)
 
-    /// A point that's in the top, trailing corner of a view.
-    ///
-    /// This point occupies the position where the horizontal and vertical
-    /// alignment guides intersect for ``Alignment/topTrailing`` alignment.
-    /// The trailing edge appears on the right in a left-to-right language
-    /// environment and on the left in a right-to-left environment.
-    public static let topTrailing: UnitPoint = .init(x: 1, y: 0)
+  /// A point that's in the top, trailing corner of a view.
+  ///
+  /// This point occupies the position where the horizontal and vertical
+  /// alignment guides intersect for ``Alignment/topTrailing`` alignment.
+  /// The trailing edge appears on the right in a left-to-right language
+  /// environment and on the left in a right-to-left environment.
+  public static let topTrailing: UnitPoint = .init(x: 1, y: 0)
 
-    /// A point that's in the bottom, leading corner of a view.
-    ///
-    /// This point occupies the position where the horizontal and vertical
-    /// alignment guides intersect for ``Alignment/bottomLeading`` alignment.
-    /// The leading edge appears on the left in a left-to-right language
-    /// environment and on the right in a right-to-left environment.
-    public static let bottomLeading: UnitPoint = .init(x: 0, y: 1)
+  /// A point that's in the bottom, leading corner of a view.
+  ///
+  /// This point occupies the position where the horizontal and vertical
+  /// alignment guides intersect for ``Alignment/bottomLeading`` alignment.
+  /// The leading edge appears on the left in a left-to-right language
+  /// environment and on the right in a right-to-left environment.
+  public static let bottomLeading: UnitPoint = .init(x: 0, y: 1)
 
-    /// A point that's in the bottom, trailing corner of a view.
-    ///
-    /// This point occupies the position where the horizontal and vertical
-    /// alignment guides intersect for ``Alignment/bottomTrailing`` alignment.
-    /// The trailing edge appears on the right in a left-to-right language
-    /// environment and on the left in a right-to-left environment.
-    public static let bottomTrailing: UnitPoint = .init(x: 1, y: 1)
+  /// A point that's in the bottom, trailing corner of a view.
+  ///
+  /// This point occupies the position where the horizontal and vertical
+  /// alignment guides intersect for ``Alignment/bottomTrailing`` alignment.
+  /// The trailing edge appears on the right in a left-to-right language
+  /// environment and on the left in a right-to-left environment.
+  public static let bottomTrailing: UnitPoint = .init(x: 1, y: 1)
 }

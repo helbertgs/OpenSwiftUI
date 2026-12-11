@@ -31,8 +31,7 @@ import Swift
 /// If you don't implement the property in your custom layout, the protocol
 /// provides a default implementation that returns a `LayoutProperties`
 /// instance with default values.
-public struct LayoutProperties : Sendable {
-
+public struct LayoutProperties: Sendable {
     /// The orientation of the containing stack-like container.
     ///
     /// Certain views alter their behavior based on the stack orientation
@@ -74,5 +73,5 @@ public struct LayoutProperties : Sendable {
     ///         }
     ///     }
     ///
-    public init() { }
+    public init() {}
 }

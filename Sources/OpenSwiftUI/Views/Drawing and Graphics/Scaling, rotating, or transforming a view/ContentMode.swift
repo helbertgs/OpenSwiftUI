@@ -9,8 +9,7 @@
 import Swift
 
 /// Constants that define how a view's content fills the available space.
-@frozen public enum ContentMode : String, CaseIterable, Equatable, Hashable {
-
+@frozen public enum ContentMode: String, CaseIterable, Equatable, Hashable {
     // MARK: - Case(s).
 
     /// An option that resizes the content so it's all within the available space,
@@ -37,7 +36,7 @@ import Swift
     public typealias AllCases = [ContentMode]
 
     /// A collection of all values of this type.
-    public static var allCases: [ContentMode] { [ .fit, .fill ] }
+    public static var allCases: [ContentMode] { [.fit, .fill] }
 
     // MARK: - Equatable.
 

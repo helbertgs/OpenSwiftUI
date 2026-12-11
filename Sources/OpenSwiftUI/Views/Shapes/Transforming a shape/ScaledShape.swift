@@ -9,8 +9,7 @@
 import OpenSpatial
 
 /// A shape with a scale transform applied to it.
-@frozen public struct ScaledShape<Content> : Shape where Content : Shape {
-
+@frozen public struct ScaledShape<Content: Shape>: Shape {
     // MARK: - Getting the shape’s characteristics
 
     public var shape: Content

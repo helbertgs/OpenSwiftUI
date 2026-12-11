@@ -7,20 +7,19 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor @Suite("ViewGraph")
 struct ViewGraphTests {
-
-    @Test func aRootColorFillsTheProposal() {
+    @Test func `a root color fills the proposal`() {
         let graph = ViewGraph(rootView: Color.red, size: Size3D(width: 100, height: 50))
         graph.updateOutputs(at: 0)
         let list = graph.displayList().0
 
         #expect(list.items.count == 1)
         #expect(list.colorFrames == [[0, 0, 100, 50]])
-        guard case .content(let content) = list.items[0].value, case .color(let color) = content.value else {
+        guard case let .content(content) = list.items[0].value, case let .color(color) = content.value else {
             Issue.record("expected a color item")
             return
         }
@@ -28,7 +27,7 @@ struct ViewGraphTests {
         #expect(graph.size == Size3D(width: 100, height: 50))
     }
 
-    @Test func callingDisplayListTwiceReturnsTheSameVersion() {
+    @Test func `calling display list twice returns the same version`() {
         let graph = ViewGraph(rootView: Color.red, size: Size3D(width: 100, height: 50))
         let first = graph.displayList()
         let second = graph.displayList()
@@ -40,7 +39,7 @@ struct ViewGraphTests {
         #expect(first.0 == second.0)
     }
 
-    @Test func theVersionIncreasesWhenTheListChanges() {
+    @Test func `the version increases when the list changes`() {
         let graph = ViewGraph(rootView: Color.red, size: Size3D(width: 100, height: 50))
         let before = graph.displayList()
 
@@ -58,26 +57,26 @@ struct ViewGraphTests {
         #expect(graph.displayList().1 == afterSize.1)
     }
 
-    @Test func theRootIsCenteredInTheProposal() {
+    @Test func `the root is centered in the proposal`() {
         let list = displayList(of: FixedBox(20, 10), size: Size3D(width: 100, height: 50))
         #expect(list.colorFrames == [[40, 20, 20, 10]])
     }
 
-    @Test func sizeThatFitsAsksTheRoot() {
+    @Test func `size that fits asks the root`() {
         let graph = ViewGraph(rootView: FixedBox(20, 10), size: Size3D(width: 100, height: 50))
         #expect(graph.sizeThatFits(Size3D(width: 5, height: 5)) == Size3D(width: 20, height: 10))
         let flexible = ViewGraph(rootView: Color.red)
         #expect(flexible.sizeThatFits(Size3D(width: 5, height: 7)) == Size3D(width: 5, height: 7))
     }
 
-    @Test func theEnvironmentReachesTheViews() {
-        struct Probe : View {
+    @Test func `the environment reaches the views`() {
+        struct Probe: View {
             typealias Body = Never
-            static func _makeView(view: _GraphValue<Probe>, inputs: _ViewInputs) -> _ViewOutputs {
+            static func _makeView(view _: _GraphValue<Probe>, inputs: _ViewInputs) -> _ViewOutputs {
                 .makePrimitive(
                     name: "Probe", inputs: inputs,
                     layoutComputer: { .fixed(Size3D(width: 1, height: inputs.environment.wrappedValue.colorScheme == .dark ? 2 : 1)) },
-                    draw: { [] }
+                    draw: { [] },
                 )
             }
         }
@@ -91,15 +90,15 @@ struct ViewGraphTests {
         #expect(graph.sizeThatFits(.zero) == Size3D(width: 1, height: 2))
     }
 
-    @Test func renderingForwardsToTheHost() throws {
-        final class Host : ViewRendererHost {
+    @Test func `rendering forwards to the host`() throws {
+        final class Host: ViewRendererHost {
             let viewGraph = ViewGraph(rootView: EmptyView())
             var displayScale: Double { 1 }
             var isRendering: Bool { false }
             var rendered: [DisplayList] = []
             var error: RenderingError?
             func invalidate() {}
-            func render(interval: Double, updateDisplayList: Bool, targetTimestamp: Double?) {}
+            func render(interval _: Double, updateDisplayList _: Bool, targetTimestamp _: Double?) {}
             func render(_ list: DisplayList) throws(RenderingError) {
                 if let error { throw error }
                 rendered.append(list)
@@ -121,7 +120,7 @@ struct ViewGraphTests {
         #expect(graph.lastRenderError == .invalidSize(.zero))
     }
 
-    @Test func aGraphListRendersWithTheSoftwareBackend() throws {
+    @Test func `a graph list renders with the software backend`() throws {
         let size = Size3D(width: 30, height: 20)
         let graph = ViewGraph(rootView: HStack(spacing: 0) {
             Color.red

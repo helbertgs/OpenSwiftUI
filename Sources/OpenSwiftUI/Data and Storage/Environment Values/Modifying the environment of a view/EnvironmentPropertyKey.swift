@@ -7,11 +7,12 @@
 // SPDX-License-Identifier: MIT
 
 import Foundation
- 
-class AnyEnvironmentPropertyKey: @unchecked Sendable { }
 
-final class EnvironmentPropertyKey<Key>: AnyEnvironmentPropertyKey, CustomStringConvertible, @unchecked Sendable where Key: EnvironmentKey {
+class AnyEnvironmentPropertyKey: @unchecked Sendable {}
 
+final class EnvironmentPropertyKey<Key: EnvironmentKey>: AnyEnvironmentPropertyKey, CustomStringConvertible,
+    @unchecked Sendable
+{
     // MARK: - Property(ies).
 
     let value: Key.Value

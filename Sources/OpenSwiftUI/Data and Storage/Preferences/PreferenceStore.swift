@@ -12,7 +12,6 @@ import Foundation
 /// A store of preference values keyed by preference key type.
 @MainActor
 public struct PreferenceStore {
-    
     /// The backing entries keyed by preference key type identity.
     private var entries: [ObjectIdentifier: any _AnyPreferenceEntry] = [:]
 

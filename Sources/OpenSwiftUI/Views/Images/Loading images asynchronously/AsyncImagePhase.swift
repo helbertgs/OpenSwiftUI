@@ -28,8 +28,7 @@ import Foundation
 ///         }
 ///     }
 ///
-public enum AsyncImagePhase : Sendable {
-
+public enum AsyncImagePhase: Sendable {
     /// No image is loaded.
     case empty
 
@@ -47,17 +46,17 @@ public enum AsyncImagePhase : Sendable {
     /// a ``Image/resizable(capInsets:resizingMode:)`` modifier to make the
     /// image resizable.
     public var image: Image? {
-        return switch self {
-            case .success(let image): image
-            default: nil
+        switch self {
+        case let .success(image): image
+        default: nil
         }
     }
 
     /// The error that occurred when attempting to load an image, if any.
     public var error: String? {
-        return switch self {
-            case .failure(let error): error
-            default: nil
+        switch self {
+        case let .failure(error): error
+        default: nil
         }
     }
 }

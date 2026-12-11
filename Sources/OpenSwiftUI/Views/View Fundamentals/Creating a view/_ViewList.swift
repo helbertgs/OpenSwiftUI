@@ -14,7 +14,6 @@ import Foundation
 /// because `TupleView`, `ForEach`, and `Group` produce multiple children;
 /// the list aggregates N elements without losing their individual identities.
 struct _ViewList {
-
     /// The ordered view elements.
     var elements: [_ViewListElement] = []
 

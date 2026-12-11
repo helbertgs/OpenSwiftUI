@@ -10,7 +10,6 @@ import Swift
 
 /// A type that describes a widget’s content.
 public protocol WidgetConfiguration {
-
     // MARK: - Associated Type(s).
 
     /// The type of widget configuration representing the body of this configuration.
@@ -19,5 +18,5 @@ public protocol WidgetConfiguration {
     // MARK: - Property(ies).
 
     /// The content and behavior of the widget.
-    var body : Self.Body { get }
+    var body: Self.Body { get }
 }

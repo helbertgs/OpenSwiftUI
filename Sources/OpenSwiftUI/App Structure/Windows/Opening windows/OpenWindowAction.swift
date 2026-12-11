@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Oct 11, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -48,7 +48,6 @@ import Foundation
 /// the value's identifier makes a good presentation value.
 @MainActor
 public struct OpenWindowAction {
-
     /// The action to perform when the window is opened.
     let action: @MainActor @Sendable (String) -> Void
 
@@ -65,8 +64,8 @@ public struct OpenWindowAction {
     /// the value's identifier makes a good presentation value.
     ///
     /// - Parameter value: The value to present.
-    @MainActor public func callAsFunction<D>(value: D) where D : Decodable, D : Encodable, D : Hashable {
-        fatalError()
+    @MainActor public func callAsFunction(value _: some Decodable & Encodable & Hashable) {
+        // No scene accepts a value yet (`WindowGroup(for:)`), so there is no window to present.
     }
 
     /// Presents a window for the scene with the specified identifier.
@@ -96,12 +95,12 @@ public struct OpenWindowAction {
     ///
     /// - Parameter id: The identifier of the scene to present.
     /// - Parameter value: The value to present.
-    public func callAsFunction<D>(id: String, value: D) where D : Decodable, D : Encodable, D : Hashable {
-        fatalError()
+    public func callAsFunction(id _: String, value _: some Decodable & Encodable & Hashable) {
+        // No scene accepts a value yet (`WindowGroup(for:)`), so there is no window to present.
     }
 }
 
-extension OpenWindowAction : @MainActor Equatable {
+extension OpenWindowAction: @MainActor Equatable {
     public static func == (_ lhs: OpenWindowAction, _ rhs: OpenWindowAction) -> Bool {
         ObjectIdentifier(type(of: lhs.self)) == ObjectIdentifier(type(of: rhs.self))
     }

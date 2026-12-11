@@ -10,12 +10,11 @@ import Swift
 
 /// A modifier that must resolve to a concrete modifier in an environment before
 /// use.
-public protocol EnvironmentalModifier : ViewModifier where Self.Body == Never {
-
+public protocol EnvironmentalModifier: ViewModifier where Self.Body == Never {
     // MARK: - Associated Type(s).
 
     /// The type of modifier to use after being resolved.
-    associatedtype ResolvedModifier : ViewModifier
+    associatedtype ResolvedModifier: ViewModifier
 
     // MARK: - Property(ies).
 

@@ -23,8 +23,7 @@ import OpenSpatial
 /// System shapes like ``Rectangle``, ``RoundedRectangle``,
 /// ``UnevenRoundedRectangle``, ``Capsule``, and ``Circle`` already provide
 /// default implementation for this protocol.
-public protocol RoundedRectangularShape : InsettableShape {
-
+public protocol RoundedRectangularShape: InsettableShape {
     typealias Corners = RoundedRectangularShapeCorners
 
     /// Resolved corners given a size. If the corner style of a shape is

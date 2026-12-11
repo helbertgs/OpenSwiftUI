@@ -8,8 +8,8 @@
 //
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("ImageRendererHost")
 struct ImageRendererHostTests {
@@ -23,22 +23,22 @@ struct ImageRendererHostTests {
         }
     }
 
-    @Test func outputIsCeilOfSizeTimesScale() throws {
+    @Test func `output is ceil of size times scale`() throws {
         let host = ImageRendererHost(size: Size3D(width: 3.2, height: 2), scale: 1.5)
         let image = try host.rasterize(DisplayList())
         #expect(image.width == 5 && image.height == 3 && image.scale == 1.5)
         #expect(image.pixels.allSatisfy { $0 == 0 })
     }
 
-    @Test func opaqueHostsStartFromBlack() throws {
+    @Test func `opaque hosts start from black`() throws {
         let image = try ImageRendererHost(size: Size3D(width: 2, height: 2), isOpaque: true).rasterize(DisplayList())
         #expect(image.isOpaque)
         #expect(image.pixel(x: 1, y: 1) == .init(red: 0, green: 0, blue: 0, alpha: 255))
         let clear = try ImageRendererHost(size: Size3D(width: 2, height: 2)).rasterize(DisplayList())
-        #expect(!clear.isOpaque && clear.pixel(x: 0, y: 0)!.alpha == 0)
+        #expect(try !clear.isOpaque && #require(clear.pixel(x: 0, y: 0)?.alpha) == 0)
     }
 
-    @Test func linearColorModesStillGiveNonLinearBytes() throws {
+    @Test func `linear color modes still give non linear bytes`() throws {
         let list = GraphicsContext.record(size: Size3D(width: 1, height: 1)) { $0.fill(Path(Rect3D(x: 0, y: 0, width: 1, height: 1)), with: .color(.red)) }
         for mode in [ColorRenderingMode.nonLinear, .linear, .extendedLinear] {
             let image = try ImageRendererHost(size: Size3D(width: 1, height: 1), colorMode: mode).rasterize(list)
@@ -46,15 +46,15 @@ struct ImageRendererHostTests {
         }
     }
 
-    @Test func invalidSizesThrow() {
+    @Test func `invalid sizes throw`() {
         #expect(throws: RenderingError.self) { try ImageRendererHost(size: Size3D(width: 0, height: 4)).rasterize(DisplayList()) }
     }
 
-    @Test func parallelHostsProduceIdenticalBytes() async throws {
+    @Test func `parallel hosts produce identical bytes`() async throws {
         let list = Self.scene()
         let reference = try ImageRendererHost(size: Size3D(width: 16, height: 16), scale: 2).rasterize(list).pixels
         let results = try await withThrowingTaskGroup(of: [UInt8].self) { group in
-            for _ in 0..<8 {
+            for _ in 0 ..< 8 {
                 group.addTask { try ImageRendererHost(size: Size3D(width: 16, height: 16), scale: 2).rasterize(list).pixels }
             }
             var all: [[UInt8]] = []

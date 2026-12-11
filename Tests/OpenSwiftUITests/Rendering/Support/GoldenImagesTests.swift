@@ -22,53 +22,53 @@ struct GoldenImagesTests {
         return url
     }
 
-    @Test func platformFolderMatchesTheOperatingSystem() {
+    @Test func `platform folder matches the operating system`() {
         #expect(["windows", "macos", "linux"].contains(GoldenImages.platform))
         #expect(GoldenImages.root().path.hasSuffix("Rendering/Golden"))
     }
 
-    @Test func roundTripsATwoByTwoImage() throws {
+    @Test func `round trips A two by two image`() throws {
         let root = try makeRoot()
         defer { try? FileManager.default.removeItem(at: root) }
         let written = try GoldenImages.check("quad", pixels: Self.pixels, width: 2, height: 2, platform: "test", root: root, update: true)
         #expect(written == .written)
         let file = root.appendingPathComponent("test/quad.rgba")
-        #expect([UInt8](try Data(contentsOf: file)) == Self.pixels)
+        #expect(try [UInt8](Data(contentsOf: file)) == Self.pixels)
         let matched = try GoldenImages.check("quad", pixels: Self.pixels, width: 2, height: 2, platform: "test", root: root, update: false)
         #expect(matched == .matched)
     }
 
-    @Test func detectsAMismatch() throws {
+    @Test func `detects A mismatch`() throws {
         let root = try makeRoot()
         defer { try? FileManager.default.removeItem(at: root) }
         _ = try GoldenImages.check("quad", pixels: Self.pixels, width: 2, height: 2, platform: "test", root: root, update: true)
         var changed = Self.pixels
         changed[0] = 0
         let outcome = try GoldenImages.check("quad", pixels: changed, width: 2, height: 2, platform: "test", root: root, update: false)
-        guard case .mismatch(let report) = outcome else {
+        guard case let .mismatch(report) = outcome else {
             Issue.record("expected a mismatch, got \(outcome)")
             return
         }
         #expect(report.firstDifference?.x == 0 && report.firstDifference?.y == 0)
     }
 
-    @Test func missingFolderOrFileIsSkippedWithTheVariableName() throws {
+    @Test func `missing folder or file is skipped with the variable name`() throws {
         let root = try makeRoot()
         defer { try? FileManager.default.removeItem(at: root) }
-        guard case .skipped(let noFolder) = try GoldenImages.check("quad", pixels: Self.pixels, width: 2, height: 2, platform: "none", root: root, update: false) else {
+        guard case let .skipped(noFolder) = try GoldenImages.check("quad", pixels: Self.pixels, width: 2, height: 2, platform: "none", root: root, update: false) else {
             Issue.record("expected skipped for a missing folder")
             return
         }
         #expect(noFolder.contains("OPENSWIFTUI_UPDATE_GOLDEN"))
         try FileManager.default.createDirectory(at: root.appendingPathComponent("test"), withIntermediateDirectories: true)
-        guard case .skipped(let noFile) = try GoldenImages.check("quad", pixels: Self.pixels, width: 2, height: 2, platform: "test", root: root, update: false) else {
+        guard case let .skipped(noFile) = try GoldenImages.check("quad", pixels: Self.pixels, width: 2, height: 2, platform: "test", root: root, update: false) else {
             Issue.record("expected skipped for a missing file")
             return
         }
         #expect(noFile.contains("OPENSWIFTUI_UPDATE_GOLDEN"))
     }
 
-    @Test func testFontIsBundled() throws {
+    @Test func `font is bundled`() throws {
         let url = try #require(Bundle.module.url(forResource: "tiny-test", withExtension: "ttf", subdirectory: "Resources/Fonts"))
         #expect(try Data(contentsOf: url).count == 388)
     }

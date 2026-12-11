@@ -14,7 +14,6 @@ import Swift
 /// It also provides the light or dark options for any particular view when the
 /// app wants to override the user setting.
 @frozen public enum ColorScheme: CaseIterable, Equatable, Hashable, Sendable {
-
     // MARK: - Case(s).
 
     /// Dark mode.
@@ -31,7 +30,7 @@ import Swift
     // MARK: - Static Property(ies).
 
     /// A collection of all values of this type.
-    public static let allCases: [ColorScheme] = [ .dark, .light ]
+    public static let allCases: [ColorScheme] = [.dark, .light]
 
     // MARK: - Hashable
 
@@ -64,9 +63,9 @@ import Swift
     ///   - rhs: Another value to compare.
     @inlinable public static func == (lhs: ColorScheme, rhs: ColorScheme) -> Bool {
         switch (lhs, rhs) {
-            case (.dark, .dark): return true
-            case (.light, .light): return true
-            default: return false
+        case (.dark, .dark): true
+        case (.light, .light): true
+        default: false
         }
     }
 }

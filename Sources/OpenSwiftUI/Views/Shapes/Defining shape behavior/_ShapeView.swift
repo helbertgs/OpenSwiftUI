@@ -7,8 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 @frozen
-public struct _ShapeView<Content, Style> where Content : Shape, Style : ShapeStyle {
-
+public struct _ShapeView<Content: Shape, Style: ShapeStyle> {
     public var shape: Content
     public var style: Style
     public var fillStyle: FillStyle
@@ -21,8 +20,7 @@ public struct _ShapeView<Content, Style> where Content : Shape, Style : ShapeSty
     }
 }
 
-extension _ShapeView : View {
-
+extension _ShapeView: View {
     /// The type of view representing the body of this view.
     ///
     /// When you create a custom view, Swift infers this type from your
@@ -30,14 +28,16 @@ extension _ShapeView : View {
     public typealias Body = Never
 
     /// The shape fills its path in the space it is given.
-    public static func _makeView(view: _GraphValue<_ShapeView<Content, Style>>, inputs: _ViewInputs) -> _ViewOutputs {
+    public static func _makeView(view: _GraphValue<_ShapeView<Content, Style>>, inputs: _ViewInputs)
+        -> _ViewOutputs
+    {
         .makeShape(name: "_ShapeView", inputs: inputs) {
             let value = view.wrappedValue
             return ShapeDrawing(
                 sizeThatFits: { value.shape.sizeThatFits($0) },
                 path: { value.shape.path(in: $0) },
                 style: value.style,
-                drawingStyle: .fill(value.fillStyle)
+                drawingStyle: .fill(value.fillStyle),
             )
         }
     }

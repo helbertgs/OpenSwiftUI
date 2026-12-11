@@ -19,3 +19,15 @@ public protocol TransactionKey: PropertyListKey {}
 public enum AnimationKey: TransactionKey {
     public static let defaultValue: Animation? = nil
 }
+
+enum DisablesAnimationsKey: TransactionKey {
+    static let defaultValue = false
+}
+
+enum IsContinuousKey: TransactionKey {
+    static let defaultValue = false
+}
+
+enum TracksVelocityKey: TransactionKey {
+    static let defaultValue = false
+}

@@ -9,19 +9,18 @@
 import OpenSpatial
 
 /// A 2D shape that you can use when drawing a view.
-/// 
+///
 /// Shapes without an explicit fill or stroke get a default fill based on the foreground color.
-/// 
-/// You can define shapes in relation to an implicit frame of reference, such as the natural size of the view that contains it. 
+///
+/// You can define shapes in relation to an implicit frame of reference, such as the natural size of the view that contains it.
 /// Alternatively, you can define shapes in terms of absolute coordinates.
-public protocol Shape : Animatable, View {
-
+public protocol Shape: Animatable, View {
     // MARK: - Defining a shape’s size and path
 
     /// Returns the size of the view that will render the shape, given a proposed size.
-    /// 
+    ///
     /// Implement this method to tell the container of the shape how much space the shape needs to render itself, given a size proposal.
-    /// 
+    ///
     /// See ``sizeThatFits(proposal:subviews:cache:)`` for more details about how the layout system chooses the size of views.
     /// - Parameters:
     ///   - proposal: A size proposal for the container.
@@ -29,7 +28,7 @@ public protocol Shape : Animatable, View {
     func sizeThatFits(_ proposal: ProposedViewSize) -> Size3D
 
     /// Describes this shape as a path within a rectangular frame of reference.
-    /// 
+    ///
     /// - Parameters:
     ///   - rect: The frame of reference for describing this shape.
     /// - Returns: A path that describes this shape.
@@ -38,8 +37,8 @@ public protocol Shape : Animatable, View {
     // MARK: - Setting the role
 
     /// An indication of how to style a shape.
-    /// 
-    /// OpenSwiftUI looks at a shape’s role when deciding how to apply a ``ShapeStyle`` at render time. 
+    ///
+    /// OpenSwiftUI looks at a shape’s role when deciding how to apply a ``ShapeStyle`` at render time.
     /// The ``Shape`` protocol provides a default implementation with a value of ``ShapeRole.fill``.
     /// If you create a composite shape, you can provide an override of this property to return another value, if appropriate.
     static var role: ShapeRole { get }
@@ -47,103 +46,96 @@ public protocol Shape : Animatable, View {
     // MARK: - Indicating a layout direction
 
     /// Returns the behavior this shape should use for different layout directions.
-    /// 
-    /// If the ``layoutDirectionBehavior`` for a ``Shape`` is one that mirrors, the shape’s path will be mirrored horizontally when in the specified layout direction. 
+    ///
+    /// If the ``layoutDirectionBehavior`` for a ``Shape`` is one that mirrors, the shape’s path will be mirrored horizontally when in the specified layout direction.
     /// When mirrored, the individual points of the path will be transformed.
-    /// 
-    /// Defaults ``.mirrors`` 
+    ///
+    /// Defaults ``.mirrors``
     /// To mirror a path when deploying to earlier releases, either use ``View.flipsForRightToLeftLayoutDirection`` for a filled or stroked shape or conditionally mirror the points in the path of the shape.
     var layoutDirectionBehavior: LayoutDirectionBehavior { get }
 }
 
-extension Shape {
-
+public extension Shape {
     /// The type of view representing the body of this view.
     ///
     /// When you create a custom view, Swift infers this type from your
     /// implementation of the required ``View/body-swift.property`` property.
-    public var body: _ShapeView<Self, ForegroundStyle> {
+    var body: _ShapeView<Self, ForegroundStyle> {
         _ShapeView(
             shape: self,
-            style: ForegroundStyle()
+            style: ForegroundStyle(),
         )
     }
 }
 
-extension Shape where Self.AnimatableData == EmptyAnimatableData {
-
+public extension Shape where Self.AnimatableData == EmptyAnimatableData {
     /// The data to animate. Shapes without animatable parameters use ``EmptyAnimatableData``.
-    nonisolated public var animatableData: EmptyAnimatableData {
+    nonisolated var animatableData: EmptyAnimatableData {
         get { EmptyAnimatableData() }
-        set { }
+        set {}
     }
 }
 
-extension Shape {
-    
+public extension Shape {
     /// Returns the size of the view that will render the shape, given a proposed size.
-    /// 
+    ///
     /// Implement this method to tell the container of the shape how much space the shape needs to render itself, given a size proposal.
-    /// 
+    ///
     /// See ``sizeThatFits(proposal:subviews:cache:)`` for more details about how the layout system chooses the size of views.
     /// - Parameters:
     ///   - proposal: A size proposal for the container.
     /// - Returns: A size that indicates how much space the shape needs.
-    public func sizeThatFits(_ proposal: ProposedViewSize) -> Size3D {
+    func sizeThatFits(_ proposal: ProposedViewSize) -> Size3D {
         proposal.replacingUnspecifiedDimensions()
     }
 }
 
-extension Shape {
-    
+public extension Shape {
     /// An indication of how to style a shape.
-    /// 
-    /// OpenSwiftUI looks at a shape’s role when deciding how to apply a ``ShapeStyle`` at render time. 
+    ///
+    /// OpenSwiftUI looks at a shape’s role when deciding how to apply a ``ShapeStyle`` at render time.
     /// The ``Shape`` protocol provides a default implementation with a value of ``ShapeRole.fill``.
     /// If you create a composite shape, you can provide an override of this property to return another value, if appropriate.
-    public static var role: ShapeRole {
+    static var role: ShapeRole {
         .fill
     }
 }
 
-extension Shape {
-    
+public extension Shape {
     /// Returns the behavior this shape should use for different layout directions.
-    /// 
-    /// If the ``layoutDirectionBehavior`` for a ``Shape`` is one that mirrors, the shape’s path will be mirrored horizontally when in the specified layout direction. 
+    ///
+    /// If the ``layoutDirectionBehavior`` for a ``Shape`` is one that mirrors, the shape’s path will be mirrored horizontally when in the specified layout direction.
     /// When mirrored, the individual points of the path will be transformed.
-    /// 
-    /// Defaults ``.mirrors`` 
+    ///
+    /// Defaults ``.mirrors``
     /// To mirror a path when deploying to earlier releases, either use ``View.flipsForRightToLeftLayoutDirection`` for a filled or stroked shape or conditionally mirror the points in the path of the shape.
-    public var layoutDirectionBehavior: LayoutDirectionBehavior {
+    var layoutDirectionBehavior: LayoutDirectionBehavior {
         .mirrors
     }
 }
 
-extension Shape {
-
+public extension Shape {
     /// Returns a new shape that is a stroked copy of `self`, using the
     /// contents of `style` to define the stroke characteristics.
-    public func stroke(style: StrokeStyle) -> some Shape {
+    func stroke(style: StrokeStyle) -> some Shape {
         _StrokedShape(
-            shape: self, 
-            style: style
+            shape: self,
+            style: style,
         )
     }
 
     /// Returns a new shape that is a stroked copy of `self` with
     /// line-width defined by `lineWidth` and all other properties of
     /// `StrokeStyle` having their default values.
-    public func stroke(lineWidth: Double = 1) -> some Shape {
+    func stroke(lineWidth: Double = 1) -> some Shape {
         _StrokedShape(
-            shape: self, 
-            style: .init(lineWidth: lineWidth)
+            shape: self,
+            style: .init(lineWidth: lineWidth),
         )
     }
 }
 
-extension Shape {
-
+public extension Shape {
     /// Traces the outline of this shape with a color or gradient.
     ///
     /// The following example adds a dashed purple stroke to a `Capsule`:
@@ -167,10 +159,10 @@ extension Shape {
     ///     whether the stroke is dashed --- that determine how to render this
     ///     shape.
     /// - Returns: A stroked shape.
-    public func stroke<S>(_ content: S, style: StrokeStyle) -> some View where S : ShapeStyle {
+    func stroke(_ content: some ShapeStyle, style: StrokeStyle) -> some View {
         _ShapeView(
             shape: stroke(style: style),
-            style: content
+            style: content,
         )
     }
 
@@ -184,27 +176,28 @@ extension Shape {
     ///   - content: The color or gradient with which to stroke this shape.
     ///   - lineWidth: The width of the stroke that outlines this shape.
     /// - Returns: A stroked shape.
-    public func stroke<S>(_ content: S, lineWidth: Double = 1) -> some View where S : ShapeStyle {
+    func stroke(_ content: some ShapeStyle, lineWidth: Double = 1) -> some View {
         _ShapeView(
             shape: stroke(style: StrokeStyle(lineWidth: lineWidth)),
-            style: content
+            style: content,
         )
     }
 }
 
-extension Shape {
-
+public extension Shape {
     /// Fills this shape with a color or gradient.
     ///
     /// - Parameters:
     ///   - content: The color or gradient to use when filling this shape.
     ///   - style: The style options that determine how the fill renders.
     /// - Returns: A shape filled with the color or gradient you supply.
-    public func fill<S>(_ content: S = .foreground, style: FillStyle = FillStyle()) -> _ShapeView<Self, S> where S : ShapeStyle {
+    func fill<S: ShapeStyle>(_ content: S = .foreground, style: FillStyle = FillStyle()) -> _ShapeView<
+        Self, S,
+    > {
         _ShapeView(
             shape: self,
             style: content,
-            fillStyle: style
+            fillStyle: style,
         )
     }
 
@@ -232,13 +225,15 @@ extension Shape {
     ///     shape.
     /// - Returns: A stroked shape.
     @MainActor
-    public func stroke<S>(_ content: S, style: StrokeStyle, antialiased: Bool = true) -> StrokeShapeView<Self, S, EmptyView> where S : ShapeStyle {
+    func stroke<S: ShapeStyle>(_ content: S, style: StrokeStyle, antialiased: Bool = true)
+        -> StrokeShapeView<Self, S, EmptyView>
+    {
         StrokeShapeView(
             shape: self,
             style: content,
             strokeStyle: style,
             isAntialiased: antialiased,
-            background: EmptyView()
+            background: EmptyView(),
         )
     }
 
@@ -253,16 +248,17 @@ extension Shape {
     ///   - lineWidth: The width of the stroke that outlines this shape.
     /// - Returns: A stroked shape.
     @MainActor
-    public func stroke<S>(_ content: S, lineWidth: Double = 1, antialiased: Bool = true) -> StrokeShapeView<Self, S, EmptyView> where S : ShapeStyle {
+    func stroke<S: ShapeStyle>(_ content: S, lineWidth: Double = 1, antialiased: Bool = true)
+        -> StrokeShapeView<Self, S, EmptyView>
+    {
         stroke(
             content, style: StrokeStyle(lineWidth: lineWidth),
-            antialiased: antialiased
+            antialiased: antialiased,
         )
     }
 }
 
-extension Shape {
-
+public extension Shape {
     /// Changes the relative position of this shape using the specified size.
     ///
     /// The following example renders two circles. It places one circle at its
@@ -281,10 +277,10 @@ extension Shape {
     ///   shape. Negative numbers are to the left and up; positive numbers are
     ///   to the right and down.
     ///
-    public func offset(_ offset: Size3D) -> OffsetShape<Self> {
+    func offset(_ offset: Size3D) -> OffsetShape<Self> {
         .init(
             shape: self,
-            offset: offset
+            offset: offset,
         )
     }
 
@@ -307,10 +303,10 @@ extension Shape {
     ///   to the right and down.
     ///
     /// - Returns: A shape offset by the specified amount.
-    public func offset(_ offset: Point3D) -> OffsetShape<Self> {
+    func offset(_ offset: Point3D) -> OffsetShape<Self> {
         .init(
             shape: self,
-            offset: Size3D(width: offset.x, height: offset.y)
+            offset: Size3D(width: offset.x, height: offset.y),
         )
     }
 
@@ -336,10 +332,10 @@ extension Shape {
     ///     Negative numbers are up and positive numbers are down.
     ///
     /// - Returns: A shape offset by the specified amount.
-    public func offset(x: Double = 0, y: Double = 0) -> OffsetShape<Self> {
+    func offset(x: Double = 0, y: Double = 0) -> OffsetShape<Self> {
         .init(
             shape: self,
-            offset: .init(width: x, height: y)
+            offset: .init(width: x, height: y),
         )
     }
 
@@ -356,11 +352,10 @@ extension Shape {
     ///     y-axis.
     ///
     /// - Returns: A scaled form of this shape.
-    public func scale(x: Double = 1, y: Double = 1, anchor: UnitPoint = .center) -> ScaledShape<Self> {
+    func scale(x: Double = 1, y: Double = 1, anchor: UnitPoint = .center) -> ScaledShape<Self> {
         .init(
             shape: self,
-            scale: Size3D(width: x, height: y)
-            , anchor: anchor
+            scale: Size3D(width: x, height: y), anchor: anchor,
         )
     }
 
@@ -372,7 +367,7 @@ extension Shape {
     ///   on.
     ///
     /// - Returns: A scaled form of this shape.
-    public func scale(_ scale: Double, anchor: UnitPoint = .center) -> ScaledShape<Self> {
+    func scale(_ scale: Double, anchor: UnitPoint = .center) -> ScaledShape<Self> {
         self.scale(x: scale, y: scale, anchor: anchor)
     }
 
@@ -391,11 +386,11 @@ extension Shape {
     ///   - anchor: The point to rotate the shape around.
     ///
     /// - Returns: A rotated shape.
-    public func rotation(_ angle: Angle2D, anchor: UnitPoint = .center) -> RotatedShape<Self> {
+    func rotation(_ angle: Angle2D, anchor: UnitPoint = .center) -> RotatedShape<Self> {
         .init(
             shape: self,
             angle: angle,
-            anchor: anchor
+            anchor: anchor,
         )
     }
 
@@ -408,10 +403,10 @@ extension Shape {
     ///   shape.
     ///
     /// - Returns: A transformed shape, based on its matrix values.
-    public func transform(_ transform: AffineTransform3D) -> TransformedShape<Self> {
+    func transform(_ transform: AffineTransform3D) -> TransformedShape<Self> {
         .init(
             shape: self,
-            transform: transform
+            transform: transform,
         )
     }
 }

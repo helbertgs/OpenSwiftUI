@@ -8,8 +8,8 @@
 //
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor
 @Suite("SoftwareImagePaint")
@@ -23,7 +23,7 @@ struct SoftwareImagePaintTests {
         }
     }
 
-    @Test func imagePaintRepeatsFromTheTopLeftOfTheShape() throws {
+    @Test func `image paint repeats from the top left of the shape`() throws {
         let s = try Self.fill(.style(ImagePaint(image: T.quad, scale: 2)), size: 12)
         // One tile is 4x4 points: red, green / blue, white quadrants of 2x2 pixels.
         #expect(s.pixel(x: 0, y: 0) == T.red && s.pixel(x: 2, y: 0) == T.green)
@@ -31,25 +31,25 @@ struct SoftwareImagePaintTests {
         #expect(s.pixel(x: 4, y: 0) == T.red && s.pixel(x: 8, y: 4) == T.red && s.pixel(x: 11, y: 11) == T.white)
     }
 
-    @Test func shapeStyleStaticMemberWorks() throws {
+    @Test func `shape style static member works`() throws {
         let s = try Self.fill(.style(.image(T.quad)), size: 4)
         #expect(s.pixel(x: 0, y: 0) == T.red && s.pixel(x: 1, y: 0) == T.green && s.pixel(x: 0, y: 1) == T.blue)
         #expect(s.pixel(x: 2, y: 2) == T.red) // repeats every 2 points
     }
 
-    @Test func shapeOffsetsMoveTheFirstTile() throws {
+    @Test func `shape offsets move the first tile`() throws {
         let s = try Self.fill(.style(ImagePaint(image: T.quad)), size: 8, rect: Rect3D(x: 1, y: 0, width: 6, height: 6))
         #expect(s.pixel(x: 1, y: 0) == T.red && s.pixel(x: 2, y: 0) == T.green)
     }
 
-    @Test func sourceRectSelectsPartOfTheImage() throws {
+    @Test func `source rect selects part of the image`() throws {
         let right = Rect3D(x: 0.5, y: 0, width: 0.5, height: 1)
         let s = try Self.fill(.style(ImagePaint(image: T.quad, sourceRect: right)), size: 4)
         // Only the right column (green over white) repeats, one pixel wide.
-        for x in 0..<4 { #expect(s.pixel(x: x, y: 0) == T.green && s.pixel(x: x, y: 1) == T.white) }
+        for x in 0 ..< 4 { #expect(s.pixel(x: x, y: 0) == T.green && s.pixel(x: x, y: 1) == T.white) }
     }
 
-    @Test func tiledImageShadingOriginIsTheBottomLeftOfATile() throws {
+    @Test func `tiled image shading origin is the bottom left of A tile`() throws {
         let column = Image(graphicsImage: T.bitmap([T.red, T.green, T.blue], width: 1, height: 3))
         let shading = GraphicsContext.Shading.tiledImage(column, origin: Point3D(x: 0, y: 3))
         let s = try Self.fill(shading, size: 6)
@@ -59,7 +59,7 @@ struct SoftwareImagePaintTests {
         #expect(shifted.pixel(x: 0, y: 0) == T.green && shifted.pixel(x: 0, y: 1) == T.blue && shifted.pixel(x: 0, y: 2) == T.red)
     }
 
-    @Test func scaleAndContextResolveWork() throws {
+    @Test func `scale and context resolve work`() throws {
         let column = Image(graphicsImage: T.bitmap([T.red, T.green], width: 1, height: 2))
         let s = try S.render(width: 4, height: 8) { context in
             let resolved = context.resolve(.tiledImage(column, origin: Point3D(x: 0, y: 4), scale: 2))
@@ -69,7 +69,7 @@ struct SoftwareImagePaintTests {
         #expect(s.pixel(x: 0, y: 2) == T.green && s.pixel(x: 3, y: 4) == T.red)
     }
 
-    @Test func missingImagesAndBadScalesDrawNothing() throws {
+    @Test func `missing images and bad scales draw nothing`() throws {
         let none = try Self.fill(.style(ImagePaint(image: Image(systemName: "star"))), size: 4)
         #expect(S.count(none) { $0.alpha > 0 } == 0)
         let badScale = try Self.fill(.style(ImagePaint(image: T.quad, scale: 0)), size: 4)
@@ -80,7 +80,7 @@ struct SoftwareImagePaintTests {
         #expect(S.count(tiled) { $0.alpha > 0 } == 0)
     }
 
-    @Test func tiledShadingsAreValues() {
+    @Test func `tiled shadings are values`() {
         let a = GraphicsContext.ResolvedShading.tiledImage(T.bitmap([T.red], width: 1, height: 1), origin: .zero, sourceRect: .zero, scale: 1)
         #expect(a == a)
         #expect(a != .color(Color.Resolved(red: 0, green: 0, blue: 0)))

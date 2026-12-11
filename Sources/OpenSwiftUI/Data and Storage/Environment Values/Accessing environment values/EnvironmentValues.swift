@@ -4,11 +4,11 @@
 //
 // Created by Helbert Gomes on Apr 21, 2022.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
-// A collection of environment values propagated through a view hierarchy.
+/// A collection of environment values propagated through a view hierarchy.
 ///
 /// OpenSwiftUI exposes a collection of values to your app's views in an
 /// `EnvironmentValues` structure. To read a value from the structure,
@@ -81,8 +81,7 @@ import Foundation
 /// Clients of your value then access the value in the usual way, reading it
 /// with the ``Environment`` property wrapper, and setting it with the
 /// `myCustomValue` view modifier.
-public struct EnvironmentValues : DynamicProperty, Sendable {
-
+public struct EnvironmentValues: DynamicProperty, Sendable {
     // MARK: - Private Property(ies).
 
     var plist: PropertyList
@@ -133,7 +132,7 @@ public struct EnvironmentValues : DynamicProperty, Sendable {
     ///         }
     ///     }
     ///
-    public subscript<K>(key: K.Type) -> K.Value where K : EnvironmentKey {
+    public subscript<K>(key: K.Type) -> K.Value where K: EnvironmentKey {
         get { plist[key] }
         set { plist[key] = newValue }
     }

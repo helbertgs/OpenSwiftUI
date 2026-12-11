@@ -9,13 +9,12 @@
 
 import Foundation
 import OpenSpatial
+@testable import OpenSwiftUI
 import Synchronization
 import Testing
-@testable import OpenSwiftUI
 
 @Suite("DisplayListModel")
 struct DisplayListModelTests {
-
     static func item(_ value: DisplayList.Item.Value, frame: Rect3D = Rect3D(x: 0, y: 0, width: 1, height: 1)) -> DisplayList.Item {
         DisplayList.Item(frame: frame, version: .init(value: 1), identity: .init(value: 2), value: value)
     }
@@ -27,25 +26,25 @@ struct DisplayListModelTests {
         return DisplayList(items: [item(.effect(.transform(.identity), DisplayList(items: [inner])))])
     }
 
-    @Test func equalTreesAreEqual() {
+    @Test func `equal trees are equal`() {
         #expect(Self.tree() == Self.tree())
     }
 
-    @Test func differencesDeepInTheTreeBreakEquality() {
+    @Test func `differences deep in the tree break equality`() {
         #expect(Self.tree() != Self.tree(opacity: 0.25))
         #expect(Self.tree() != Self.tree(red: 0.5))
         #expect(DisplayList() == DisplayList(items: []))
         #expect(Self.tree() != DisplayList())
     }
 
-    @Test func contentCarriesShapes() {
+    @Test func `content carries shapes`() {
         let path = Path(Rect3D(x: 0, y: 0, width: 4, height: 4))
         let shape = DisplayList.Content.Value.shape(path, .color(.init(red: 0, green: 0, blue: 1)), .fill(FillStyle()))
         #expect(shape == shape)
         #expect(shape != .shape(path, .color(.init(red: 0, green: 0, blue: 1)), .stroke(StrokeStyle())))
     }
 
-    @Test func effectsCompareByPayload() {
+    @Test func `effects compare by payload`() {
         #expect(DisplayList.Effect.opacity(1) == .opacity(1))
         #expect(DisplayList.Effect.opacity(1) != .opacity(0.5))
         #expect(DisplayList.Effect.blendMode(.multiply) != .blendMode(.screen))
@@ -53,7 +52,7 @@ struct DisplayListModelTests {
         #expect(DisplayList.Effect.mask(Self.tree(), []) == .mask(Self.tree(), []))
     }
 
-    @Test func versionsIncreaseOnOneThread() {
+    @Test func `versions increase on one thread`() {
         let a = DisplayList.Version.next()
         let b = DisplayList.Version.next()
         #expect(a < b)
@@ -61,7 +60,7 @@ struct DisplayListModelTests {
         #expect(x != DisplayList.Identity.next())
     }
 
-    @Test func concurrentVersionsAreDistinct() {
+    @Test func `concurrent versions are distinct`() {
         let versions = Mutex<[Int]>([])
         let identities = Mutex<[Int]>([])
         DispatchQueue.concurrentPerform(iterations: 1000) { _ in
@@ -74,7 +73,7 @@ struct DisplayListModelTests {
         #expect(identities.withLock { Set($0).count } == 1000)
     }
 
-    @Test func itemsDrawFreshStampsByDefault() {
+    @Test func `items draw fresh stamps by default`() {
         let a = DisplayList.Item(frame: .zero, value: .empty)
         let b = DisplayList.Item(frame: .zero, value: .empty)
         #expect(a.version < b.version)

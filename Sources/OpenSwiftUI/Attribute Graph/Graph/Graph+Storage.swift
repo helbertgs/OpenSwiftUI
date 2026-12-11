@@ -1,5 +1,5 @@
 //
-// AttributeGraph+Storage.swift
+// Graph+Storage.swift
 // OpenSwiftUI
 //
 // Created by Helbert Gomes on Jul 16, 2026.
@@ -10,13 +10,11 @@
 import Foundation
 
 extension Graph {
-
     /// A single slot in the graph's arena.
     ///
     /// The graph owns every node; an `Attribute<V>` is merely a handle (a
     /// `UInt32` index) that refers back to this slot.
     final class Storage {
-
         /// The index of this storage slot within the graph arena.
         let index: UInt32
 

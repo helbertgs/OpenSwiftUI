@@ -7,8 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 /// A symbol rendering mode.
-public struct SymbolRenderingMode : Codable, Equatable, Hashable, Sendable {
-
+public struct SymbolRenderingMode: Codable, Equatable, Hashable, Sendable {
     // MARK: - Checking Characteristics.
 
     /// The storage for the symbol rendering mode.
@@ -17,7 +16,7 @@ public struct SymbolRenderingMode : Codable, Equatable, Hashable, Sendable {
     // MARK: - Creating a Symbol Rendering Mode.
 
     /// Creates a symbol rendering mode with the given storage.
-    /// 
+    ///
     /// - Parameter storage: The storage for the symbol rendering mode.
     init(storage: Storage) {
         self.storage = storage
@@ -90,10 +89,8 @@ public struct SymbolRenderingMode : Codable, Equatable, Hashable, Sendable {
 }
 
 extension SymbolRenderingMode {
-
     /// The storage for the symbol rendering mode.
-    enum Storage : String, Codable, Equatable, Hashable, Sendable {
-
+    enum Storage: String, Codable, Equatable, Hashable, Sendable {
         /// A mode that renders symbols as a single layer filled with the
         /// foreground style.
         case monochrome

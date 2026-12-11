@@ -9,12 +9,12 @@
 import OpenSpatial
 
 private struct WindowAppearsMainKey: EnvironmentKey {
-    static let defaultValue: Bool = false
+  static let defaultValue: Bool = false
 }
 
 extension EnvironmentValues {
-    public var windowAppearsMain: Bool {
-        get { self[WindowAppearsMainKey.self] }
-        set { self[WindowAppearsMainKey.self] = newValue }
-    }
+  public var windowAppearsMain: Bool {
+    get { self[WindowAppearsMainKey.self] }
+    set { self[WindowAppearsMainKey.self] = newValue }
+  }
 }

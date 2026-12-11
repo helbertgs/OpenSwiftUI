@@ -10,7 +10,7 @@
 
 /// A window surface that records what the host asks of it.
 @MainActor
-final class FakeHostingWindow : HostingWindow {
+final class FakeHostingWindow: HostingWindow {
     var framebufferSize = (width: 64, height: 48)
     var windowSize = (width: 32, height: 24)
     var contentScaleX: Double? = 2
@@ -18,10 +18,14 @@ final class FakeHostingWindow : HostingWindow {
     private(set) var selections = 0
     private(set) var swaps = 0
 
-    func selectContext() throws(GLFWContextSelectionError) {
+    var pixelSize: (width: Int, height: Int) { framebufferSize }
+    private(set) var swapInterval: Int?
+
+    func makeCurrent() throws(RenderingError) {
         selections += 1
-        if contextFails { throw .selectionFailed }
+        if contextFails { throw .surfaceUnavailable("context") }
     }
 
-    func swapBuffers() { swaps += 1 }
+    func present() { swaps += 1 }
+    func setSwapInterval(_ interval: Int) { swapInterval = interval }
 }

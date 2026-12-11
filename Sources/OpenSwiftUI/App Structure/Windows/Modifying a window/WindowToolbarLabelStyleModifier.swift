@@ -4,12 +4,11 @@
 //
 // Created by Helbert Gomes on Jan 4, 2025.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
-public struct WindowToolbarLabelStyleModifier : SceneModifier {
-
+public struct WindowToolbarLabelStyleModifier: SceneModifier {
     // MARK: - Type Alias.
 
     public typealias Body = Never
@@ -18,15 +17,9 @@ public struct WindowToolbarLabelStyleModifier : SceneModifier {
 
     nonisolated(unsafe) var data: Data
 
-    // MARK: - Constructor(s).
-
-    init(data: Data) {
-        self.data = data
-    }
-    
     // MARK: - Function(s).
-    
-    public func body(content: Content) -> Never {
+
+    public func body(content _: Content) -> Never {
         fatalError()
     }
 
@@ -35,17 +28,26 @@ public struct WindowToolbarLabelStyleModifier : SceneModifier {
     public static func _makeScene(
         modifier: _GraphValue<WindowToolbarLabelStyleModifier>,
         inputs: _SceneInputs,
-        body: (_Graph, _SceneInputs) -> _SceneOutputs
+        body: (_Graph, _SceneInputs) -> _SceneOutputs,
     ) -> _SceneOutputs {
-        fatalError()
+        body(
+            _Graph(modifier.projectedValue.graph),
+            inputs.writingEnvironment(
+                of: modifier, name: "windowToolbarLabelStyle",
+                mark: { _ in \EnvironmentValues.windowToolbarLabelStyle },
+            ) { modifier, environment in
+                switch modifier.data {
+                case let .fixed(style): environment.windowToolbarLabelStyle = style
+                case let .variable(binding): environment.windowToolbarLabelStyle = binding.wrappedValue
+                }
+            },
+        )
     }
 }
 
 extension WindowToolbarLabelStyleModifier {
-
     /// A type that describes the label style to apply to a window's toolbar.
     enum Data {
-
         /// A fixed label style.
         case fixed(ToolbarLabelStyle)
 

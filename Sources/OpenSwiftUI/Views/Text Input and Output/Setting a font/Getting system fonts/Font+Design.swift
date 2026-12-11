@@ -10,19 +10,19 @@ import Foundation
 
 extension Font {
 
-    /// A design to use for fonts.
-    public enum Design : String, Codable, Equatable, Hashable, Sendable {
+  /// A design to use for fonts.
+  public enum Design: String, Codable, Equatable, Hashable, Sendable {
 
-        /// The default design.
-        case `default`
+    /// The default design.
+    case `default`
 
-        /// The serif design.
-        case serif
+    /// The serif design.
+    case serif
 
-        /// The rounded design.
-        case rounded
+    /// The rounded design.
+    case rounded
 
-        /// The monospaced design.
-        case monospaced
-    }
+    /// The monospaced design.
+    case monospaced
+  }
 }

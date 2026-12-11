@@ -10,8 +10,7 @@
 import OpenSpatial
 
 /// Renders a display list into a bitmap with the software backend.
-final class ImageRendererHost : Sendable {
-
+final class ImageRendererHost: Sendable {
     /// The size, in points.
     let size: Size3D
 
@@ -34,7 +33,10 @@ final class ImageRendererHost : Sendable {
 
     @MainActor private var placeholderGraph: ViewGraph?
 
-    init(size: Size3D, scale: Double = 1, isOpaque: Bool = false, colorMode: ColorRenderingMode = .nonLinear) {
+    init(
+        size: Size3D, scale: Double = 1, isOpaque: Bool = false,
+        colorMode: ColorRenderingMode = .nonLinear,
+    ) {
         self.size = size
         self.scale = scale
         self.isOpaque = isOpaque
@@ -64,8 +66,7 @@ final class ImageRendererHost : Sendable {
 }
 
 /// `ImageRendererHost` is a host for tests and the sample until the view graph exists (F9). It rasterizes on demand and has no frame loop.
-extension ImageRendererHost : @MainActor ViewRendererHost {
-
+extension ImageRendererHost: @MainActor ViewRendererHost {
     /// The graph of the view, or an empty one while the host has none.
     var viewGraph: ViewGraph {
         if let graph { return graph }
@@ -80,10 +81,10 @@ extension ImageRendererHost : @MainActor ViewRendererHost {
     var isRendering: Bool { isRenderingFlag }
 
     /// Does nothing. The image host rasterizes only when asked, and there is no view graph to ask for a display list until F9.
-    func invalidate() { }
+    func invalidate() {}
 
     /// Does nothing until F9, when the host starts asking its view graph for a display list. Use ``render(_:)`` meanwhile.
-    func render(interval: Double, updateDisplayList: Bool, targetTimestamp: Double?) { }
+    func render(interval _: Double, updateDisplayList _: Bool, targetTimestamp _: Double?) {}
 
     /// Rasterizes `list` into ``lastImage``.
     func render(_ list: DisplayList) throws(RenderingError) {

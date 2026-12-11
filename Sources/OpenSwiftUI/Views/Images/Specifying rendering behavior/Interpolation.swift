@@ -8,8 +8,7 @@
 
 import Foundation
 
-extension Image {
-
+public extension Image {
     /// The level of quality for rendering an image that requires interpolation,
     /// such as a scaled image.
     ///
@@ -17,8 +16,7 @@ extension Image {
     /// behavior when using the ``Image/resizable(capInsets:resizingMode:)``
     /// modifier on an ``Image``. Use this behavior to prioritize rendering
     /// performance or image quality.
-    public enum Interpolation : String, Codable, Equatable, Hashable, Sendable {
-
+    enum Interpolation: String, Codable, Equatable, Hashable, Sendable {
         // MARK: - Case(s).
 
         /// A value that indicates OpenSwiftUI doesn't interpolate image data.

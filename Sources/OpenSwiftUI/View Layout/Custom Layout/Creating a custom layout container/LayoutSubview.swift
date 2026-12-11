@@ -26,8 +26,7 @@ import OpenSpatial
 /// by using the property's key as an index on the subview. For more
 /// information about defining, setting, and reading custom values,
 /// see ``LayoutValueKey``.
-public struct LayoutSubview : Equatable {
-
+public struct LayoutSubview: Equatable {
     /// Gets the value for the subview that's associated with the specified key.
     ///
     /// If you define a custom layout value using ``LayoutValueKey``,
@@ -42,7 +41,7 @@ public struct LayoutSubview : Equatable {
     ///     }
     ///
     /// For more information about creating a custom layout, see ``Layout``.
-    public subscript<K>(key: K.Type) -> K.Value where K : LayoutValueKey {
+    public subscript<K>(_: K.Type) -> K.Value where K: LayoutValueKey {
         fatalError()
     }
 
@@ -97,7 +96,7 @@ public struct LayoutSubview : Equatable {
     ///
     /// - Returns: The size that the subview chooses for itself, given the
     ///   proposal from its container view.
-    public func sizeThatFits(_ proposal: ProposedViewSize) -> Size3D {
+    public func sizeThatFits(_: ProposedViewSize) -> Size3D {
         fatalError()
     }
 
@@ -129,7 +128,7 @@ public struct LayoutSubview : Equatable {
     ///
     /// - Returns: A ``ViewDimensions`` instance that includes a height
     ///   and width, as well as a set of alignment guides.
-    public func dimensions(in proposal: ProposedViewSize) -> ViewDimensions {
+    public func dimensions(in _: ProposedViewSize) -> ViewDimensions {
         fatalError()
     }
 
@@ -183,12 +182,10 @@ public struct LayoutSubview : Equatable {
     ///   - proposal: A proposed size for the subview. In OpenSwiftUI,
     ///     views choose their own size, but can take a size proposal from
     ///     their parent view into account when doing so.
-    public func place(at position: Point3D, anchor: UnitPoint = .topLeading, proposal: ProposedViewSize) {
+    public func place(
+        at _: Point3D, anchor _: UnitPoint = .topLeading, proposal _: ProposedViewSize,
+    ) {
         fatalError()
-    }
-
-    public static func == (lhs: LayoutSubview, rhs: LayoutSubview) -> Bool {
-        lhs.priority == rhs.priority && lhs.spacing == rhs.spacing
     }
 }
 
@@ -212,8 +209,7 @@ public struct LayoutSubview : Equatable {
 ///         // ...
 ///     }
 ///
-public struct LayoutSubviews : Equatable, RandomAccessCollection {
-
+public struct LayoutSubviews: Equatable, RandomAccessCollection {
     /// A type that contains a subsequence of proxy values.
     public typealias SubSequence = LayoutSubviews
 
@@ -260,17 +256,17 @@ public struct LayoutSubviews : Equatable, RandomAccessCollection {
     }
 
     /// Gets the subview proxy at a specified index.
-    public subscript(index: Int) -> LayoutSubviews.Element { 
+    public subscript(index: Int) -> LayoutSubviews.Element {
         elements[index]
-     }
+    }
 
     /// Gets the subview proxies in the specified range.
-    public subscript(bounds: Range<Int>) -> LayoutSubviews { 
+    public subscript(_: Range<Int>) -> LayoutSubviews {
         fatalError()
-     }
+    }
 
     /// Gets the subview proxies with the specified indicies.
-    public subscript<S>(indices: S) -> LayoutSubviews where S : Sequence, S.Element == Int { 
+    public subscript(_: some Sequence<Int>) -> LayoutSubviews {
         fatalError()
     }
 
@@ -284,5 +280,5 @@ public struct LayoutSubviews : Equatable, RandomAccessCollection {
     ///   - rhs: Another value to compare.
     public static func == (lhs: LayoutSubviews, rhs: LayoutSubviews) -> Bool {
         lhs.layoutDirection == rhs.layoutDirection
-    }    
+    }
 }

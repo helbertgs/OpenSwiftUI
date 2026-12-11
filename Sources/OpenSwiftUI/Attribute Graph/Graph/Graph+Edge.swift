@@ -1,5 +1,5 @@
 //
-// AttributeGraph+Edge.swift
+// Graph+Edge.swift
 // OpenSwiftUI
 //
 // Created by Helbert Gomes on Jul 16, 2026.
@@ -10,14 +10,12 @@
 import Foundation
 
 extension Graph {
-
     /// A directed edge between two `Storage` nodes in the arena.
     ///
     /// An edge from `from` to `to` means "`to` depends on `from`". Because the graph
     /// owns the storages, both endpoints are held `unowned` so an edge never extends
     /// their lifetime.
     final class Edge {
-
         /// The source node of the edge; the dependency that produces a value.
         unowned var from: Storage
 

@@ -28,9 +28,8 @@ import Foundation
 ///     print("\(type(of:progressView))")
 ///     // Prints: ProgressView<EmptyView, EmptyView>
 ///
-@frozen 
-public struct EmptyView : Sendable, View {
-
+@frozen
+public struct EmptyView: Sendable, View {
     // MARK: - Type Alias.
 
     /// The type of view representing the body of this view.
@@ -42,7 +41,7 @@ public struct EmptyView : Sendable, View {
     // MARK: - Constructor(s).
 
     /// Creates an empty view.
-    @inlinable public init() { }
+    @inlinable public init() {}
 
     /// Builds the view outputs for this view within the attribute graph.
     ///
@@ -51,7 +50,9 @@ public struct EmptyView : Sendable, View {
     ///   - inputs: The view inputs propagated from the parent context.
     /// - Returns: The `_ViewOutputs` produced for this view.
     /// An empty view has no size and draws nothing.
-    public static func _makeView(view: _GraphValue<EmptyView>, inputs: _ViewInputs) -> _ViewOutputs {
-        .makePrimitive(name: "EmptyView", inputs: inputs, layoutComputer: { LayoutComputer() }, draw: { [] })
+    public static func _makeView(view _: _GraphValue<EmptyView>, inputs: _ViewInputs) -> _ViewOutputs {
+        .makePrimitive(
+            name: "EmptyView", inputs: inputs, layoutComputer: { LayoutComputer() }, draw: { [] },
+        )
     }
 }

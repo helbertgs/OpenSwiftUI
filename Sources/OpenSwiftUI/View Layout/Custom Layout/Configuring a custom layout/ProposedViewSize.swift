@@ -32,8 +32,7 @@ import OpenSpatial
 /// example, an ``HStack`` might measure the flexibility of its subviews'
 /// widths, while using a fixed value for the height.
 @frozen
-public struct ProposedViewSize : Equatable, Hashable, Sendable {
-
+public struct ProposedViewSize: Equatable, Hashable, Sendable {
     /// The proposed horizontal size measured in points.
     ///
     /// A value of `nil` represents an unspecified width proposal, which a view
@@ -95,8 +94,8 @@ public struct ProposedViewSize : Equatable, Hashable, Sendable {
     /// - Parameter size: A proposed size with dimensions measured in points.
     @inlinable
     public init(_ size: Size3D) {
-        self.width = size.width
-        self.height = size.height
+        width = size.width
+        height = size.height
     }
 
     /// Creates a new proposal that replaces unspecified dimensions in this
@@ -112,7 +111,9 @@ public struct ProposedViewSize : Equatable, Hashable, Sendable {
     ///
     /// - Returns: A new, fully specified size proposal.
     @inlinable
-    public func replacingUnspecifiedDimensions(by size: Size3D = Size3D(width: 10, height: 10)) -> Size3D {
+    public func replacingUnspecifiedDimensions(by size: Size3D = Size3D(width: 10, height: 10))
+        -> Size3D
+    {
         Size3D(width: width ?? size.width, height: height ?? size.height, depth: size.depth)
     }
 }

@@ -6,15 +6,15 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor
 @Suite("ShapeConformance")
 struct ShapeConformanceTests {
-    func use(_ view: some View) {}
+    func use(_: some View) {}
 
-    @Test func shapesAreViews() {
+    @Test func `shapes are views`() {
         use(Rectangle())
         use(Circle())
         use(RoundedRectangle(cornerRadius: 4))
@@ -24,13 +24,13 @@ struct ShapeConformanceTests {
         #expect(Rectangle.role == .fill)
     }
 
-    @Test func animatableDataDefaultsToEmpty() {
+    @Test func `animatable data defaults to empty`() {
         var rectangle = Rectangle()
         rectangle.animatableData = EmptyAnimatableData()
         #expect(rectangle.animatableData == EmptyAnimatableData())
     }
 
-    @Test func colorsAreShapeStyles() {
+    @Test func `colors are shape styles`() {
         use(Rectangle().fill(.red))
         use(Circle().fill(Color.blue.opacity(0.5)))
         use(Rectangle().fill(Color.Resolved(red: 1, green: 0, blue: 0)))
@@ -38,7 +38,7 @@ struct ShapeConformanceTests {
         use(Capsule().fill(.linearGradient(colors: [.red, .blue], startPoint: .top, endPoint: .bottom)))
     }
 
-    @Test func fillOverloadsAreUnambiguous() {
+    @Test func `fill overloads are unambiguous`() {
         let plain = Rectangle().fill()
         let foreground = Rectangle().fill(.foreground)
         let evenOdd = Rectangle().fill(.foreground, style: FillStyle(eoFill: true))

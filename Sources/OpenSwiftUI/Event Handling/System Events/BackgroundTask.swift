@@ -17,21 +17,14 @@ import Swift
 /// extension to handle a response from a background
 /// <doc://com.apple.documentation/documentation/Foundation/URLSession>.
 @MainActor
-public struct BackgroundTask<Request, Response> : Sendable {
-    
+public struct BackgroundTask<Request, Response>: Sendable {
     let request: Request
     let response: Response
-
-    init(request: Request, response: Response) {
-        self.request = request
-        self.response = response
-    }
 }
 
-extension BackgroundTask {
-
+public extension BackgroundTask {
     /// A task that responds to background URL sessions.
-    public static var urlSession: BackgroundTask<String, Void> {
+    static var urlSession: BackgroundTask<String, Void> {
         fatalError()
     }
 
@@ -42,7 +35,7 @@ extension BackgroundTask {
     ///
     /// - Returns: A background task that you can handle with your app or
     ///   extension.
-    public static func urlSession(_ identifier: String) -> BackgroundTask<Void, Void> {
+    static func urlSession(_: String) -> BackgroundTask<Void, Void> {
         fatalError()
     }
 
@@ -53,7 +46,9 @@ extension BackgroundTask {
     ///
     /// - Returns: A background task that you can handle with your app or
     ///   extension.
-    public static func urlSession(matching: @escaping @Sendable (String) -> Bool) -> BackgroundTask<String, Void> {
+    static func urlSession(matching _: @escaping @Sendable (String) -> Bool) -> BackgroundTask<
+        String, Void,
+    > {
         fatalError()
     }
 }

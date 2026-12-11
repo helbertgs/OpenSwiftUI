@@ -16,7 +16,6 @@ import Foundation
 /// dependency.
 @MainActor
 public struct _GraphValue<Value> {
-
     let storage: _GraphValueStorage<Value>
 
     /// The current value of the wrapped attribute.
@@ -24,15 +23,15 @@ public struct _GraphValue<Value> {
     /// Reading this inside a rule registers a dependency on the underlying attribute.
     var wrappedValue: Value {
         switch storage {
-            case .attribute(let attribute): attribute.wrappedValue
-            case .value(let v): v
+        case let .attribute(attribute): attribute.wrappedValue
+        case let .value(v): v
         }
     }
 
     var projectedValue: Attribute<Value> {
         switch storage {
-            case .attribute(let attribute): attribute
-            default: fatalError()
+        case let .attribute(attribute): attribute
+        default: fatalError()
         }
     }
 
@@ -65,16 +64,15 @@ public struct _GraphValue<Value> {
     /// - Returns: A graph value for the member.
     subscript<T>(keyPath: KeyPath<Value, T>) -> _GraphValue<T> {
         switch storage {
-            case .attribute(let attribute):
-                _GraphValue<T>(attribute: attribute.graph.rule { attribute.wrappedValue[keyPath: keyPath] })
-            case .value(let value):
-                _GraphValue<T>(value: value[keyPath: keyPath])
+        case let .attribute(attribute):
+            _GraphValue<T>(attribute: attribute.offset(keyPath))
+        case let .value(value):
+            _GraphValue<T>(value: value[keyPath: keyPath])
         }
     }
 }
 
 extension _GraphValue {
-
     enum _GraphValueStorage<V> {
         case attribute(Attribute<V>)
         case value(V)

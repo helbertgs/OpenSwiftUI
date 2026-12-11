@@ -8,39 +8,37 @@
 
 import Swift
 
-extension Never {
-
+public extension Never {
     // MARK: - Type Alias.
 
-    public typealias Body = Never
+    typealias Body = Never
 
     // MARK: - Property(ies).
 
-    public var body: Never { fatalError() }
+    var body: Never { fatalError() }
 }
 
-extension Never : Commands { }
-extension Never : View {
-    public static func _makeView(view: _GraphValue<Never>, inputs: _ViewInputs) -> _ViewOutputs {
-        fatalError()
-    }
-}
-extension Never : WidgetConfiguration { }
-extension Never : Widget { }
-
-extension Never : Scene {
-    public static func _makeScene(scene: _GraphValue<Never>, inputs: _SceneInputs) -> _SceneOutputs {
+extension Never: Commands {}
+extension Never: View {
+    public static func _makeView(view _: _GraphValue<Never>, inputs _: _ViewInputs) -> _ViewOutputs {
         fatalError()
     }
 }
 
+extension Never: WidgetConfiguration {}
+extension Never: Widget {}
 
-extension Never : ShapeStyle {
-    
+extension Never: Scene {
+    public static func _makeScene(scene _: _GraphValue<Never>, inputs _: _SceneInputs) -> _SceneOutputs {
+        fatalError()
+    }
+}
+
+extension Never: ShapeStyle {
     public typealias Resolved = Never
-    
+
     /// Evaluate to a resolved shape style given the current `environment`.
-    public func resolve(in environment: EnvironmentValues) -> Self.Resolved {
+    public func resolve(in _: EnvironmentValues) -> Self.Resolved {
         fatalError()
     }
 }

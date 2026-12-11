@@ -4,14 +4,13 @@
 //
 // Created by Helbert Gomes on Jan 4, 2025.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 /// The level of a window.
 ///
 /// Use this in conjunction with the `.windowLevel(_:)` modifier to control
 /// window levels.
-public struct WindowLevel : Equatable, Hashable, Sendable {
-
+public struct WindowLevel: Equatable, Hashable, Sendable {
     // MARK: - Checking characteristics
 
     /// The internal storage of the window level.
@@ -46,16 +45,15 @@ public struct WindowLevel : Equatable, Hashable, Sendable {
     // MARK: - Initializers
 
     /// Creates a window level with the given storage.
-    /// 
+    ///
     /// - Parameter storage: The internal storage of the window level.
     package init(storage: Storage) {
         self.storage = storage
     }
 }
 
-extension WindowLevel {
-    package enum Storage : String, Equatable, Hashable, Sendable {
-
+package extension WindowLevel {
+    enum Storage: String, Equatable, Hashable, Sendable {
         /// The automatic level.
         case automatic
 

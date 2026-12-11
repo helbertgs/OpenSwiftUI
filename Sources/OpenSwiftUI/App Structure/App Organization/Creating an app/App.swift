@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Oct 11, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -85,7 +85,6 @@ import Foundation
 ///     }
 @MainActor
 public protocol App {
-
     // MARK: - Implementing a app.
 
     /// The type of scene representing the content of the app.
@@ -93,7 +92,7 @@ public protocol App {
     /// When you create a custom app, Swift infers this type from your
     /// implementation of the required ``OpenSwiftUI/App/body-swift.property``
     /// property.
-    associatedtype Body : Scene
+    associatedtype Body: Scene
 
     /// The content and behavior of the app.
     ///
@@ -136,8 +135,7 @@ public protocol App {
     static func main()
 }
 
-extension App {
-    
+public extension App {
     /// Initializes and runs the app.
     ///
     /// If you precede your ``OpenSwiftUI/App`` conformer's declaration with the
@@ -146,13 +144,13 @@ extension App {
     /// the app. OpenSwiftUI provides a
     /// default implementation of the method that manages the launch process in
     /// a platform-appropriate way.
-    public static func main() {
+    static func main() {
         run(Self())
     }
 }
 
 @MainActor
-func run<A>(_ app: A) where A : App {
+func run(_ app: some App) {
     let application = Application.shared
-    application.run(AppSceneGraph(app))
+    application.run(AppGraph(app))
 }

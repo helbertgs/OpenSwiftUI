@@ -10,8 +10,7 @@
 
 /// A program driver that records calls and needs no OpenGL context.
 @MainActor
-final class FakeGLProgramDriver : GLProgramDriver {
-
+final class FakeGLProgramDriver: Rendering.OpenGL.ProgramDriver {
     var compiled: [(stage: ShaderStage, source: String)] = []
     var deletedShaders: [Int] = []
     var linkCalls = 0
@@ -49,7 +48,7 @@ final class FakeGLProgramDriver : GLProgramDriver {
         deletedShaders.append(shader)
     }
 
-    func uniformLocation(program: Int, name: String) -> Int {
+    func uniformLocation(program _: Int, name: String) -> Int {
         uniformLookups.append(name)
         return name.hasPrefix("missing") ? -1 : uniformLookups.count
     }

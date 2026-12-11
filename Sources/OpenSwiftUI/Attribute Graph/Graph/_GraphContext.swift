@@ -10,7 +10,6 @@ import Foundation
 /// `_makeView`, `rule {}`, and `input()` must occur inside `withGraph`.
 @MainActor
 final class _GraphContext {
-
     /// The graph active in the current task-local execution context.
     @TaskLocal static var current: Graph?
 

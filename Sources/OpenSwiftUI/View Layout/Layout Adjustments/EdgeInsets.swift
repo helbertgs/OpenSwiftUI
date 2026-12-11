@@ -9,8 +9,7 @@
 import Swift
 
 /// The inset distances for the sides of a rectangle.
-@frozen public struct EdgeInsets : Equatable, Sendable {
-
+@frozen public struct EdgeInsets: Equatable, Sendable {
     public var top: Double
 
     public var leading: Double
@@ -28,17 +27,5 @@ import Swift
 
     @inlinable public init() {
         self.init(top: 0, leading: 0, bottom: 0, trailing: 0)
-    }
-
-    /// Returns a Boolean value indicating whether two values are equal.
-    ///
-    /// Equality is the inverse of inequality. For any values `a` and `b`,
-    /// `a == b` implies that `a != b` is `false`.
-    ///
-    /// - Parameters:
-    ///   - lhs: A value to compare.
-    ///   - rhs: Another value to compare.
-    public static func == (lhs: EdgeInsets, rhs: EdgeInsets) -> Bool {
-        lhs.top == rhs.top && lhs.leading == rhs.leading && lhs.bottom == rhs.bottom && lhs.trailing == rhs.trailing
     }
 }

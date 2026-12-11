@@ -7,10 +7,9 @@
 // SPDX-License-Identifier: MIT
 //
 
-
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 /// Draws text with `tiny-test.ttf` at 100 pt: "A" is a 40 × 70 box whose bottom is on the baseline, 80 below the top of the line.
 @Suite("SoftwareText")
@@ -25,7 +24,7 @@ struct SoftwareTextTests {
         (surface.pixel(x: x, y: y)?.alpha ?? 0) > 127
     }
 
-    @Test func glyphSitsAboveItsBaseline() throws {
+    @Test func `glyph sits above its baseline`() throws {
         let s = try render { $0.draw(FontFixtures.text("A"), in: Rect3D(x: 0, y: 0, width: 200, height: 150)) }
         // The baseline is 80 below the top, the box is 70 tall: rows 10 ..< 80.
         #expect(covered(s, x: 20, y: 10))
@@ -35,14 +34,14 @@ struct SoftwareTextTests {
         #expect(!covered(s, x: 40, y: 40))
     }
 
-    @Test func rowOrderIsTopFirst() throws {
+    @Test func `row order is top first`() throws {
         let s = try render { $0.draw(FontFixtures.text("A"), in: Rect3D(x: 0, y: 0, width: 200, height: 150)) }
-        let topRow = (0..<200).filter { covered(s, x: $0, y: 12) }.count
+        let topRow = (0 ..< 200).filter { covered(s, x: $0, y: 12) }.count
         #expect(topRow == 40)
         #expect(s.pixel(x: 20, y: 140)?.alpha == 0)
     }
 
-    @Test func atPointWithAnchorPlacesTheTextBounds() throws {
+    @Test func `at point with anchor places the text bounds`() throws {
         // "A" is 70 wide and 120 tall, so a center anchor at (100, 50) puts the line top at -10.
         let s = try render { $0.draw(FontFixtures.text("A"), at: Point3D(x: 100, y: 50), anchor: .center) }
         #expect(covered(s, x: 80, y: 30))
@@ -52,13 +51,13 @@ struct SoftwareTextTests {
         #expect(!covered(topLeading, x: 15, y: 30))
     }
 
-    @Test func foregroundStyleColorsTheGlyphs() throws {
+    @Test func `foreground style colors the glyphs`() throws {
         let s = try render { $0.draw(FontFixtures.text("A").foregroundStyle(Color.blue), in: Rect3D(x: 0, y: 0, width: 200, height: 150)) }
         let pixel = try #require(s.pixel(x: 20, y: 40))
         #expect(pixel.blue > pixel.red && pixel.blue > pixel.green)
     }
 
-    @Test func resolvedTextShadingFillsUncoloredText() throws {
+    @Test func `resolved text shading fills uncolored text`() throws {
         let s = try render {
             var text = $0.resolve(FontFixtures.text("A"))
             text.shading = .color(.green)
@@ -68,7 +67,7 @@ struct SoftwareTextTests {
         #expect(pixel.green > pixel.red && pixel.green > pixel.blue)
     }
 
-    @Test func aGradientShadingRunsAcrossTheText() throws {
+    @Test func `a gradient shading runs across the text`() throws {
         let s = try render {
             var text = $0.resolve(FontFixtures.text("AI"))
             text.shading = .linearGradient(Gradient(colors: [.red, .blue]), startPoint: Point3D(x: 0, y: 0), endPoint: Point3D(x: 105, y: 0))
@@ -79,7 +78,7 @@ struct SoftwareTextTests {
         #expect(right.blue > right.red)
     }
 
-    @Test func opacityAppliesToText() throws {
+    @Test func `opacity applies to text`() throws {
         let s = try render {
             $0.opacity = 0.5
             $0.draw(FontFixtures.text("A"), in: Rect3D(x: 0, y: 0, width: 200, height: 150))
@@ -88,7 +87,7 @@ struct SoftwareTextTests {
         #expect(abs(Int(alpha) - 128) <= 2)
     }
 
-    @Test func clipsApplyToText() throws {
+    @Test func `clips apply to text`() throws {
         let s = try render {
             $0.clip(to: Path(Rect3D(x: 0, y: 0, width: 20, height: 150)))
             $0.draw(FontFixtures.text("A"), in: Rect3D(x: 0, y: 0, width: 200, height: 150))
@@ -97,7 +96,7 @@ struct SoftwareTextTests {
         #expect(!covered(s, x: 30, y: 40))
     }
 
-    @Test func underlineAndStrikethroughAddBars() throws {
+    @Test func `underline and strikethrough add bars`() throws {
         let plain = try render { $0.draw(FontFixtures.text("A"), in: Rect3D(x: 0, y: 0, width: 200, height: 150)) }
         let underlined = try render { $0.draw(FontFixtures.text("A").underline(), in: Rect3D(x: 0, y: 0, width: 200, height: 150)) }
         let struck = try render { $0.draw(FontFixtures.text("A").strikethrough(), in: Rect3D(x: 0, y: 0, width: 200, height: 150)) }
@@ -107,7 +106,7 @@ struct SoftwareTextTests {
         #expect(!covered(plain, x: 60, y: 50) && covered(struck, x: 60, y: 50))
     }
 
-    @Test func uniformScaleUsesBitmapsAtTheDeviceSize() throws {
+    @Test func `uniform scale uses bitmaps at the device size`() throws {
         let s = try render(width: 200, height: 300) {
             $0.scaleBy(x: 2, y: 2)
             $0.draw(FontFixtures.text("A"), in: Rect3D(x: 0, y: 0, width: 100, height: 150))
@@ -117,7 +116,7 @@ struct SoftwareTextTests {
         #expect(covered(s, x: 40, y: 159) && !covered(s, x: 40, y: 161))
     }
 
-    @Test func displayScaleRendersAtHigherResolution() throws {
+    @Test func `display scale renders at higher resolution`() throws {
         let size = Size3D(width: 100, height: 100)
         let list = GraphicsContext.record(size: size) { $0.draw(FontFixtures.text("A", size: 50), in: Rect3D(x: 0, y: 0, width: 100, height: 100)) }
         let s = try Software.Renderer.render(list, size: size, scale: 2)
@@ -127,7 +126,7 @@ struct SoftwareTextTests {
         #expect(covered(s, x: 20, y: 79) && !covered(s, x: 20, y: 81))
     }
 
-    @Test func nonUniformScaleFallsBackToOutlines() throws {
+    @Test func `non uniform scale falls back to outlines`() throws {
         let s = try render(width: 200, height: 150) {
             $0.scaleBy(x: 2, y: 1)
             $0.draw(FontFixtures.text("A"), in: Rect3D(x: 0, y: 0, width: 100, height: 150))
@@ -136,7 +135,7 @@ struct SoftwareTextTests {
         #expect(covered(s, x: 40, y: 79) && !covered(s, x: 40, y: 80))
     }
 
-    @Test func outlineAndBitmapPathsAgree() throws {
+    @Test func `outline and bitmap paths agree`() throws {
         let bitmap = try render { $0.draw(FontFixtures.text("AIA", size: 60), in: Rect3D(x: 0, y: 0, width: 200, height: 150)) }
         let outline = try render {
             $0.scaleBy(x: 1.0001, y: 1)
@@ -146,7 +145,7 @@ struct SoftwareTextTests {
         #expect(abs(a - b) <= max(4, a / 30))
     }
 
-    @Test func rotationDrawsOutlinesRotatedTheRightWay() throws {
+    @Test func `rotation draws outlines rotated the right way`() throws {
         let s = try render {
             $0.translateBy(x: 100, y: 0)
             $0.rotate(by: Angle2D(degrees: 90))
@@ -157,12 +156,12 @@ struct SoftwareTextTests {
         #expect(!covered(s, x: 120, y: 20))
     }
 
-    @Test func glyphsCrossingTheSurfaceEdgeAreCropped() throws {
+    @Test func `glyphs crossing the surface edge are cropped`() throws {
         let s = try render(width: 30, height: 30) { $0.draw(FontFixtures.text("A"), in: Rect3D(x: -20, y: -40, width: 200, height: 150)) }
         #expect(covered(s, x: 5, y: 10))
     }
 
-    @Test func emptyAndInvalidTextRecordsNothing() {
+    @Test func `empty and invalid text records nothing`() {
         let list = GraphicsContext.record(size: Size3D(width: 10, height: 10)) {
             $0.draw(Text(verbatim: ""), at: Point3D(x: 0, y: 0))
             $0.draw(FontFixtures.text("A"), at: Point3D(x: .nan, y: 0))
@@ -171,20 +170,20 @@ struct SoftwareTextTests {
         #expect(list.items.isEmpty)
     }
 
-    @Test func drawingTextRecordsATextItemWithItsFrame() throws {
+    @Test func `drawing text records A text item with its frame`() throws {
         let list = GraphicsContext.record(size: Size3D(width: 300, height: 300)) {
             $0.draw(FontFixtures.text("A"), in: Rect3D(x: 10, y: 20, width: 200, height: 100))
         }
         let item = try #require(list.items.first)
         #expect(item.frame == Rect3D(x: 10, y: 20, width: 200, height: 120))
-        guard case .content(let content) = item.value, case .text(_, let origin) = content.value else {
+        guard case let .content(content) = item.value, case let .text(_, origin) = content.value else {
             Issue.record("expected a text item")
             return
         }
         #expect(origin == Point3D(x: 10, y: 20))
     }
 
-    @Test func alignmentWorksInsideTheDrawRect() throws {
+    @Test func `alignment works inside the draw rect`() throws {
         var environment = EnvironmentValues()
         environment.multilineTextAlignment = .trailing
         let size = Size3D(width: 200, height: 150)
@@ -196,18 +195,18 @@ struct SoftwareTextTests {
         #expect(covered(s, x: 140, y: 40) && !covered(s, x: 20, y: 40))
     }
 
-    @Test func wrappedTextDrawsOnTwoLines() throws {
+    @Test func `wrapped text draws on two lines`() throws {
         let s = try render(width: 200, height: 260) { $0.draw(FontFixtures.text("AA AA"), in: Rect3D(x: 0, y: 0, width: 165, height: 260)) }
-        #expect(covered(s, x: 20, y: 40))    // first line, first glyph
-        #expect(covered(s, x: 100, y: 40))   // first line, second glyph
-        #expect(covered(s, x: 20, y: 160))   // second line: baseline at 200, box 130 ..< 200
+        #expect(covered(s, x: 20, y: 40)) // first line, first glyph
+        #expect(covered(s, x: 100, y: 40)) // first line, second glyph
+        #expect(covered(s, x: 20, y: 160)) // second line: baseline at 200, box 130 ..< 200
         #expect(!covered(s, x: 20, y: 100))
     }
 
     // MARK: Orientation with a real font
 
     /// The apex of an "A" is in a lower row index than its base, because the surface is y-down.
-    @Test func apexOfARealAIsAboveItsBase() throws {
+    @Test func `apex of A real A is above its base`() throws {
         guard let url = FontLocator.systemFont(), let face = FontFace(contentsOf: url) else { return }
         let name = "OrientationSystemFont"
         FontLibrary.shared.register(face, as: name)
@@ -215,11 +214,11 @@ struct SoftwareTextTests {
             $0.draw(Text(verbatim: "A").font(.custom(name, size: 120)), in: Rect3D(x: 0, y: 0, width: 200, height: 200))
         }
         func extent(row: Int) -> Int? {
-            let xs = (0..<200).filter { covered(s, x: $0, y: row) }
+            let xs = (0 ..< 200).filter { covered(s, x: $0, y: row) }
             guard let first = xs.first, let last = xs.last else { return nil }
             return last - first
         }
-        let rows = (0..<200).filter { y in (0..<200).contains { covered(s, x: $0, y: y) } }
+        let rows = (0 ..< 200).filter { y in (0 ..< 200).contains { covered(s, x: $0, y: y) } }
         let apex = try #require(rows.first), base = try #require(rows.last)
         #expect(apex < base)
         let narrow = try #require(extent(row: apex + 4)), wide = try #require(extent(row: base - 2))

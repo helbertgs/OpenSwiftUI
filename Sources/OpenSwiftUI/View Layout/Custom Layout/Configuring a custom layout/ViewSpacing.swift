@@ -27,8 +27,7 @@ import Swift
 ///   ``Layout/placeSubviews(in:proposal:subviews:cache:)`` method.
 /// * Create a spacing preferences instance for the container view by
 ///   implementing the ``Layout/spacing(subviews:cache:)-86z2e`` method.
-public struct ViewSpacing : Sendable, Equatable {
-
+public struct ViewSpacing: Sendable, Equatable {
     /// A view spacing instance that contains zero on all edges.
     ///
     /// You typically only use this value for an empty view.
@@ -41,9 +40,7 @@ public struct ViewSpacing : Sendable, Equatable {
     /// preferences from other views with the new instance. You typically
     /// do this in a custom layout's implementation of the
     /// ``Layout/spacing(subviews:cache:)-86z2e`` method.
-    public init() {
-
-    }
+    public init() {}
 
     /// Merges the spacing preferences of another spacing instance with this
     /// instance for a specified set of edges.
@@ -63,7 +60,7 @@ public struct ViewSpacing : Sendable, Equatable {
     ///   - other: Another spacing preferences instances to merge with this one.
     ///   - edges: The edges to merge. Edges that you don't specify are
     ///     unchanged after the method completes.
-    public mutating func formUnion(_ other: ViewSpacing, edges: Edge.Set = .all) {
+    public mutating func formUnion(_: ViewSpacing, edges _: Edge.Set = .all) {
         fatalError()
     }
 
@@ -81,7 +78,7 @@ public struct ViewSpacing : Sendable, Equatable {
     ///
     /// - Returns: A new view spacing preferences instance with the merged
     ///   values.
-    public func union(_ other: ViewSpacing, edges: Edge.Set = .all) -> ViewSpacing {
+    public func union(_: ViewSpacing, edges _: Edge.Set = .all) -> ViewSpacing {
         fatalError()
     }
 
@@ -118,7 +115,7 @@ public struct ViewSpacing : Sendable, Equatable {
     /// - Returns: A floating point value that represents the smallest distance
     ///   in points between two views that satisfies the spacing preferences
     ///   of both this view and the adjacent views on their shared edge.
-    public func distance(to next: ViewSpacing, along axis: Axis) -> Float {
+    public func distance(to _: ViewSpacing, along _: Axis) -> Float {
         fatalError()
     }
 }

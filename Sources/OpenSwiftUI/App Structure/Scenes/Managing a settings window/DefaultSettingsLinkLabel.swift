@@ -13,7 +13,6 @@ import Foundation
 /// You don't use this type directly. Instead, the system creates it
 /// automatically when you construct a ``SettingsLink`` with the default label.
 public struct DefaultSettingsLinkLabel: View {
-
     /// The content and behavior of the view.
     ///
     /// When you implement a custom view, you must implement a computed
@@ -36,7 +35,7 @@ public struct DefaultSettingsLinkLabel: View {
     // MARK: - Creating a default settings link label.
 
     /// Creates a default settings link label.
-    public init() { }
+    public init() {}
 
     // MARK: - Creating a default settings link label's representation in the OpenSwiftUI view graph.
 
@@ -46,7 +45,9 @@ public struct DefaultSettingsLinkLabel: View {
     ///   - view: The default settings link label to create.
     ///   - inputs: The inputs for the view.
     /// - Returns: The outputs for the view.
-    public static func _makeView(view: _GraphValue<DefaultSettingsLinkLabel>, inputs: _ViewInputs) -> _ViewOutputs {
+    public static func _makeView(view _: _GraphValue<DefaultSettingsLinkLabel>, inputs _: _ViewInputs)
+        -> _ViewOutputs
+    {
         fatalError("not implemented yet")
     }
 }

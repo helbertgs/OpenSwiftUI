@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Oct 11, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -53,16 +53,18 @@ import Foundation
 ///  rectangle.](OpenSwiftUI-View-ViewModifier.png)
 @MainActor
 public protocol ViewModifier {
-
     // MARK: - Associated Type(s).
+
     /// The type of view representing the body.
-    associatedtype Body : View
+    associatedtype Body: View
 
     // MARK: - Type Alias.
+
     /// The content view type passed to `body()`.
     typealias Content = _ViewModifier_Content<Self>
 
     // MARK: - Public Function(s).
+
     /// Gets the current body of the caller.
     ///
     /// `content` is a proxy for the view that will have the modifier
@@ -79,41 +81,39 @@ public protocol ViewModifier {
     static func _makeView(
         modifier: _GraphValue<Self>,
         inputs: _ViewInputs,
-        body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs
+        body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs,
     ) -> _ViewOutputs
 }
 
-extension ViewModifier where Self.Body == Never {
-
+public extension ViewModifier where Self.Body == Never {
     /// Gets the current body of the caller.
     ///
     /// `content` is a proxy for the view that will have the modifier
     /// represented by `Self` applied to it.
-    public func body(content: Self.Content) -> Self.Body {
+    func body(content _: Self.Content) -> Self.Body {
         fatalError("primitive modifier \(Self.self) has no body")
     }
 
     /// A primitive modifier (`Body == Never`) has no body to expand, so it must provide its own `_makeView`.
-    public static func _makeView(
-        modifier: _GraphValue<Self>,
-        inputs: _ViewInputs,
-        body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs
+    static func _makeView(
+        modifier _: _GraphValue<Self>,
+        inputs _: _ViewInputs,
+        body _: @escaping (_Graph, _ViewInputs) -> _ViewOutputs,
     ) -> _ViewOutputs {
         fatalError("primitive modifier \(Self.self) has no _makeView")
     }
 }
 
-extension ViewModifier {
-
+public extension ViewModifier {
     /// Default implementation: a composite modifier outputs what its `body(content:)` outputs.
     ///
     /// A rule attribute evaluates `body(content:)`. The content it receives is a `_ViewModifier_Content` that
     /// carries the `body` closure, so when the body uses `content`, its `_makeView` routes back and builds the
     /// modified view.
-    public static func _makeView(
+    static func _makeView(
         modifier: _GraphValue<Self>,
         inputs: _ViewInputs,
-        body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs
+        body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs,
     ) -> _ViewOutputs {
         let bodyAttribute = inputs.graph.rule(name: "\(Self.self).body") {
             modifier.wrappedValue.body(content: _ViewModifier_Content(contentBody: body))
@@ -122,11 +122,10 @@ extension ViewModifier {
     }
 }
 
-extension ViewModifier {
-
+public extension ViewModifier {
     /// Returns a new modifier that is the result of concatenating
     /// `self` with `modifier`.
-    @inlinable public func concat<T>(_ modifier: T) -> ModifiedContent<Self, T> {
+    @inlinable func concat<T>(_ modifier: T) -> ModifiedContent<Self, T> {
         .init(content: self, modifier: modifier)
     }
 }

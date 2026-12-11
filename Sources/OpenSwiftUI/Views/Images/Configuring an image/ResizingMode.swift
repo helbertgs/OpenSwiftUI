@@ -6,14 +6,11 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-
 import Foundation
 
-extension Image {
-
+public extension Image {
     /// The modes that OpenSwiftUI uses to resize an image to fit within its containing view.
-    public enum ResizingMode : String, Codable, Equatable, Hashable, Sendable {
-
+    enum ResizingMode: String, Codable, Equatable, Hashable, Sendable {
         // MARK: - Case(s).
 
         /// A mode to repeat the image at its original size, as many times as

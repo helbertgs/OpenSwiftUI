@@ -26,122 +26,122 @@ import Swift
 /// equivalent to Command-Shift-] on ANSI keyboards, but would produce a
 /// different shortcut for keyboard layouts where punctuation characters are in
 /// different locations.
-public struct KeyEquivalent : Sendable {
-    
-    // MARK: - Property(ies).
-    
-    /// The character value that the key equivalent represents.
-    public let character: Character
-    
-    // MARK: - Static Property(ies).
+public struct KeyEquivalent: Sendable {
 
-    /// Up Arrow (U+F700)
-    public static let upArrow: KeyEquivalent = "\u{08}"
+  // MARK: - Property(ies).
 
-    /// Down Arrow (U+F701)
-    public static let downArrow: KeyEquivalent = "\u{F701}"
+  /// The character value that the key equivalent represents.
+  public let character: Character
 
-    /// Left Arrow (U+F702)
-    public static let leftArrow: KeyEquivalent = "\u{F702}"
+  // MARK: - Static Property(ies).
 
-    /// Right Arrow (U+F703)
-    public static let rightArrow: KeyEquivalent = "\u{F703}"
+  /// Up Arrow (U+F700)
+  public static let upArrow: KeyEquivalent = "\u{08}"
 
-    /// Escape (U+001B)
-    public static let escape: KeyEquivalent = "\u{1B}"
+  /// Down Arrow (U+F701)
+  public static let downArrow: KeyEquivalent = "\u{F701}"
 
-    /// Delete (U+0008)
-    public static let delete: KeyEquivalent = "\u{08}"
+  /// Left Arrow (U+F702)
+  public static let leftArrow: KeyEquivalent = "\u{F702}"
 
-    /// Delete Forward (U+F728)
-    public static let deleteForward: KeyEquivalent = "\u{F728}"
+  /// Right Arrow (U+F703)
+  public static let rightArrow: KeyEquivalent = "\u{F703}"
 
-    /// Home (U+F729)
-    public static let home: KeyEquivalent = "\u{F729}"
+  /// Escape (U+001B)
+  public static let escape: KeyEquivalent = "\u{1B}"
 
-    /// End (U+F72B)
-    public static let end: KeyEquivalent = "\u{F72B}"
+  /// Delete (U+0008)
+  public static let delete: KeyEquivalent = "\u{08}"
 
-    /// Page Up (U+F72C)
-    public static let pageUp: KeyEquivalent = "\u{F72C}"
+  /// Delete Forward (U+F728)
+  public static let deleteForward: KeyEquivalent = "\u{F728}"
 
-    /// Page Down (U+F72D)
-    public static let pageDown: KeyEquivalent = "\u{F72D}"
+  /// Home (U+F729)
+  public static let home: KeyEquivalent = "\u{F729}"
 
-    /// Clear (U+F739)
-    public static let clear: KeyEquivalent = "\u{F739}"
+  /// End (U+F72B)
+  public static let end: KeyEquivalent = "\u{F72B}"
 
-    /// Tab (U+0009)
-    public static let tab: KeyEquivalent = "\t"
+  /// Page Up (U+F72C)
+  public static let pageUp: KeyEquivalent = "\u{F72C}"
 
-    /// Space (U+0020)
-    public static let space: KeyEquivalent = " "
+  /// Page Down (U+F72D)
+  public static let pageDown: KeyEquivalent = "\u{F72D}"
 
-    /// Return (U+000D)
-    public static let `return`: KeyEquivalent = "\r"
+  /// Clear (U+F739)
+  public static let clear: KeyEquivalent = "\u{F739}"
 
-    /// Creates a new key equivalent from the given character value.
-    public init(_ character: Character) {
-        self.character = character
-    }
+  /// Tab (U+0009)
+  public static let tab: KeyEquivalent = "\t"
+
+  /// Space (U+0020)
+  public static let space: KeyEquivalent = " "
+
+  /// Return (U+000D)
+  public static let `return`: KeyEquivalent = "\r"
+
+  /// Creates a new key equivalent from the given character value.
+  public init(_ character: Character) {
+    self.character = character
+  }
 }
 
-extension KeyEquivalent : Hashable {
+extension KeyEquivalent: Hashable {
 
-    /// Hashes the essential components of this value by feeding them into the
-    /// given hasher.
-    ///
-    /// Implement this method to conform to the `Hashable` protocol. The
-    /// components used for hashing must be the same as the components compared
-    /// in your type's `==` operator implementation. Call `hasher.combine(_:)`
-    /// with each of these components.
-    ///
-    /// - Important: In your implementation of `hash(into:)`,
-    ///   don't call `finalize()` on the `hasher` instance provided,
-    ///   or replace it with a different instance.
-    ///   Doing so may become a compile-time error in the future.
-    ///
-    /// - Parameter hasher: The hasher to use when combining the components
-    ///   of this instance.
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(character)
-    }
+  /// Hashes the essential components of this value by feeding them into the
+  /// given hasher.
+  ///
+  /// Implement this method to conform to the `Hashable` protocol. The
+  /// components used for hashing must be the same as the components compared
+  /// in your type's `==` operator implementation. Call `hasher.combine(_:)`
+  /// with each of these components.
+  ///
+  /// - Important: In your implementation of `hash(into:)`,
+  ///   don't call `finalize()` on the `hasher` instance provided,
+  ///   or replace it with a different instance.
+  ///   Doing so may become a compile-time error in the future.
+  ///
+  /// - Parameter hasher: The hasher to use when combining the components
+  ///   of this instance.
+  public func hash(into hasher: inout Hasher) {
+    hasher.combine(character)
+  }
 
-    /// Returns a Boolean value indicating whether two values are equal.
-    ///
-    /// Equality is the inverse of inequality. For any values `a` and `b`,
-    /// `a == b` implies that `a != b` is `false`.
-    ///
-    /// - Parameters:
-    ///   - lhs: A value to compare.
-    ///   - rhs: Another value to compare.
-    public static func == (a: KeyEquivalent, b: KeyEquivalent) -> Bool {
-        a.character == b.character
-    }
+  /// Returns a Boolean value indicating whether two values are equal.
+  ///
+  /// Equality is the inverse of inequality. For any values `a` and `b`,
+  /// `a == b` implies that `a != b` is `false`.
+  ///
+  /// - Parameters:
+  ///   - lhs: A value to compare.
+  ///   - rhs: Another value to compare.
+  public static func == (a: KeyEquivalent, b: KeyEquivalent) -> Bool {
+    a.character == b.character
+  }
 }
 
-extension KeyEquivalent : ExpressibleByExtendedGraphemeClusterLiteral {
+extension KeyEquivalent: ExpressibleByExtendedGraphemeClusterLiteral {
 
-    // MARK: - Type Alias.
+  // MARK: - Type Alias.
 
-    /// A type that represents an extended grapheme cluster literal.
-    ///
-    /// Valid types for `ExtendedGraphemeClusterLiteralType` are `Character`,
-    /// `String`, and `StaticString`.
-    public typealias ExtendedGraphemeClusterLiteralType = Character
+  /// A type that represents an extended grapheme cluster literal.
+  ///
+  /// Valid types for `ExtendedGraphemeClusterLiteralType` are `Character`,
+  /// `String`, and `StaticString`.
+  public typealias ExtendedGraphemeClusterLiteralType = Character
 
-    /// A type that represents a Unicode scalar literal.
-    ///
-    /// Valid types for `UnicodeScalarLiteralType` are `Unicode.Scalar`,
-    /// `Character`, `String`, and `StaticString`.
-    public typealias UnicodeScalarLiteralType = Character
+  /// A type that represents a Unicode scalar literal.
+  ///
+  /// Valid types for `UnicodeScalarLiteralType` are `Unicode.Scalar`,
+  /// `Character`, `String`, and `StaticString`.
+  public typealias UnicodeScalarLiteralType = Character
 
-    // MARK: - Constructor(s).
-    
-    /// Creates an instance initialized to the given value.
-    ///
-    /// - Parameter value: The value of the new instance.
-    public init(extendedGraphemeClusterLiteral: Character) {
-        self.character = extendedGraphemeClusterLiteral
-    }
+  // MARK: - Constructor(s).
+
+  /// Creates an instance initialized to the given value.
+  ///
+  /// - Parameter value: The value of the new instance.
+  public init(extendedGraphemeClusterLiteral: Character) {
+    self.character = extendedGraphemeClusterLiteral
+  }
 }

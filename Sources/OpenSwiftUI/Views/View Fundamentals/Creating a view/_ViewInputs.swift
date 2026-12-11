@@ -15,19 +15,21 @@ import OpenSpatial
 /// `_GraphContext.current` inside any `rule {}` or `input()` invoked during `_makeView`.
 @MainActor
 public struct _ViewInputs {
-    
     var base: _GraphInputs
     var environment: Attribute<EnvironmentValues> {
         get { base.environment }
         set { base.environment = newValue }
     }
+
     var isEnabled: Attribute<Bool> {
         base.isEnabled
     }
+
     var needsDynamicLayout: Bool {
         get { base.needsDynamicLayout }
         set { base.needsDynamicLayout = newValue }
     }
+
     var needsGeometry: Bool = true
     var needsLayout: Bool = true
     /// The view's origin in root coordinates (the root is at the top-left of the window). Written by the parent.
@@ -42,17 +44,17 @@ public struct _ViewInputs {
         set { base.transaction = newValue }
     }
 
-
     init(
         base: _GraphInputs,
         position: Attribute<Point3D>,
         size: Attribute<Size3D>,
-        proposal: Attribute<ProposedViewSize>? = nil
+        proposal: Attribute<ProposedViewSize>? = nil,
     ) {
         self.base = base
         self.position = position
         self.size = size
-        self.proposal = proposal ?? size.graph.rule(name: "proposal") { ProposedViewSize(size.wrappedValue) }
+        self.proposal =
+            proposal ?? size.graph.rule(name: "proposal") { ProposedViewSize(size.wrappedValue) }
     }
 
     /// The graph the inputs belong to. Rules that run later cannot rely on `_GraphContext.current`, so
@@ -65,7 +67,7 @@ public struct _ViewInputs {
         return _ViewInputs(
             base: base,
             position: graph.input(name: "position", Point3D.zero),
-            size: graph.input(name: "size", size)
+            size: graph.input(name: "size", size),
         )
     }
 }

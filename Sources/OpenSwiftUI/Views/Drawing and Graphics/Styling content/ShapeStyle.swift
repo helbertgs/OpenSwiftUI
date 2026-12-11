@@ -89,21 +89,19 @@ import OpenSpatial
 ///
 ///     ![A screenshot of a title in the primary content color above a
 ///     subtitle in the secondary content color.](ShapeStyle-3)
-public protocol ShapeStyle : Sendable {
-
+public protocol ShapeStyle: Sendable {
     /// The type of shape style this will resolve to.
     ///
     /// When you create a custom shape style, Swift infers this type
     /// from your implementation of the required `resolve` function.
-    associatedtype Resolved : ShapeStyle
+    associatedtype Resolved: ShapeStyle
 
     /// Evaluate to a resolved shape style given the current `environment`.
     func resolve(in environment: EnvironmentValues) -> Self.Resolved
 }
 
-extension ShapeStyle where Self == ForegroundStyle {
-
-    public static var foreground: ForegroundStyle {
+public extension ShapeStyle where Self == ForegroundStyle {
+    static var foreground: ForegroundStyle {
         .init()
     }
 }

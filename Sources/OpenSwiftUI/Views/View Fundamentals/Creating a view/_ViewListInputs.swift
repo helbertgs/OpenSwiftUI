@@ -17,11 +17,5 @@ import OpenSpatial
 /// used by `ForEach` diffing; here it is a thin wrapper kept separate from
 /// `_ViewInputs` for API fidelity.
 public struct _ViewListInputs {
-
     var base: _GraphInputs
-
-
-    init(base: _GraphInputs) {
-        self.base = base
-    }
 }

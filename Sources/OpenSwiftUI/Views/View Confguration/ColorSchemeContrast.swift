@@ -29,8 +29,7 @@ import Foundation
 /// Your app can't override the user's choice. For
 /// information about using color and contrast in your app, see
 /// [Color and Contrast](https://developer.apple.com/design/human-interface-guidelines/accessibility/overview/color-and-contrast).
-@frozen public enum ColorSchemeContrast : CaseIterable, Equatable, Hashable, Sendable {
-
+@frozen public enum ColorSchemeContrast: CaseIterable, Equatable, Hashable, Sendable {
     // MARK: - Case(s).
 
     /// OpenSwiftUI displays views with standard contrast between the app's
@@ -49,7 +48,7 @@ import Foundation
     // MARK: - Static Property(ies).
 
     /// A collection of all values of this type.
-    public static let allCases: [ColorSchemeContrast] = [ .standard, .increased ]
+    public static let allCases: [ColorSchemeContrast] = [.standard, .increased]
 
     // MARK: - Hashable
 
@@ -82,9 +81,9 @@ import Foundation
     ///   - rhs: Another value to compare.
     @inlinable public static func == (lhs: ColorSchemeContrast, rhs: ColorSchemeContrast) -> Bool {
         switch (lhs, rhs) {
-            case (.standard, .standard): return true
-            case (.increased, .increased): return true
-            default: return false
+        case (.standard, .standard): true
+        case (.increased, .increased): true
+        default: false
         }
     }
 }

@@ -4,11 +4,11 @@
 //
 // Created by Helbert Gomes on Jan 5, 2026.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
-// Options for enabling and disabling window interaction behaviors.
+/// Options for enabling and disabling window interaction behaviors.
 ///
 /// Use values of this type in conjunction with the following view and scene
 /// modifiers to adjust the supported functionality for the window:
@@ -33,8 +33,7 @@ import Foundation
 ///             .windowResizability(.contentSize)
 ///         }
 ///     }
-public struct WindowInteractionBehavior : Sendable {
-
+public struct WindowInteractionBehavior: Sendable {
     // MARK: - Checking characteristics
 
     /// The internal guts of the window interaction behavior.
@@ -62,11 +61,9 @@ public struct WindowInteractionBehavior : Sendable {
     }
 }
 
-extension WindowInteractionBehavior {
-
+package extension WindowInteractionBehavior {
     /// The internal guts of the window interaction behavior.
-    package enum Guts : String, Equatable, Sendable {
-
+    enum Guts: String, Equatable, Sendable {
         /// The automatic role.
         case automatic
 

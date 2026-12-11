@@ -9,7 +9,6 @@
 import Foundation
 
 public struct AccessibilitySystemRotor: Sendable {
-
     // MARK: - Iterating through text
 
     /// System Rotor allowing users to iterate through all text fields.
@@ -33,7 +32,7 @@ public struct AccessibilitySystemRotor: Sendable {
     public static let headings: AccessibilitySystemRotor = .init()
 
     /// System Rotors allowing users to iterate through all headings, of various heading levels.
-    public static func headings(level: AccessibilityHeadingLevel) -> AccessibilitySystemRotor {
+    public static func headings(level _: AccessibilityHeadingLevel) -> AccessibilitySystemRotor {
         .init()
     }
 
@@ -43,7 +42,7 @@ public struct AccessibilitySystemRotor: Sendable {
     public static let links: AccessibilitySystemRotor = .init()
 
     /// System Rotors allowing users to iterate through links or visited links.
-    public static func links(visited: Bool) -> AccessibilitySystemRotor {
+    public static func links(visited _: Bool) -> AccessibilitySystemRotor {
         .init()
     }
 
@@ -61,5 +60,5 @@ public struct AccessibilitySystemRotor: Sendable {
     /// System Rotor allowing users to iterate through all tables.
     public static let tables: AccessibilitySystemRotor = .init()
 
-    init() { }
+    init() {}
 }

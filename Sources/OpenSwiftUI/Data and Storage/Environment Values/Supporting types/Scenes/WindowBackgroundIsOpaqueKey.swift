@@ -9,12 +9,12 @@
 import OpenSpatial
 
 private struct WindowBackgroundIsOpaqueKey: EnvironmentKey {
-    static let defaultValue: Bool = false
+  static let defaultValue: Bool = false
 }
 
 extension EnvironmentValues {
-    public var windowBackgroundIsOpaque: Bool {
-        get { self[WindowBackgroundIsOpaqueKey.self] }
-        set { self[WindowBackgroundIsOpaqueKey.self] = newValue }
-    }
+  public var windowBackgroundIsOpaque: Bool {
+    get { self[WindowBackgroundIsOpaqueKey.self] }
+    set { self[WindowBackgroundIsOpaqueKey.self] = newValue }
+  }
 }

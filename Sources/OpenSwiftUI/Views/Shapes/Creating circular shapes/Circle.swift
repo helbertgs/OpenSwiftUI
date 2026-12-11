@@ -12,8 +12,7 @@ import OpenSpatial
 ///
 /// The circle's radius equals half the length of the frame rectangle's smallest edge.
 @frozen
-public struct Circle : Shape {
-
+public struct Circle: Shape {
     /// Describes this shape as a path within a rectangular frame of reference.
     ///
     /// - Parameter rect: The frame of reference for describing this shape.
@@ -31,8 +30,7 @@ public struct Circle : Shape {
     }
 
     /// Creates a new circle shape.
-    @inlinable public init() {
-    }
+    @inlinable public init() {}
 
     /// Returns the behavior this shape should use for different layout
     /// directions.
@@ -51,14 +49,13 @@ public struct Circle : Shape {
         .mirrors(in: .leftToRight)
     }
 
-    /// The type of view representing the body of this view.
-    ///
-    /// When you create a custom view, Swift infers this type from your
-    /// implementation of the required ``View/body-swift.property`` property.
+    // The type of view representing the body of this view.
+    //
+    // When you create a custom view, Swift infers this type from your
+    // implementation of the required ``View/body-swift.property`` property.
 }
 
-extension Circle {
-
+public extension Circle {
     /// Returns the size of the view that will render the shape, given
     /// a proposed size.
     ///
@@ -74,20 +71,18 @@ extension Circle {
     ///   - proposal: A size proposal for the container.
     ///
     /// - Returns: A size that indicates how much space the shape needs.
-    public func sizeThatFits(_ proposal: ProposedViewSize) -> Size3D {
+    func sizeThatFits(_ proposal: ProposedViewSize) -> Size3D {
         proposal.replacingUnspecifiedDimensions()
     }
 }
 
-extension Circle : InsettableShape {
-
+extension Circle: InsettableShape {
     /// Returns `self` inset by `amount`.
     public func inset(by amount: Double) -> some InsettableShape {
         _Inset(amount: amount)
     }
 
-    struct _Inset : InsettableShape {
-
+    struct _Inset: InsettableShape {
         var amount: Double
 
         init(amount: Double) {
@@ -113,8 +108,7 @@ extension Circle : InsettableShape {
     }
 }
 
-extension Circle : RoundedRectangularShape {
-
+extension Circle: RoundedRectangularShape {
     /// Resolved corners given a size. If the corner style of a shape is
     /// size-dependent, read the provided size and return values accordingly.
     /// This function could be called with a nil size when the size hasn't been
@@ -122,7 +116,7 @@ extension Circle : RoundedRectangularShape {
     /// For example, for a capsule shape, its corner radius is determined by the
     /// size. If size is not available, return `.fixed(.infinity)` to indicate
     /// that the corner should be as round as it could be.
-    public func corners(in size: Size3D?) -> Circle.Corners? {
+    public func corners(in _: Size3D?) -> Circle.Corners? {
         nil
     }
 }

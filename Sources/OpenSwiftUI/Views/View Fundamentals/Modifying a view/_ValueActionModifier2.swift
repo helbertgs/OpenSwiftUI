@@ -9,8 +9,7 @@
 import Foundation
 
 @frozen
-public struct _ValueActionModifier2<V> : @MainActor SceneModifier {
-
+public struct _ValueActionModifier2<V>: @MainActor SceneModifier {
     // MARK: - Property(ies).
 
     public let value: V
@@ -25,20 +24,21 @@ public struct _ValueActionModifier2<V> : @MainActor SceneModifier {
 
     public init(value: V, action: @escaping () -> Void) {
         self.value = value
-        self.action = {_, _ in action() }
+        self.action = { _, _ in action() }
     }
 
     // MARK: - Function(s).
 
-    public func body(content: Content) -> some Scene {
+    public func body(content _: Content) -> some Scene {
         fatalError()
     }
 
     public static func _makeScene(
         modifier: _GraphValue<_ValueActionModifier2<V>>,
         inputs: _SceneInputs,
-        body: (_Graph, _SceneInputs) -> _SceneOutputs
+        body: (_Graph, _SceneInputs) -> _SceneOutputs,
     ) -> _SceneOutputs {
-        fatalError("not implemented yet")
+        // Declared but not applied yet: the scene passes through unchanged.
+        body(_Graph(modifier.projectedValue.graph), inputs)
     }
 }

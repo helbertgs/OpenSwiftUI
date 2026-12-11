@@ -9,7 +9,6 @@
 import Foundation
 
 public protocol _ViewTraitKey {
-
     /// The type of value produced by this preference.
     associatedtype Value
 

@@ -7,14 +7,13 @@
 // SPDX-License-Identifier: MIT
 
 import Foundation
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("ShaderSource")
 struct ShaderSourceTests {
-
     @Test(arguments: ShaderProgramDescriptor.all)
-    func everyDescriptorLoads(descriptor: ShaderProgramDescriptor) throws {
+    func `every descriptor loads`(descriptor: ShaderProgramDescriptor) throws {
         let sources = try ShaderSource.load(descriptor)
 
         #expect(sources.vertex.hasPrefix("#version 330 core"), "\(descriptor.path) vertex")
@@ -24,19 +23,19 @@ struct ShaderSourceTests {
         }
     }
 
-    @Test func descriptorsAreUnique() {
+    @Test func `descriptors are unique`() {
         #expect(Set(ShaderProgramDescriptor.all).count == ShaderProgramDescriptor.all.count)
         #expect(Set(ShaderProgramDescriptor.all.map(\.path)).count == ShaderProgramDescriptor.all.count)
     }
 
-    @Test func missingProgramThrowsWithThePathSearched() {
+    @Test func `missing program throws with the path searched`() {
         let fake = ShaderProgramDescriptor(category: .shapeStyle, name: "DoesNotExist", reservedUniforms: [])
 
         do {
             _ = try ShaderSource.load(fake)
             Issue.record("Expected shaderSourceMissing")
         } catch {
-            guard case .shaderSourceMissing(let path) = error else {
+            guard let path = error.missingShaderPath else {
                 Issue.record("Unexpected error \(error)")
                 return
             }
@@ -44,7 +43,7 @@ struct ShaderSourceTests {
         }
     }
 
-    @Test func materialFolderOnlyHoldsAReadme() throws {
+    @Test func `material folder only holds A readme`() throws {
         let folder = ShaderSource.builtInRoot.appendingPathComponent("Material")
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
 

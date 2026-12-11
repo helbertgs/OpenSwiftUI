@@ -9,12 +9,12 @@
 import OpenSpatial
 
 private struct WindowIsFullscreenKey: EnvironmentKey {
-    static let defaultValue: Bool = false
+  static let defaultValue: Bool = false
 }
 
 extension EnvironmentValues {
-    public var windowIsFullScreen: Bool {
-        get { self[WindowIsFullscreenKey.self] }
-        set { self[WindowIsFullscreenKey.self] = newValue }
-    }
+  public var windowIsFullScreen: Bool {
+    get { self[WindowIsFullscreenKey.self] }
+    set { self[WindowIsFullscreenKey.self] = newValue }
+  }
 }

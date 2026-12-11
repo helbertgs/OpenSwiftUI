@@ -10,9 +10,8 @@ import Foundation
 
 /// A Dynamic Type size, which specifies how large scalable content should be.
 public enum DynamicTypeSize: CaseIterable, Codable, Equatable, Hashable, Sendable {
-
     // MARK: - Getting type sizes
-    
+
     /// An extra small size.
     case xSmall
 
@@ -53,11 +52,11 @@ public enum DynamicTypeSize: CaseIterable, Codable, Equatable, Hashable, Sendabl
 
     /// A Boolean value indicating whether the size is one that is associated with accessibility.
     var isAccessibilitySize: Bool {
-        return switch self {
-            case .accessibility1, .accessibility2, .accessibility3, .accessibility4, .accessibility5:
-                true
-            default:
-                false
+        switch self {
+        case .accessibility1, .accessibility2, .accessibility3, .accessibility4, .accessibility5:
+            true
+        default:
+            false
         }
     }
 }

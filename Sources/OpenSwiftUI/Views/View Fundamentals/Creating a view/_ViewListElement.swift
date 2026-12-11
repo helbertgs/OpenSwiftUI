@@ -9,7 +9,6 @@
 
 /// A single element in a `_ViewList`.
 struct _ViewListElement {
-
     /// The stable identity of this element.
     var id: _ViewIdentity
 

@@ -8,8 +8,7 @@
 
 import Swift
 
-@frozen public enum EditMode : CaseIterable, Equatable, Hashable {
-
+@frozen public enum EditMode: CaseIterable, Equatable, Hashable {
     // MARK: - Case(s).
 
     /// The user can edit the view content.
@@ -27,9 +26,9 @@ import Swift
     var isEditing: Bool {
         switch self {
         case .inactive:
-            return false
+            false
         default:
-            return false
+            false
         }
     }
 }

@@ -8,27 +8,25 @@
 
 import OpenSpatial
 
-extension GraphicsContext {
-
+public extension GraphicsContext {
     /// An image resolved to a particular environment.
-    /// 
-    /// You resolve an ``Image`` in preparation for drawing it into a context, either manually by calling ``resolve(_:)``, or automatically when calling ``draw(_:in:style:)`` or ``draw(_:at:anchor:)``. 
+    ///
+    /// You resolve an ``Image`` in preparation for drawing it into a context, either manually by calling ``resolve(_:)``, or automatically when calling ``draw(_:in:style:)`` or ``draw(_:at:anchor:)``.
     /// The resolved image takes into account environment values like the display resolution and current color scheme.
-    public struct ResolvedImage {
-
+    struct ResolvedImage {
         // MARK: - Getting the image properties
-        
+
         /// The size of the image.
         public var size: Size3D
-        
+
         /// The distance from the top of the image to its baseline.
         public let baseline: Double
-        
+
         /// An optional shading to fill the image with.
         public var shading: GraphicsContext.Shading?
 
         /// Creates a new resolved image with the given size, baseline, and shading.
-        /// 
+        ///
         /// - Parameter size: The size of the image.
         /// - Parameter baseline: The distance from the top of the image to its baseline.
         /// - Parameter shading: An optional shading to fill the image with.
@@ -41,7 +39,7 @@ extension GraphicsContext {
         /// The pixels and how to draw them, or `nil` when the image has none.
         var resolved: Image.Resolved?
 
-        init(resolved: Image.Resolved?, environment: EnvironmentValues) {
+        init(resolved: Image.Resolved?, environment _: EnvironmentValues) {
             self.resolved = resolved
             if let resolved {
                 size = resolved.image.pointSize

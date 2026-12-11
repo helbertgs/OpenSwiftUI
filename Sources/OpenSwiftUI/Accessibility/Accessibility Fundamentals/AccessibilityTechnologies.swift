@@ -9,8 +9,7 @@
 import Swift
 
 /// Accessibility technologies available to the system.
-public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Sendable {
-
+public struct AccessibilityTechnologies: SetAlgebra, Equatable, Hashable, Sendable {
     // MARK: - Type Alias.
 
     /// The type of the elements of an array literal.
@@ -21,7 +20,7 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
 
     // MARK: - Private Property(ies).
 
-    @usableFromInline var technologySet : AccessibilityTechnologySet?
+    @usableFromInline var technologySet: AccessibilityTechnologySet?
 
     // MARK: - Static Property(ies).
 
@@ -40,7 +39,7 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     }
 
     /// Creates a new accessibility technologies structure with an empy accessibility technology set.
-    @inlinable public init() { }
+    @inlinable public init() {}
 
     // MARK: - Public Function(s).
 
@@ -69,7 +68,7 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     /// - Note: if this set and `other` contain elements that are equal but
     ///   distinguishable (e.g. via `===`), which of these elements is present
     ///   in the result is unspecified.
-    public func union(_ other: AccessibilityTechnologies) -> AccessibilityTechnologies {
+    public func union(_: AccessibilityTechnologies) -> AccessibilityTechnologies {
         fatalError("")
     }
 
@@ -93,7 +92,7 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     ///     // Prints "[2, 4, 6, 7, 0, 1, 3]"
     ///
     /// - Parameter other: A set of the same type as the current set.
-    public mutating func formUnion(_ other: AccessibilityTechnologies) {
+    public mutating func formUnion(_: AccessibilityTechnologies) {
         fatalError("")
     }
 
@@ -117,7 +116,7 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     /// - Note: if this set and `other` contain elements that are equal but
     ///   distinguishable (e.g. via `===`), which of these elements is present
     ///   in the result is unspecified.
-    public func intersection(_ other: AccessibilityTechnologies) -> AccessibilityTechnologies {
+    public func intersection(_: AccessibilityTechnologies) -> AccessibilityTechnologies {
         fatalError("")
     }
 
@@ -134,7 +133,7 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     ///     // Prints "["Bethany", "Eric"]"
     ///
     /// - Parameter other: A set of the same type as the current set.
-    public mutating func formIntersection(_ other: AccessibilityTechnologies) {
+    public mutating func formIntersection(_: AccessibilityTechnologies) {
         fatalError("")
     }
 
@@ -154,7 +153,7 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     ///
     /// - Parameter other: A set of the same type as the current set.
     /// - Returns: A new set.
-    public func symmetricDifference(_ other: AccessibilityTechnologies) -> AccessibilityTechnologies {
+    public func symmetricDifference(_: AccessibilityTechnologies) -> AccessibilityTechnologies {
         fatalError("")
     }
 
@@ -174,7 +173,7 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     ///     // Prints "["Diana", "Forlani", "Alicia"]"
     ///
     /// - Parameter other: A set of the same type.
-    public mutating func formSymmetricDifference(_ other: AccessibilityTechnologies) {
+    public mutating func formSymmetricDifference(_: AccessibilityTechnologies) {
         fatalError("")
     }
 
@@ -195,7 +194,7 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     ///
     /// - Parameter member: An element to look for in the set.
     /// - Returns: `true` if `member` exists in the set; otherwise, `false`.
-    public func contains(_ member: AccessibilityTechnologies) -> Bool {
+    public func contains(_: AccessibilityTechnologies) -> Bool {
         false
     }
 
@@ -229,7 +228,9 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     ///   element that was equal to `newMember`. In some cases, `oldMember` may
     ///   be distinguishable from `newMember` by identity comparison or some
     ///   other means.
-    public mutating func insert(_ newMember: AccessibilityTechnologies) -> (inserted: Bool, memberAfterInsert: AccessibilityTechnologies) {
+    public mutating func insert(_: AccessibilityTechnologies) -> (
+        inserted: Bool, memberAfterInsert: AccessibilityTechnologies,
+    ) {
         fatalError("")
     }
 
@@ -244,7 +245,7 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     ///   For sets where the set type and element type are the same, like
     ///   `OptionSet` types, this method returns any intersection between the set
     ///   and `[member]`, or `nil` if the intersection is empty.
-    public mutating func remove(_ member: AccessibilityTechnologies) -> AccessibilityTechnologies? {
+    public mutating func remove(_: AccessibilityTechnologies) -> AccessibilityTechnologies? {
         fatalError("")
     }
 
@@ -272,21 +273,9 @@ public struct AccessibilityTechnologies : SetAlgebra, Equatable, Hashable, Senda
     ///   For sets where the set type and element type are the same, like
     ///   `OptionSet` types, this method returns any intersection between the
     ///   set and `[newMember]`, or `nil` if the intersection is empty.
-    public mutating func update(with newMember: AccessibilityTechnologies) -> AccessibilityTechnologies? {
+    public mutating func update(with _: AccessibilityTechnologies)
+        -> AccessibilityTechnologies?
+    {
         fatalError("")
-    }
-
-    // MARK: - Equatable.
-
-    /// Returns a Boolean value indicating whether two values are equal.
-    ///
-    /// Equality is the inverse of inequality. For any values `a` and `b`,
-    /// `a == b` implies that `a != b` is `false`.
-    ///
-    /// - Parameters:
-    ///   - lhs: A value to compare.
-    ///   - rhs: Another value to compare.
-    public static func == (lhs: AccessibilityTechnologies, rhs: AccessibilityTechnologies) -> Bool {
-        lhs.technologySet == rhs.technologySet
     }
 }

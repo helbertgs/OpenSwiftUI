@@ -8,6 +8,4 @@
 
 import Foundation
 
-public struct PlaceholderContentView<Value> {
-    
-}
+public struct PlaceholderContentView<Value> {}

@@ -6,16 +6,16 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("EnvironmentDefaults")
 struct EnvironmentDefaultsTests {
-    @Test func contentModeAllCases() {
+    @Test func `content mode all cases`() {
         #expect(ContentMode.allCases == [.fit, .fill])
     }
 
-    @Test func displayScaleDefaultsToOne() {
+    @Test func `display scale defaults to one`() {
         let scale: Double = EnvironmentValues().displayScale
         #expect(scale == 1)
         #expect(DisplayScaleKey.defaultValue == 1)

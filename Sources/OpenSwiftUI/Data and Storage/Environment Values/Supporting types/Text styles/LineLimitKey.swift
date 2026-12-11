@@ -8,19 +8,19 @@
 
 import Foundation
 
-@frozen public struct LineLimitKey : EnvironmentKey {
-    public static var defaultValue: Int? {
-        nil
-    }
+@frozen public struct LineLimitKey: EnvironmentKey {
+  public static var defaultValue: Int? {
+    nil
+  }
 }
 
 extension EnvironmentValues {
 
-    /// The maximum number of lines that text can occupy in a view.
-    ///
-    /// The maximum number of lines is 1 if the value is less than 1. If the value is nil, the text uses as many lines as required. The default is nil.
-    public var lineLimit: Int? {
-        get { self[LineLimitKey.self] }
-        set { self[LineLimitKey.self] = newValue }
-    }
+  /// The maximum number of lines that text can occupy in a view.
+  ///
+  /// The maximum number of lines is 1 if the value is less than 1. If the value is nil, the text uses as many lines as required. The default is nil.
+  public var lineLimit: Int? {
+    get { self[LineLimitKey.self] }
+    set { self[LineLimitKey.self] = newValue }
+  }
 }

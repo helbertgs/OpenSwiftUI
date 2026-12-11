@@ -9,10 +9,8 @@
 import Foundation
 
 extension Image {
-
     /// A provider that specifies the resizable image.
     class ResizableProvider {
-
         /// The base provider.
         let base: AnyImageProviderBox
 
@@ -23,7 +21,7 @@ extension Image {
         let resizingMode: Image.ResizingMode
 
         /// Initializes a new resizable provider.
-        /// 
+        ///
         /// - Parameters:
         ///   - base: The base provider.
         ///   - capInsets: The cap insets of the image.

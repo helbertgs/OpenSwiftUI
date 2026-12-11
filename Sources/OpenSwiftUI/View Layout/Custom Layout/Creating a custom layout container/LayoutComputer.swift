@@ -13,7 +13,6 @@ import OpenSpatial
 /// Every view of the minimal layout model (F9) outputs one. The parent proposes a size, reads the answer, then
 /// writes the child's `position` and `size` attributes (see `_ViewInputs`).
 struct LayoutComputer {
-
     /// The size the view takes for `proposal`. A `nil` dimension means "use your ideal size".
     var sizeThatFits: (ProposedViewSize) -> Size3D
 
@@ -45,7 +44,7 @@ struct LayoutComputer {
             Size3D(
                 width: Self.resolve(proposal.width, ideal: ideal.width),
                 height: Self.resolve(proposal.height, ideal: ideal.height),
-                depth: ideal.depth
+                depth: ideal.depth,
             )
         }
     }

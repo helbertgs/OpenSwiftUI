@@ -10,34 +10,34 @@ import Foundation
 
 extension Font {
 
-    /// The bold modifier.
-    struct BoldModifier : FontModifier {
+  /// The bold modifier.
+  struct BoldModifier: FontModifier {
 
-        // MARK: - Checking Characteristics
+    // MARK: - Checking Characteristics
 
-        /// Whether the bold modifier is active.
-        let isActive: Bool
+    /// Whether the bold modifier is active.
+    let isActive: Bool
 
-        // MARK: - Creating a Bold modifier
+    // MARK: - Creating a Bold modifier
 
-        /// Creates a new bold modifier with the given active state.
-        ///
-        /// - Parameter isActive: Whether the bold modifier is active.
-        init(_ isActive: Bool) {
-            self.isActive = isActive
-        }
-
-        // MARK: - Resolving a Font
-
-        /// Resolves a font with the bold modifier applied.
-        /// 
-        /// - Parameter context: The font context to resolve the font with.
-        /// - Returns: A resolved font with the bold modifier applied.
-        func resolve(_ context: Font.Context) -> Font.Resolved {
-            var resolved = context.resolved
-            resolved.isBold = isActive
-
-            return resolved
-        }
+    /// Creates a new bold modifier with the given active state.
+    ///
+    /// - Parameter isActive: Whether the bold modifier is active.
+    init(_ isActive: Bool) {
+      self.isActive = isActive
     }
+
+    // MARK: - Resolving a Font
+
+    /// Resolves a font with the bold modifier applied.
+    ///
+    /// - Parameter context: The font context to resolve the font with.
+    /// - Returns: A resolved font with the bold modifier applied.
+    func resolve(_ context: Font.Context) -> Font.Resolved {
+      var resolved = context.resolved
+      resolved.isBold = isActive
+
+      return resolved
+    }
+  }
 }

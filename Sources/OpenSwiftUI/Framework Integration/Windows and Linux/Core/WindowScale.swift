@@ -8,6 +8,21 @@
 
 /// How many device pixels a point of a window covers.
 enum WindowScale {
+    /// How many screen coordinates one point covers.
+    ///
+    /// Screen coordinates are pixels on Windows and X11, so a point covers `contentScale` of them. On macOS they are points already.
+    static func screenCoordinatesPerPoint(
+        contentScale: Double, screenCoordinatesArePixels: Bool = WindowScale.screenCoordinatesArePixels,
+    ) -> Double {
+        guard screenCoordinatesArePixels, contentScale.isFinite, contentScale > 0 else { return 1 }
+        return contentScale
+    }
+
+    #if os(macOS)
+        static let screenCoordinatesArePixels = false
+    #else
+        static let screenCoordinatesArePixels = true
+    #endif
 
     /// The display scale of a window.
     ///
@@ -16,7 +31,9 @@ enum WindowScale {
     ///   - framebufferWidth: The framebuffer width in pixels.
     ///   - windowWidth: The window width in screen coordinates.
     /// - Returns: `contentScaleX` when it is a positive number. Otherwise `framebufferWidth ÷ windowWidth`. Otherwise `1`.
-    static func displayScale(contentScaleX: Double?, framebufferWidth: Int, windowWidth: Int) -> Double {
+    static func displayScale(contentScaleX: Double?, framebufferWidth: Int, windowWidth: Int)
+        -> Double
+    {
         if let contentScaleX, contentScaleX.isFinite, contentScaleX > 0 {
             return contentScaleX
         }
@@ -29,8 +46,7 @@ enum WindowScale {
 
 /// What a window host needs to follow its framebuffer.
 @MainActor
-protocol FramebufferResizeTarget : AnyObject {
-
+protocol FramebufferResizeTarget: AnyObject {
     /// The framebuffer size in pixels.
     var framebufferPixelSize: (width: Int, height: Int) { get set }
 
@@ -42,24 +58,4 @@ protocol FramebufferResizeTarget : AnyObject {
 
     /// Asks for a new frame.
     func invalidate()
-}
-
-/// The reaction to GLFW's framebuffer-size and content-scale callbacks.
-@MainActor
-enum GLFWFramebufferResize {
-
-    /// The framebuffer changed size: update the viewport and the color target, then invalidate.
-    static func framebufferSizeChanged(width: Int, height: Int, on target: some FramebufferResizeTarget) {
-        target.framebufferPixelSize = (width, height)
-        target.resizeColorTarget()
-        target.invalidate()
-    }
-
-    /// The window moved to a display with another content scale (or the scale changed): update `displayScale`, then invalidate.
-    static func contentScaleChanged(x: Double, windowWidth: Int, on target: some FramebufferResizeTarget) {
-        target.displayScale = WindowScale.displayScale(
-            contentScaleX: x, framebufferWidth: target.framebufferPixelSize.width, windowWidth: windowWidth
-        )
-        target.invalidate()
-    }
 }

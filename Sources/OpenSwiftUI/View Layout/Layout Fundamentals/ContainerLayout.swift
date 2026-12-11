@@ -9,9 +9,8 @@
 import OpenSpatial
 
 /// How a container arranges its children (the minimal layout model of F9).
-struct ContainerArrangement : Equatable {
-
-    enum Kind : Equatable {
+struct ContainerArrangement: Equatable {
+    enum Kind: Equatable {
         /// `HStack`: children side by side, aligned vertically.
         case horizontal(VerticalAlignment)
         /// `VStack`: children one under another, aligned horizontally.
@@ -33,7 +32,7 @@ struct ContainerArrangement : Equatable {
 }
 
 /// Where a container puts one child, relative to the container's origin.
-struct ChildPlacement : Equatable {
+struct ChildPlacement: Equatable {
     var origin: Point3D
     var size: Size3D
     /// The proposal the container made to the child.
@@ -45,20 +44,27 @@ struct ChildPlacement : Equatable {
 /// Both questions the layout engine asks (how big is the container for a proposal, and where does each child go)
 /// run the same code, so the size a parent reads is the size the container then lays its children out in.
 enum ContainerLayout {
-
-    struct Result : Equatable {
+    struct Result: Equatable {
         var size: Size3D
         var placements: [ChildPlacement]
     }
 
-    static func layout(_ arrangement: ContainerArrangement, children: [LayoutComputer], proposal: ProposedViewSize) -> Result {
+    static func layout(
+        _ arrangement: ContainerArrangement, children: [LayoutComputer], proposal: ProposedViewSize,
+    ) -> Result {
         switch arrangement.kind {
-        case .horizontal(let alignment):
-            return stack(axis: .horizontal, crossFraction: alignment.fraction, spacing: arrangement.spacing, children: children, proposal: proposal)
-        case .vertical(let alignment):
-            return stack(axis: .vertical, crossFraction: alignment.fraction, spacing: arrangement.spacing, children: children, proposal: proposal)
-        case .layered(let alignment):
-            return layered(alignment, children: children, proposal: proposal)
+        case let .horizontal(alignment):
+            stack(
+                axis: .horizontal, crossFraction: alignment.fraction, spacing: arrangement.spacing,
+                children: children, proposal: proposal,
+            )
+        case let .vertical(alignment):
+            stack(
+                axis: .vertical, crossFraction: alignment.fraction, spacing: arrangement.spacing,
+                children: children, proposal: proposal,
+            )
+        case let .layered(alignment):
+            layered(alignment, children: children, proposal: proposal)
         }
     }
 
@@ -69,11 +75,18 @@ enum ContainerLayout {
 
         func main(_ size: Size3D) -> Double { self == .horizontal ? size.width : size.height }
         func cross(_ size: Size3D) -> Double { self == .horizontal ? size.height : size.width }
-        func main(_ proposal: ProposedViewSize) -> Double? { self == .horizontal ? proposal.width : proposal.height }
-        func cross(_ proposal: ProposedViewSize) -> Double? { self == .horizontal ? proposal.height : proposal.width }
+        func main(_ proposal: ProposedViewSize) -> Double? {
+            self == .horizontal ? proposal.width : proposal.height
+        }
+
+        func cross(_ proposal: ProposedViewSize) -> Double? {
+            self == .horizontal ? proposal.height : proposal.width
+        }
 
         func proposal(main: Double?, cross: Double?) -> ProposedViewSize {
-            self == .horizontal ? ProposedViewSize(width: main, height: cross) : ProposedViewSize(width: cross, height: main)
+            self == .horizontal
+                ? ProposedViewSize(width: main, height: cross)
+                : ProposedViewSize(width: cross, height: main)
         }
 
         func point(main: Double, cross: Double) -> Point3D {
@@ -81,7 +94,9 @@ enum ContainerLayout {
         }
 
         func size(main: Double, cross: Double) -> Size3D {
-            self == .horizontal ? Size3D(width: main, height: cross, depth: 0) : Size3D(width: cross, height: main, depth: 0)
+            self == .horizontal
+                ? Size3D(width: main, height: cross, depth: 0)
+                : Size3D(width: cross, height: main, depth: 0)
         }
     }
 
@@ -89,7 +104,10 @@ enum ContainerLayout {
     ///
     /// A child's flexibility is how much its main size can change: the size for an infinite proposal minus the
     /// size for a zero one. Each cross-axis proposal is the container's own.
-    private static func stack(axis: Axis, crossFraction: Double, spacing: Double?, children: [LayoutComputer], proposal: ProposedViewSize) -> Result {
+    private static func stack(
+        axis: Axis, crossFraction: Double, spacing: Double?, children: [LayoutComputer],
+        proposal: ProposedViewSize,
+    ) -> Result {
         guard !children.isEmpty else {
             return Result(size: .zero, placements: [])
         }
@@ -103,7 +121,9 @@ enum ContainerLayout {
         if let available = axis.main(proposal), available.isFinite {
             let flexibility = children.map { child -> Double in
                 let low = axis.main(child.sizeThatFits(axis.proposal(main: 0, cross: crossProposal)))
-                let high = axis.main(child.sizeThatFits(axis.proposal(main: .infinity, cross: crossProposal)))
+                let high = axis.main(
+                    child.sizeThatFits(axis.proposal(main: .infinity, cross: crossProposal)),
+                )
                 return high - low
             }
             let order = children.indices.sorted { (flexibility[$0], $0) < (flexibility[$1], $1) }
@@ -130,7 +150,11 @@ enum ContainerLayout {
         var placements: [ChildPlacement] = []
         for (index, size) in sizes.enumerated() {
             let cross = (crossSize - axis.cross(size)) * crossFraction
-            placements.append(ChildPlacement(origin: axis.point(main: cursor, cross: cross), size: size, proposal: proposals[index]))
+            placements.append(
+                ChildPlacement(
+                    origin: axis.point(main: cursor, cross: cross), size: size, proposal: proposals[index],
+                ),
+            )
             cursor += axis.main(size) + gap
         }
         let mainSize = sizes.map { axis.main($0) }.reduce(0, +) + totalGap
@@ -141,7 +165,9 @@ enum ContainerLayout {
 
     /// Every child is proposed the container's proposal; the container is as big as its biggest child in each
     /// dimension, and each child sits at the alignment inside it.
-    private static func layered(_ alignment: Alignment, children: [LayoutComputer], proposal: ProposedViewSize) -> Result {
+    private static func layered(
+        _ alignment: Alignment, children: [LayoutComputer], proposal: ProposedViewSize,
+    ) -> Result {
         let sizes = children.map { $0.sizeThatFits(proposal) }
         let width = sizes.map(\.width).max() ?? 0
         let height = sizes.map(\.height).max() ?? 0
@@ -150,10 +176,10 @@ enum ContainerLayout {
                 origin: Point3D(
                     x: (width - size.width) * alignment.horizontal.fraction,
                     y: (height - size.height) * alignment.vertical.fraction,
-                    z: 0
+                    z: 0,
                 ),
                 size: size,
-                proposal: proposal
+                proposal: proposal,
             )
         }
         return Result(size: Size3D(width: width, height: height, depth: 0), placements: placements)
@@ -163,7 +189,6 @@ enum ContainerLayout {
 // MARK: - Alignment guides
 
 extension HorizontalAlignment {
-
     /// Where the guide sits across the width of a view: 0 at the leading edge, 1 at the trailing one.
     /// Custom guides are treated as `center`; layout direction is not applied yet.
     var fraction: Double {
@@ -176,7 +201,6 @@ extension HorizontalAlignment {
 }
 
 extension VerticalAlignment {
-
     /// Where the guide sits down the height of a view: 0 at the top, 1 at the bottom.
     /// Baselines are approximated by the top (first) and the bottom (last); custom guides are treated as `center`.
     var fraction: Double {

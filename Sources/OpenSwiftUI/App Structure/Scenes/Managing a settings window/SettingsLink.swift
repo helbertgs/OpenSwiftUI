@@ -12,8 +12,7 @@ import Foundation
 ///
 /// On Windows, clicking on the link opens the window for the scene
 /// or orders it to the front if it is already open.
-public struct SettingsLink<Label> : View where Label : View {
-
+public struct SettingsLink<Label: View>: View {
     // MARK: - Checking characteristics.
 
     /// The label of the settings link.
@@ -36,7 +35,7 @@ public struct SettingsLink<Label> : View where Label : View {
     ///
     /// For more information about composing views and a view hierarchy,
     /// see <doc:Declaring-a-Custom-View>.
-    public var body: Never { 
+    public var body: Never {
         fatalError()
     }
 
@@ -46,7 +45,7 @@ public struct SettingsLink<Label> : View where Label : View {
     ///
     /// The display of the label may be customized using the ``labelStyle(_:)`` modifier.
     public init() where Label == DefaultSettingsLinkLabel {
-        self.label = DefaultSettingsLinkLabel()
+        label = DefaultSettingsLinkLabel()
     }
 
     /// Creates a settings link with a custom label.
@@ -64,7 +63,9 @@ public struct SettingsLink<Label> : View where Label : View {
     ///   - view: The settings link to create.
     ///   - inputs: The inputs for the view.
     /// - Returns: The outputs for the view.
-    public static func _makeView(view: _GraphValue<SettingsLink<Label>>, inputs: _ViewInputs) -> _ViewOutputs {
+    public static func _makeView(view _: _GraphValue<SettingsLink<Label>>, inputs _: _ViewInputs)
+        -> _ViewOutputs
+    {
         fatalError("not implemented yet")
     }
 }

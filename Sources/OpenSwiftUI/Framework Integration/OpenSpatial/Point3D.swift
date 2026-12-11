@@ -1,9 +1,8 @@
 import OpenSpatial
 
 extension Point3D {
-
     func offsetBy(dx: Double, dy: Double) -> Point3D {
-        .init(x: self.x + dx, y: self.y + dy)
+        .init(x: x + dx, y: y + dy)
     }
 
     func offsetBy(dx: Double) -> Point3D {
@@ -22,7 +21,6 @@ extension Point3D {
         .init(x: self.x * x, y: self.y * y)
     }
 
-
     func scaledBy(x: Double) -> Point3D {
         scaledBy(x: x, y: 1)
     }
@@ -31,8 +29,8 @@ extension Point3D {
         scaledBy(x: 1, y: y)
     }
 
-    func scaled(by scale: Double) -> Point3D {
-        scaledBy(x: scale, y: scale)
+    public func scaled(by scale: Double) -> Point3D {
+        Point3D(x: x * scale, y: y * scale, z: z * scale)
     }
 
     var flushingNaNs: Point3D {
@@ -45,7 +43,7 @@ extension Point3D {
 
     func approximates(_ other: Point3D, epsilon: Double) -> Bool {
         x.approximates(other.x, epsilon: epsilon)
-        && y.approximates(other.y, epsilon: epsilon)
+            && y.approximates(other.y, epsilon: epsilon)
     }
 
     mutating func clamp(size: Size3D) {
@@ -71,22 +69,18 @@ extension Point3D {
     }
 }
 
-extension Point3D {
-
-    @inlinable package subscript(d: Axis) -> Double {
-        get { return d == .horizontal ? x : y }
+package extension Point3D {
+    @inlinable subscript(d: Axis) -> Double {
+        get { d == .horizontal ? x : y }
         set { if d == .horizontal { x = newValue } else { y = newValue } }
     }
 
-
-    @inlinable package init(_ l1: Double, in first: Axis, by l2: Double) {
-        self = first == .horizontal ? Point3D(x: l1, y: l2) :
-            .init(x: l2, y: l1)
+    @inlinable init(_ l1: Double, in first: Axis, by l2: Double) {
+        self = first == .horizontal ? Point3D(x: l1, y: l2) : .init(x: l2, y: l1)
     }
 }
 
 extension Point3D {
-
     mutating func round(_ rule: FloatingPointRoundingRule, toMultipleOf m: Double) {
         x.round(rule, toMultipleOf: m)
         y.round(rule, toMultipleOf: m)
@@ -118,12 +112,11 @@ extension Point3D {
     }
 }
 
-extension Point3D : Animatable {
+extension Point3D: Animatable {
+    public typealias AnimatableData = AnimatablePair<Double, Double>
 
-   public typealias AnimatableData = AnimatablePair<Double, Double>
-
-   public var animatableData: AnimatableData {
-       @inlinable get { return .init(x, y) }
-       @inlinable set { (x, y) = (newValue.first, newValue.second) }
-   }
+    public var animatableData: AnimatableData {
+        @inlinable get { .init(x, y) }
+        @inlinable set { (x, y) = (newValue.first, newValue.second) }
+    }
 }

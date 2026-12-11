@@ -43,8 +43,7 @@ import Swift
 /// properties of the ``EnvironmentValues`` structure. For information about
 /// creating custom environment values, see the ``EnvironmentKey`` protocol.
 @propertyWrapper
-public struct Environment<Value> : DynamicProperty {
-
+public struct Environment<Value>: DynamicProperty {
     private var content: Content
 
     /// The current value of the environment property.
@@ -65,10 +64,10 @@ public struct Environment<Value> : DynamicProperty {
     ///
     public var wrappedValue: Value {
         switch content {
-            case .keyPath(let keyPath):
-                return EnvironmentValues()[keyPath: keyPath]
-            case .value(let value):
-                return value
+        case let .keyPath(keyPath):
+            EnvironmentValues()[keyPath: keyPath]
+        case let .value(value):
+            value
         }
     }
 
@@ -95,8 +94,45 @@ public struct Environment<Value> : DynamicProperty {
         content = .keyPath(keyPath)
     }
 
+    /// Registers the box that gives each copy of the view the environment of its node.
+    @MainActor
+    public static func _makeProperty(
+        in buffer: inout _DynamicPropertyBuffer, container: _GraphValue<some Any>, fieldOffset: Int,
+        inputs: inout _GraphInputs,
+    ) {
+        let field = withUnsafeBytes(of: container.wrappedValue) { bytes in
+            (bytes.baseAddress! + fieldOffset).assumingMemoryBound(to: Environment<Value>.self).pointee
+        }
+        guard case let .keyPath(keyPath) = field.content else { return }
+        buffer.append(
+            EnvironmentBox<Value>(environment: inputs.environment, keyPath: keyPath),
+            fieldOffset: fieldOffset,
+        )
+    }
+
     enum Content {
         case keyPath(KeyPath<EnvironmentValues, Value>)
         case value(Value)
+    }
+}
+
+/// Reads one key of the node's environment into the view's `@Environment` field.
+///
+/// The read happens inside the node's `body` rule, so the rule depends on the environment attribute and,
+/// through the property list's key tracking, only on the keys that were read.
+@MainActor
+struct EnvironmentBox<Value>: DynamicPropertyBox {
+    let environment: Attribute<EnvironmentValues>
+    let keyPath: KeyPath<EnvironmentValues, Value>
+
+    func update(property: inout Environment<Value>, phase _: _GraphInputs.Phase) -> Bool {
+        property.set(environment.wrappedValue[keyPath: keyPath])
+        return true
+    }
+}
+
+private extension Environment {
+    mutating func set(_ value: Value) {
+        content = .value(value)
     }
 }

@@ -9,12 +9,11 @@
 import Foundation
 
 extension Image {
-
     /// A location for the image.
     enum Location {
         /// The bundle containing the image.
         case bundle(Bundle)
-        
+
         /// The system containing the image.
         case system
     }

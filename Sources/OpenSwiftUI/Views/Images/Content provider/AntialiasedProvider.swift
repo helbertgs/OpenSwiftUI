@@ -9,10 +9,8 @@
 import Foundation
 
 extension Image {
-
     /// A provider that specifies whether to apply antialiasing when rendering the image.
     class AntialiasedProvider {
-
         /// The base provider.
         let base: AnyImageProviderBox
 
@@ -20,7 +18,7 @@ extension Image {
         let isAntialiased: Bool
 
         /// Initializes a new antialiased provider.
-        /// 
+        ///
         /// - Parameters:
         ///   - base: The base provider.
         ///   - isAntialiased: A Boolean value that specifies whether to apply antialiasing when rendering the image.

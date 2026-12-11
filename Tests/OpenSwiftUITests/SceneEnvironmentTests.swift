@@ -6,15 +6,14 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 /// The environment reaches scenes as an attribute, so inherited values flow
 /// down and scene modifiers can derive new environments from them.
 @MainActor
 struct SceneEnvironmentTests {
-
-    @Test func windowForwardsTheInheritedEnvironment() {
+    @Test func `window forwards the inherited environment`() {
         var inherited = EnvironmentValues()
         inherited.platformSystem = .linux
         let fixture = SceneFixture(makeWindow(), environment: inherited)
@@ -22,7 +21,7 @@ struct SceneEnvironmentTests {
         #expect(fixture.outputs.environmentValues.wrappedValue.platformSystem == .linux)
     }
 
-    @Test func windowEnvironmentFollowsInheritedChanges() {
+    @Test func `window environment follows inherited changes`() {
         let fixture = SceneFixture(makeWindow())
 
         // Reading first registers the dependency on the inherited environment.
@@ -32,42 +31,42 @@ struct SceneEnvironmentTests {
 
         #expect(
             fixture.outputs.environmentValues.wrappedValue.dialogSeverity == .critical,
-            "Changing the inherited environment must reach the window"
+            "Changing the inherited environment must reach the window",
         )
     }
 
-    @Test func environmentModifierOverridesTheInheritedValue() {
+    @Test func `environment modifier overrides the inherited value`() {
         var inherited = EnvironmentValues()
         inherited.platformSystem = .macOS
         let fixture = SceneFixture(
             makeWindow().environment(\.platformSystem, .windows),
-            environment: inherited
+            environment: inherited,
         )
 
         #expect(fixture.outputs.environmentValues.wrappedValue.platformSystem == .windows)
     }
 
-    @Test func environmentModifierDoesNotMutateTheInheritedEnvironment() {
+    @Test func `environment modifier does not mutate the inherited environment`() {
         var inherited = EnvironmentValues()
         inherited.platformSystem = .macOS
         let fixture = SceneFixture(
             makeWindow().environment(\.platformSystem, .windows),
-            environment: inherited
+            environment: inherited,
         )
 
         #expect(fixture.outputs.environmentValues.wrappedValue.platformSystem == .windows)
         #expect(
             fixture.inputs.environment.wrappedValue.platformSystem == .macOS,
-            "A derived environment must be a new value, not an in-place edit of its parent"
+            "A derived environment must be a new value, not an in-place edit of its parent",
         )
     }
 
-    @Test func environmentModifierKeepsOtherInheritedValues() {
+    @Test func `environment modifier keeps other inherited values`() {
         var inherited = EnvironmentValues()
         inherited.dialogSeverity = .critical
         let fixture = SceneFixture(
             makeWindow().environment(\.platformSystem, .windows),
-            environment: inherited
+            environment: inherited,
         )
         let environment = fixture.outputs.environmentValues.wrappedValue
 
@@ -75,7 +74,7 @@ struct SceneEnvironmentTests {
         #expect(environment.dialogSeverity == .critical)
     }
 
-    @Test func environmentModifierFollowsInheritedChanges() {
+    @Test func `environment modifier follows inherited changes`() {
         let fixture = SceneFixture(makeWindow().environment(\.platformSystem, .windows))
 
         #expect(fixture.outputs.environmentValues.wrappedValue.dialogSeverity == .automatic)
@@ -87,7 +86,7 @@ struct SceneEnvironmentTests {
         #expect(environment.platformSystem == .windows)
     }
 
-    @Test func environmentModifierFollowsTheModifierValue() {
+    @Test func `environment modifier follows the modifier value`() {
         let fixture = SceneFixture(makeWindow().environment(\.platformSystem, .windows))
 
         #expect(fixture.outputs.environmentValues.wrappedValue.platformSystem == .windows)
@@ -97,11 +96,12 @@ struct SceneEnvironmentTests {
         #expect(fixture.outputs.environmentValues.wrappedValue.platformSystem == .linux)
     }
 
-    @Test func nestedEnvironmentModifiersApplyInnerToOuter() {
+    @Test func `nested environment modifiers apply inner to outer`() {
         let scene = makeWindow()
             .environment(\.platformSystem, .windows)
             .environment(\.dialogSeverity, .critical)
-        let environment = SceneFixture(scene).outputs.environmentValues.wrappedValue
+        let fixture = SceneFixture(scene)
+        let environment = fixture.outputs.environmentValues.wrappedValue
 
         #expect(environment.platformSystem == .windows)
         #expect(environment.dialogSeverity == .critical)

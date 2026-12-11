@@ -1,7 +1,6 @@
 import Foundation
 
 extension PropertyList {
-
     /// Tracks which `PropertyListKey` types are read during a single rule evaluation.
     ///
     /// The `AttributeGraph` activates a fresh `Tracker` at the start of each
@@ -11,7 +10,6 @@ extension PropertyList {
     /// keys don't overlap with the keys that actually changed — fine-grained
     /// invalidation rather than coarse whole-`EnvironmentValues` invalidation.
     final class Tracker: @unchecked Sendable {
-
         /// The set of key identities read during the tracked evaluation.
         private(set) var recordedKeys: Set<ObjectIdentifier> = []
 

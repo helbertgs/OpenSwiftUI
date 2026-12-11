@@ -4,11 +4,11 @@
 //
 // Created by Helbert Gomes on Jan 4, 2025.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import OpenSpatial
 
-// A type which provides information about display hardware.
+/// A type which provides information about display hardware.
 ///
 /// You can use this type with your custom window layouts to size and position
 /// windows relative to a display's bounds.
@@ -29,8 +29,7 @@ import OpenSpatial
 ///         return WindowPlacement(position: position, size: size)
 ///     }
 ///
-public struct DisplayProxy : Equatable {
-
+public struct DisplayProxy: Equatable {
     /// The full dimensions of the display, including any space occupied by
     /// system interface elements.
     public let bounds: Rect3D
@@ -52,7 +51,7 @@ public struct DisplayProxy : Equatable {
     public let visibleRect: Rect3D
 
     /// Creates a display proxy with the given properties.
-    /// 
+    ///
     /// - Parameters:
     ///   - bounds: The full dimensions of the display, including any space occupied by system interface elements.
     ///   - safeAreaInsets: The safe area inset of this display.
@@ -61,5 +60,25 @@ public struct DisplayProxy : Equatable {
         self.bounds = bounds
         self.safeAreaInsets = safeAreaInsets
         self.visibleRect = visibleRect
+    }
+
+    /// Creates the proxy of a monitor the window system reported.
+    ///
+    /// `bounds` is the whole monitor and `visibleRect` its work area, both in points. The safe area is zero on a desktop.
+    package init(_ display: DisplayInfo) {
+        let k = display.screenCoordinatesPerPoint
+        func rect(_ x: Int, _ y: Int, _ width: Int, _ height: Int) -> Rect3D {
+            Rect3D(
+                origin: Point3D(x: Double(x) / k, y: Double(y) / k),
+                size: Size3D(width: Double(width) / k, height: Double(height) / k),
+            )
+        }
+        self.init(
+            bounds: rect(display.x, display.y, display.width, display.height),
+            safeAreaInsets: EdgeInsets(),
+            visibleRect: rect(
+                display.workAreaX, display.workAreaY, display.workAreaWidth, display.workAreaHeight,
+            ),
+        )
     }
 }

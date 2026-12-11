@@ -1,14 +1,16 @@
-import Testing
 @testable import OpenSwiftUI
-//import SwiftUI
+import Testing
+
+// import SwiftUI
 
 class AppTests {
-    @MainActor @Test func createDefaultWindow() {
+    @MainActor @Test func `create default window`() {
         let window = Window("title", id: "id") {
             Color.red
         }
 
-        let outputs = makeSUT(window)
+        let fixture = makeSUT(window)
+        let outputs = fixture.outputs
 
         #expect(outputs.id.wrappedValue == "id")
         #expect(outputs.title.wrappedValue?._resolveTitle() == "title")
@@ -16,13 +18,14 @@ class AppTests {
         #expect(outputs.size.wrappedValue == .zero)
     }
 
-    @MainActor @Test func createWindowWithDefaultSizeChanged() {
+    @MainActor @Test func `create window with default size changed`() {
         let window = Window("title", id: "id") {
             Color.red
         }
         .defaultSize(Size3D(width: 900, height: 450))
 
-        let outputs = makeSUT(window)
+        let fixture = makeSUT(window)
+        let outputs = fixture.outputs
 
         #expect(outputs.id.wrappedValue == "id")
         #expect(outputs.title.wrappedValue?._resolveTitle() == "title")
@@ -31,33 +34,25 @@ class AppTests {
     }
 
     @MainActor
-    private func makeSUT<S>(_ window: S) -> _SceneOutputs where S : Scene {
-        let graph = Graph()
-        let scene = _GraphValue(attribute: graph.input(window))
-        let inputs = _SceneInputs(graph: graph)
-        let outputs = S._makeScene(scene: scene, inputs: inputs)
-
-        return outputs
+    private func makeSUT<S: Scene>(_ window: S) -> SceneFixture<S> {
+        SceneFixture(window)
     }
 }
 
-struct WindowGroupRootContent<Content> : View where Content : View {
+struct WindowGroupRootContent<Content: View>: View {
     var body: some View {
         lazy()
     }
 
     var lazy: () -> Content
-
-    init(lazy: @escaping () -> Content) {
-        self.lazy = lazy
-    }
 }
 
+@MainActor
 extension View {
-    @MainActor func mirroring() -> some View {
+    func mirroring() -> some View {
         let mirror = Mirror(reflecting: self)
 
-        mirror.children.forEach { child in
+        for child in mirror.children {
             print("\(child.label ?? ""): \(type(of: child.value)) = \(child.value)")
         }
 
@@ -65,11 +60,12 @@ extension View {
     }
 }
 
+@MainActor
 extension Scene {
-    @MainActor func mirroring() -> some Scene {
+    func mirroring() -> some Scene {
         let mirror = Mirror(reflecting: self)
 
-        mirror.children.forEach { child in
+        for child in mirror.children {
             print("\(child.label ?? ""): \(type(of: child.value)) = \(child.value)")
         }
 

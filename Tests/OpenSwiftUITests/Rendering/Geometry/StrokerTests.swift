@@ -8,8 +8,8 @@
 
 import Foundation
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("Stroker")
 struct StrokerTests {
@@ -33,26 +33,26 @@ struct StrokerTests {
 
     // MARK: Caps
 
-    @Test func buttCapOutlineOfAHorizontalLine() {
+    @Test func `butt cap outline of A horizontal line`() {
         let outline = Stroker.outline(of: Self.line(0, 0, 10, 0), style: StrokeStyle(lineWidth: 2))
         let (x, y, w, h) = Self.box(outline)
         #expect(x == 0 && y == -1 && w == 10 && h == 2)
     }
 
-    @Test func squareCapExtendsByHalfTheWidthOnEachEnd() {
+    @Test func `square cap extends by half the width on each end`() {
         let outline = Stroker.outline(of: Self.line(0, 0, 10, 0), style: StrokeStyle(lineWidth: 2, lineCap: .square))
         let (x, y, w, h) = Self.box(outline)
         #expect(x == -1 && y == -1 && w == 12 && h == 2)
     }
 
-    @Test func roundCapExtendsByHalfTheWidthOnEachEnd() {
+    @Test func `round cap extends by half the width on each end`() {
         let outline = Stroker.outline(of: Self.line(0, 0, 10, 0), style: StrokeStyle(lineWidth: 2, lineCap: .round))
         let b = outline.boundingRect
         #expect(abs(b.minX + 1) < 1e-9 && abs(b.maxX - 11) < 1e-9)
         #expect(abs(b.minY + 1) < 1e-9 && abs(b.maxY - 1) < 1e-9)
     }
 
-    @Test func zeroLengthSubpathDrawsADotOnlyWithRoundOrSquareCaps() {
+    @Test func `zero length subpath draws A dot only with round or square caps`() {
         var dot = Path()
         dot.move(to: Point3D(x: 5, y: 5))
         dot.addLine(to: Point3D(x: 5, y: 5))
@@ -72,25 +72,25 @@ struct StrokerTests {
         return path
     }
 
-    @Test func miterJoinReachesTheCornerOfTheOffsetLines() {
+    @Test func `miter join reaches the corner of the offset lines`() {
         let b = Stroker.outline(of: Self.corner, style: StrokeStyle(lineWidth: 2, lineJoin: .miter)).boundingRect
         #expect(abs(b.maxX - 11) < 1e-9)
         #expect(abs(b.minY + 1) < 1e-9)
     }
 
-    @Test func bevelJoinCutsTheCorner() {
+    @Test func `bevel join cuts the corner`() {
         let outline = Stroker.outline(of: Self.corner, style: StrokeStyle(lineWidth: 2, lineJoin: .bevel))
         #expect(outline.contains(Point3D(x: 10.2, y: -0.2))) // inside the bevel triangle
         #expect(outline.contains(Point3D(x: 10.9, y: -0.9)) == false)
         #expect(outline.contains(Point3D(x: 10, y: 0)))
     }
 
-    @Test func miterJoinContainsTheCornerPointThatBevelDoesNot() {
+    @Test func `miter join contains the corner point that bevel does not`() {
         let miter = Stroker.outline(of: Self.corner, style: StrokeStyle(lineWidth: 2, lineJoin: .miter))
         #expect(miter.contains(Point3D(x: 10.9, y: -0.9)))
     }
 
-    @Test func miterLimitFallsBackToBevel() {
+    @Test func `miter limit falls back to bevel`() {
         var sharp = Path()
         sharp.move(to: Point3D(x: 0, y: 0))
         sharp.addLine(to: Point3D(x: 10, y: 0))
@@ -100,14 +100,14 @@ struct StrokerTests {
         #expect(unlimited.maxX > limited.maxX + 1)
     }
 
-    @Test func roundJoinStaysWithinHalfWidthOfTheVertex() {
+    @Test func `round join stays within half width of the vertex`() {
         let b = Stroker.outline(of: Self.corner, style: StrokeStyle(lineWidth: 2, lineJoin: .round)).boundingRect
         #expect(abs(b.maxX - 11) < 1e-9 && abs(b.minY + 1) < 1e-9)
         let outline = Stroker.outline(of: Self.corner, style: StrokeStyle(lineWidth: 2, lineJoin: .round))
         #expect(!outline.contains(Point3D(x: 10.9, y: -0.9)))
     }
 
-    @Test func closedSubpathHasNoCapsAndJoinsEveryCorner() {
+    @Test func `closed subpath has no caps and joins every corner`() {
         let rect = Path(Rect3D(x: 0, y: 0, width: 10, height: 10))
         let outline = Stroker.outline(of: rect, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .miter))
         let b = outline.boundingRect
@@ -119,11 +119,11 @@ struct StrokerTests {
     // MARK: Widths
 
     @Test(arguments: [0.0, -1.0, Double.nan, Double.infinity])
-    func invalidWidthProducesAnEmptyOutline(_ width: Double) {
+    func `invalid width produces an empty outline`(_ width: Double) {
         #expect(Stroker.outline(of: Self.line(0, 0, 10, 0), style: StrokeStyle(lineWidth: width)).isEmpty)
     }
 
-    @Test func curvesAreStrokedAroundTheirFlattenedShape() {
+    @Test func `curves are stroked around their flattened shape`() {
         let circle = Path(ellipseIn: Rect3D(x: 0, y: 0, width: 100, height: 100))
         let outline = Stroker.outline(of: circle, style: StrokeStyle(lineWidth: 10))
         #expect(outline.contains(Point3D(x: 50, y: 2))) // on the ring
@@ -134,7 +134,7 @@ struct StrokerTests {
 
     // MARK: Dashes
 
-    @Test func dashesSplitTheLine() {
+    @Test func `dashes split the line`() {
         let outline = Stroker.outline(of: Self.line(0, 0, 20, 0), style: StrokeStyle(lineWidth: 2, dash: [5, 5]))
         #expect(Self.subpathCount(outline) == 2)
         #expect(outline.contains(Point3D(x: 2, y: 0)))
@@ -142,7 +142,7 @@ struct StrokerTests {
         #expect(outline.contains(Point3D(x: 12, y: 0)))
     }
 
-    @Test func phaseShiftsThePattern() {
+    @Test func `phase shifts the pattern`() {
         let outline = Stroker.outline(of: Self.line(0, 0, 20, 0), style: StrokeStyle(lineWidth: 2, dash: [5, 5], dashPhase: 5))
         #expect(!outline.contains(Point3D(x: 2, y: 0)))
         #expect(outline.contains(Point3D(x: 7, y: 0)))
@@ -150,7 +150,7 @@ struct StrokerTests {
         #expect(Self.subpathCount(outline) == 2)
     }
 
-    @Test func dashesContinueAcrossJoins() {
+    @Test func `dashes continue across joins`() {
         var path = Path()
         path.move(to: Point3D(x: 0, y: 0))
         path.addLine(to: Point3D(x: 8, y: 0))
@@ -161,19 +161,19 @@ struct StrokerTests {
     }
 
     @Test(arguments: [[Double](), [0, 0], [5, -1], [5, .nan], [.infinity, 1]])
-    func invalidDashPatternsDrawASolidLine(_ dash: [Double]) {
+    func `invalid dash patterns draw A solid line`(_ dash: [Double]) {
         let solid = Stroker.outline(of: Self.line(0, 0, 20, 0), style: StrokeStyle(lineWidth: 2))
         let dashed = Stroker.outline(of: Self.line(0, 0, 20, 0), style: StrokeStyle(lineWidth: 2, dash: dash))
         #expect(solid == dashed)
     }
 
-    @Test func oddPatternsRepeat() {
+    @Test func `odd patterns repeat`() {
         let outline = Stroker.outline(of: Self.line(0, 0, 30, 0), style: StrokeStyle(lineWidth: 2, dash: [5]))
         // [5] behaves as [5, 5]: painted 0-5, 10-15, 20-25.
         #expect(Self.subpathCount(outline) == 3)
     }
 
-    @Test func negativePhaseWraps() {
+    @Test func `negative phase wraps`() {
         let a = Stroker.outline(of: Self.line(0, 0, 20, 0), style: StrokeStyle(lineWidth: 2, dash: [5, 5], dashPhase: -5))
         let b = Stroker.outline(of: Self.line(0, 0, 20, 0), style: StrokeStyle(lineWidth: 2, dash: [5, 5], dashPhase: 5))
         #expect(a.boundingRect == b.boundingRect)

@@ -8,8 +8,8 @@
 
 import Foundation
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("AffineTransform2DHelpers")
 struct AffineTransform2DHelpersTests {
@@ -17,26 +17,26 @@ struct AffineTransform2DHelpersTests {
         abs(p.x - x) < 1e-9 && abs(p.y - y) < 1e-9
     }
 
-    @Test func sixValueInitializerFillsEntries() {
+    @Test func `six value initializer fills entries`() {
         let t = AffineTransform3D(a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7)
         let c = t.components2D
         #expect(c.a == 2 && c.b == 3 && c.c == 4 && c.d == 5 && c.tx == 6 && c.ty == 7)
         #expect(AffineTransform3D(a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0).isIdentity)
     }
 
-    @Test func translationAndScale() {
+    @Test func `translation and scale`() {
         let p = Point3D(x: 1, y: 2)
         #expect(Self.close(AffineTransform3D.translation(x: 5, y: -3).apply(to: p), 6, -1))
         #expect(Self.close(AffineTransform3D.scale(x: 2, y: 3).apply(to: p), 2, 6))
     }
 
-    @Test func rotationTurnsPlusXTowardPlusY() {
+    @Test func `rotation turns plus X toward plus Y`() {
         let t = AffineTransform3D.rotation(Angle2D(degrees: 90))
         #expect(Self.close(t.apply(to: Point3D(x: 1, y: 0)), 0, 1))
         #expect(Self.close(t.apply(to: Point3D(x: 0, y: 1)), -1, 0))
     }
 
-    @Test func concatenationAppliesReceiverFirst() {
+    @Test func `concatenation applies receiver first`() {
         let translate = AffineTransform3D.translation(x: 10, y: 0)
         let scale = AffineTransform3D.scale(x: 2, y: 2)
         let origin = Point3D(x: 0, y: 0)
@@ -44,7 +44,7 @@ struct AffineTransform2DHelpersTests {
         #expect(Self.close(scale.concatenating(translate).apply(to: origin), 10, 0))
     }
 
-    @Test func inverseUndoesTheTransform() throws {
+    @Test func `inverse undoes the transform`() throws {
         let t = AffineTransform3D.rotation(Angle2D(degrees: 30))
             .concatenating(.scale(x: 2, y: 3))
             .concatenating(.translation(x: 4, y: -5))
@@ -55,7 +55,7 @@ struct AffineTransform2DHelpersTests {
         #expect(AffineTransform3D.scale(x: 0, y: 1).inverted() == nil)
     }
 
-    @Test func rectApplicationReturnsBoundingBox() {
+    @Test func `rect application returns bounding box`() {
         let rect = Rect3D(x: 0, y: 0, width: 2, height: 1)
         let rotated = AffineTransform3D.rotation(Angle2D(degrees: 90)).apply(to: rect)
         #expect(abs(rotated.minX - -1) < 1e-9 && abs(rotated.maxX) < 1e-9)

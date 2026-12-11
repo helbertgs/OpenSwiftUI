@@ -65,8 +65,8 @@ enum GoldenScenes {
     /// An 8×8 bitmap with colors, an opaque border and a translucent middle. Stored as software stores it.
     static func testImage() -> GraphicsImage {
         var bytes: [UInt8] = []
-        for y in 0..<8 {
-            for x in 0..<8 {
+        for y in 0 ..< 8 {
+            for x in 0 ..< 8 {
                 let edge = x == 0 || y == 0 || x == 7 || y == 7
                 let alpha = edge ? 1.0 : (x + y).isMultiple(of: 2) ? 0.5 : 0.25
                 let base: SIMD3<Double> = [SIMD3(1, 0.2, 0.1), SIMD3(0.1, 0.8, 0.2), SIMD3(0.1, 0.3, 1), SIMD3(1, 0.9, 0.1)][(x / 4) + 2 * (y / 4)]
@@ -197,7 +197,7 @@ enum GoldenScenes {
             c.fill(donut, with: .color(.blue), style: FillStyle(eoFill: true))
             var star = Path()
             let center = Point3D(x: 32, y: 96), radius = 28.0
-            for i in 0..<5 {
+            for i in 0 ..< 5 {
                 let angle = -Double.pi / 2 + Double(i) * 4 * Double.pi / 5
                 let p = Point3D(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
                 if i == 0 { star.move(to: p) } else { star.addLine(to: p) }
@@ -205,7 +205,7 @@ enum GoldenScenes {
             star.closeSubpath()
             c.fill(star, with: .color(.green))
             var starEvenOdd = Path()
-            for i in 0..<5 {
+            for i in 0 ..< 5 {
                 let angle = -Double.pi / 2 + Double(i) * 4 * Double.pi / 5
                 let p = Point3D(x: 96 + radius * cos(angle), y: 96 + radius * sin(angle))
                 if i == 0 { starEvenOdd.move(to: p) } else { starEvenOdd.addLine(to: p) }
@@ -278,7 +278,7 @@ enum GoldenScenes {
     static func blend() -> DisplayList {
         record { c in
             background(&c)
-            for i in 0..<28 {
+            for i in 0 ..< 28 {
                 let col = Double(i % 7) * 18, row = Double(i / 7) * 32
                 var cell = c
                 cell.fill(Path(Rect3D(x: col + 1, y: row + 1, width: 16, height: 30)), with: .linearGradient(Gradient(colors: [.blue, .yellow]), startPoint: Point3D(x: 0, y: row), endPoint: Point3D(x: 0, y: row + 32)))

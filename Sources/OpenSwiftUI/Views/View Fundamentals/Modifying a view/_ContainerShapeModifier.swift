@@ -9,17 +9,16 @@
 import Foundation
 
 @frozen
-public struct _ContainerShapeModifier<Shape> : ViewModifier where Shape : InsettableShape {
-
+public struct _ContainerShapeModifier<Shape: InsettableShape>: ViewModifier {
     public var shape: Shape
 
     @inlinable
     public init(shape: Shape) { self.shape = shape }
 
     public static func _makeView(
-        modifier: _GraphValue<_ContainerShapeModifier<Shape>>,
-        inputs: _ViewInputs,
-        body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs
+        modifier _: _GraphValue<_ContainerShapeModifier<Shape>>,
+        inputs _: _ViewInputs,
+        body _: @escaping (_Graph, _ViewInputs) -> _ViewOutputs,
     ) -> _ViewOutputs {
         fatalError("not implemented yet")
     }

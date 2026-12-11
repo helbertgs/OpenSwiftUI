@@ -155,7 +155,6 @@ import OpenSpatial
 /// key as an index on the subview. For more information about creating,
 /// setting, and accessing custom layout values, see ``LayoutValueKey``.
 public protocol Layout {
-
     /// Properties of a layout container.
     ///
     /// Implement this property in a type that conforms to the ``Layout``
@@ -404,7 +403,8 @@ public protocol Layout {
     ///
     /// - Returns: A size that indicates how much space the container
     ///   needs to arrange its subviews.
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache) -> Size3D
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache)
+        -> Size3D
 
     /// Assigns positions to each of the layout's subviews.
     ///
@@ -501,7 +501,9 @@ public protocol Layout {
     ///   - cache: Optional storage for calculated data that you can share among
     ///     the methods of your custom layout container. See
     ///     ``makeCache(subviews:)-23agy`` for details.
-    func placeSubviews(in bounds: Rect3D, proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache)
+    func placeSubviews(
+        in bounds: Rect3D, proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache,
+    )
 
     /// Returns the position of the specified horizontal alignment guide along
     /// the x axis.
@@ -553,7 +555,10 @@ public protocol Layout {
     /// - Returns: The guide's position relative to the `bounds`.
     ///   Return `nil` to indicate that the guide doesn't have an explicit
     ///   value.
-    func explicitAlignment(of guide: HorizontalAlignment, in bounds: Rect3D, proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache) -> Float?
+    func explicitAlignment(
+        of guide: HorizontalAlignment, in bounds: Rect3D, proposal: ProposedViewSize,
+        subviews: Self.Subviews, cache: inout Self.Cache,
+    ) -> Float?
 
     /// Returns the position of the specified vertical alignment guide along
     /// the y axis.
@@ -605,11 +610,13 @@ public protocol Layout {
     /// - Returns: The guide's position relative to the `bounds`.
     ///   Return `nil` to indicate that the guide doesn't have an explicit
     ///   value.
-    func explicitAlignment(of guide: VerticalAlignment, in bounds: Rect3D, proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache) -> Float?
+    func explicitAlignment(
+        of guide: VerticalAlignment, in bounds: Rect3D, proposal: ProposedViewSize,
+        subviews: Self.Subviews, cache: inout Self.Cache,
+    ) -> Float?
 }
 
-extension Layout {
-
+public extension Layout {
     /// The default property values for a layout.
     ///
     /// If you don't implement the ``layoutProperties-5rb5b`` method in
@@ -618,7 +625,7 @@ extension Layout {
     /// default values. The properties instance contains information about the
     /// layout container, like a ``LayoutProperties/stackOrientation``
     /// property that indicates the container's major axis.
-    public static var layoutProperties: LayoutProperties {
+    static var layoutProperties: LayoutProperties {
         fatalError()
     }
 
@@ -627,7 +634,7 @@ extension Layout {
     /// If you don't implement the ``updateCache(_:subviews:)-9hkj9`` method in
     /// your custom layout, the protocol uses this default implementation
     /// instead, which calls ``makeCache(subviews:)-23agy``.
-    public func updateCache(_ cache: inout Self.Cache, subviews: Self.Subviews) {
+    func updateCache(_: inout Self.Cache, subviews _: Self.Subviews) {
         fatalError()
     }
 
@@ -638,7 +645,10 @@ extension Layout {
     /// ``explicitAlignment(of:in:proposal:subviews:cache:)-8ofeu`` method in
     /// your custom layout, the protocol uses this default implementation
     /// instead, which merges the guides of all the subviews.
-    public func explicitAlignment(of guide: HorizontalAlignment, in bounds: Rect3D, proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache) -> Float? {
+    func explicitAlignment(
+        of _: HorizontalAlignment, in _: Rect3D, proposal _: ProposedViewSize,
+        subviews _: Self.Subviews, cache _: inout Self.Cache,
+    ) -> Float? {
         fatalError()
     }
 
@@ -649,7 +659,10 @@ extension Layout {
     /// ``explicitAlignment(of:in:proposal:subviews:cache:)-3iqmu`` method in
     /// your custom layout, the protocol uses this default implementation
     /// instead, which merges the guides of all the subviews.
-    public func explicitAlignment(of guide: VerticalAlignment, in bounds: Rect3D, proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache) -> Float? {
+    func explicitAlignment(
+        of _: VerticalAlignment, in _: Rect3D, proposal _: ProposedViewSize,
+        subviews _: Self.Subviews, cache _: inout Self.Cache,
+    ) -> Float? {
         fatalError()
     }
 
@@ -659,25 +672,23 @@ extension Layout {
     /// your custom layout, the protocol uses this default implementation
     /// instead, which returns the union of the spacing preferences of all
     /// the layout's subviews.
-    public func spacing(subviews: Self.Subviews, cache: inout Self.Cache) -> ViewSpacing {
+    func spacing(subviews _: Self.Subviews, cache _: inout Self.Cache) -> ViewSpacing {
         fatalError()
     }
 }
 
-extension Layout where Self.Cache == () {
-
+public extension Layout where Self.Cache == () {
     /// Returns the empty value when your layout doesn't require a cache.
     ///
     /// If you don't implement the ``makeCache(subviews:)-23agy`` method in
     /// your custom layout, the protocol uses this default implementation
     /// instead, which returns an empty value.
-    public func makeCache(subviews: Self.Subviews) -> Self.Cache {
+    func makeCache(subviews _: Self.Subviews) -> Self.Cache {
         fatalError()
     }
 }
 
-extension Layout {
-
+public extension Layout {
     /// Combines the specified views into a single composite view using
     /// the layout algorithms of the custom layout container.
     ///
@@ -699,7 +710,7 @@ extension Layout {
     ///   lay out.
     ///
     /// - Returns: A composite view that combines all the input views.
-    public func callAsFunction<V>(@ViewBuilder _ content: () -> V) -> some View where V : View  {
+    func callAsFunction(@ViewBuilder _: () -> some View) -> some View {
         fatalError()
     }
 }

@@ -12,8 +12,7 @@ import OpenSpatial
 ///
 /// A capsule shape is equivalent to a rounded rectangle where the corner radius is chosen as half the length of the rectangle's smallest edge.
 @frozen
-public struct Capsule : Shape {
-
+public struct Capsule: Shape {
     /// The style of corners drawn by the shape.
     public var style: RoundedCornerStyle
 
@@ -33,14 +32,13 @@ public struct Capsule : Shape {
     }
 }
 
-extension Capsule : InsettableShape {
-
+extension Capsule: InsettableShape {
     /// Returns an inset shape whose rectangle is smaller by `amount` on every side.
     public func inset(by amount: Double) -> some InsettableShape {
         _Inset(amount: amount, style: style)
     }
 
-    struct _Inset : InsettableShape {
+    struct _Inset: InsettableShape {
         var amount: Double
         var style: RoundedCornerStyle
 

@@ -9,128 +9,138 @@
 import Foundation
 import Synchronization
 
-struct CustomEventTrace {
+enum CustomEventTrace {
     static var isEnabled: Bool {
         fatalError("not implemented yet")
     }
 
-    static func getNextTraceID(id: consuming Atomic<Int>) -> Int {
+    static func getNextTraceID(id _: consuming Atomic<Int>) -> Int {
         fatalError("not implemented yet")
     }
 
-    static func instantiate<A>(root: Subgraph, closure: () -> A) -> A {
+    static func instantiate<A>(root _: Subgraph, closure _: () -> A) -> A {
         fatalError("not implemented yet")
     }
 
-    static func startAction(_ index: Int, _ reason: CustomEventTrace.ActionEventType.Reason?) {
+    static func startAction(_: Int, _: CustomEventTrace.ActionEventType.Reason?) {
         fatalError("not implemented yet")
     }
 
-    static func animationEnd(_ attribute: AnyAttribute?) {
+    static func animationEnd(_: AnyAttribute?) {
         fatalError("not implemented yet")
     }
 
-    static func finishAction(_ index: Int, _ reason: CustomEventTrace.ActionEventType.Reason?) {
+    static func finishAction(_: Int, _: CustomEventTrace.ActionEventType.Reason?) {
         fatalError("not implemented yet")
     }
 
-    static func animationTick(onMain: Bool, time: Double) {
+    static func animationTick(onMain _: Bool, time _: Double) {
         fatalError("not implemented yet")
     }
 
-    static func enqueueAction(_ index: Int, _ reason: CustomEventTrace.ActionEventType.Reason?) {
+    static func enqueueAction(_: Int, _: CustomEventTrace.ActionEventType.Reason?) {
         fatalError("not implemented yet")
     }
 
-    static func uninstantiate<A>(root: Subgraph, closure: () -> A) -> A {
+    static func uninstantiate<A>(root _: Subgraph, closure _: () -> A) -> A {
         fatalError("not implemented yet")
     }
 
-    static func additionalInfo(_ index: Int, info: AnyAttribute?) {
+    static func additionalInfo(_: Int, info _: AnyAttribute?) {
         fatalError("not implemented yet")
     }
 
-    static func animationBegin(attribute: AnyAttribute?, propertyType: Any.Type, function: Animation.Function) {
+    static func animationBegin(
+        attribute _: AnyAttribute?, propertyType _: Any.Type, function _: Animation.Function,
+    ) {
         fatalError("not implemented yet")
     }
 
-    static func instantiateEnd(_ subgraph: Subgraph) {
+    static func instantiateEnd(_: Subgraph) {
         fatalError("not implemented yet")
     }
 
-    static func setNeedsUpdate(values: ViewGraphRootValues, graph: Graph) {
+    static func setNeedsUpdate(values _: ViewGraphRootValues, graph _: Graph) {
         fatalError("not implemented yet")
     }
 
-    static func transactionEnd(_ index: Int) {
+    static func transactionEnd(_: Int) {
         fatalError("not implemented yet")
     }
 
-    static func instantiateBegin(_ subgraph: Subgraph) {
+    static func instantiateBegin(_: Subgraph) {
         fatalError("not implemented yet")
     }
 
-    static func transactionBegin(_ index: Int) {
+    static func transactionBegin(_: Int) {
         fatalError("not implemented yet")
     }
 
-    static func animationRetarget(attribute: AnyAttribute?, propertyType: Any.Type, function: Animation.Function) {
+    static func animationRetarget(
+        attribute _: AnyAttribute?, propertyType _: Any.Type, function _: Animation.Function,
+    ) {
         fatalError("not implemented yet")
     }
 
-    static func dynamicBodyUpdate(buffer: _DynamicPropertyBuffer, hasValue: Bool, bodyChanged: Bool) {
+    static func dynamicBodyUpdate(buffer _: _DynamicPropertyBuffer, hasValue _: Bool, bodyChanged _: Bool) {
         fatalError("not implemented yet")
     }
 
-    static func isCategoryEnabled(_ category: CustomEventCategory) -> Bool {
+    static func isCategoryEnabled(_: CustomEventCategory) -> Bool {
         fatalError("not implemented yet")
     }
 
-    static func transactionAppend(to: Int) {
+    static func transactionAppend(to _: Int) {
         fatalError("not implemented yet")
     }
 
-    static func setEnabledCategory(_ category: CustomEventCategory, enabled: Bool) {
+    static func setEnabledCategory(_: CustomEventCategory, enabled _: Bool) {
         fatalError("not implemented yet")
     }
 
-    static func transactionEnqueue(_ index: Int) {
+    static func transactionEnqueue(_: Int) {
         fatalError("not implemented yet")
     }
 
-    static func animationAttrUpdate(_ attribute: AnyAttribute?) {
+    static func animationAttrUpdate(_: AnyAttribute?) {
         fatalError("not implemented yet")
     }
 
-    static func recordGraphHostRoot(_ graph: Graph?, _ subgraph: Subgraph, newRoot: Subgraph, _ host: GraphHost) {
+    static func recordGraphHostRoot(
+        _: Graph?, _: Subgraph, newRoot _: Subgraph, _: GraphHost,
+    ) {
         fatalError("not implemented yet")
     }
 
-    static func recordNamedProperty<A>(_ values: ViewGraphRootValues, _ attribute: Attribute<A>) -> Attribute<A> {
+    static func recordNamedProperty<A>(_: ViewGraphRootValues, _: Attribute<A>)
+        -> Attribute<A>
+    {
         fatalError("not implemented yet")
     }
 
-    static func animationScheduleTick(attribute: AnyAttribute?, time: Double) {
+    static func animationScheduleTick(attribute _: AnyAttribute?, time _: Double) {
         fatalError("not implemented yet")
     }
 
-    static func observableFireWithTransaction(transaction: Int, key: AnyKeyPath?, attribute: AnyAttribute) {
+    static func observableFireWithTransaction(
+        transaction _: Int, key _: AnyKeyPath?, attribute _: AnyAttribute,
+    ) {
         fatalError("not implemented yet")
     }
 
-    static func transactionContinueAsContinuation(_ host: GraphHost) {
+    static func transactionContinueAsContinuation(_: GraphHost) {
         fatalError("not implemented yet")
     }
 
-    static func transactionContinueAsNewTransaction(_ index: Int) {
+    static func transactionContinueAsNewTransaction(_: Int) {
         fatalError("not implemented yet")
     }
 
-    static func trace<A>(_ category: CustomEventCategory, _ index: Int, value: A) {
+    static func trace(_: CustomEventCategory, _: Int, value _: some Any) {
         fatalError("not implemented yet")
     }
 
-    static func register(graph: Graph) {
+    static func register(graph _: Graph) {
         fatalError("not implemented yet")
     }
 }

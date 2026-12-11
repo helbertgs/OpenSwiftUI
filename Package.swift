@@ -23,7 +23,7 @@ let package = Package(
 
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.1.0"),
         .package(url: "https://github.com/realm/SwiftLint.git", from: "0.54.0"),
-        .package(url: "https://github.com/nicklockwood/SwiftFormat.git", from: "0.53.0"),
+        .package(url: "https://github.com/nicklockwood/SwiftFormat.git", from: "0.64.8"),
     ],
     targets: [
         .target(

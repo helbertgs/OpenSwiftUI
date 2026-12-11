@@ -8,23 +8,21 @@
 
 import Foundation
 
-public protocol AnyContainerShapeType { }
+public protocol AnyContainerShapeType {}
 
 struct ContainerShapeData {
-    
     let context: ContainerShapeContext
     let shape: Attribute<any Shape>
     let type: AnyContainerShapeType.Type
 
     init(
-        type: AnyContainerShapeType.Type, 
-        shape: Attribute<any Shape>, 
-        context: ContainerShapeContext, 
-        isSystemShape: Bool = false
+        type: AnyContainerShapeType.Type,
+        shape: Attribute<any Shape>,
+        context: ContainerShapeContext,
+        isSystemShape _: Bool = false,
     ) {
         self.context = context
         self.shape = shape
         self.type = type
     }
 }
-

@@ -8,8 +8,7 @@
 
 import Swift
 
-public struct WindowToolbarStyleModifier<Style> : SceneModifier where Style : WindowToolbarStyle {
-
+public struct WindowToolbarStyleModifier<Style: WindowToolbarStyle>: SceneModifier {
     // MARK: - Type Alias.
 
     public typealias Body = Never
@@ -18,15 +17,9 @@ public struct WindowToolbarStyleModifier<Style> : SceneModifier where Style : Wi
 
     nonisolated(unsafe) var style: Style
 
-    // MARK: - Constructor(s).
-
-    init(style: Style) {
-        self.style = style
-    }
-    
     // MARK: - Function(s).
-    
-    public func body(content: Content) -> Never {
+
+    public func body(content _: Content) -> Never {
         fatalError()
     }
 
@@ -35,8 +28,16 @@ public struct WindowToolbarStyleModifier<Style> : SceneModifier where Style : Wi
     public static func _makeScene(
         modifier: _GraphValue<WindowToolbarStyleModifier<Style>>,
         inputs: _SceneInputs,
-        body: (_Graph, _SceneInputs) -> _SceneOutputs
+        body: (_Graph, _SceneInputs) -> _SceneOutputs,
     ) -> _SceneOutputs {
-        fatalError()
+        body(
+            _Graph(modifier.projectedValue.graph),
+            inputs.writingEnvironment(
+                of: modifier, name: "windowToolbarStyle",
+                mark: { _ in \EnvironmentValues.windowToolbarStyle },
+            ) { modifier, environment in
+                environment.windowToolbarStyle = modifier.style
+            },
+        )
     }
 }

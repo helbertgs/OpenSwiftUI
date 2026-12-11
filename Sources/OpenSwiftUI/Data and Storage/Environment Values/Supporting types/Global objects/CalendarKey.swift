@@ -9,16 +9,16 @@
 import Foundation
 import Swift
 
-public struct CalendarKey : EnvironmentKey {
-    public static var defaultValue: Calendar {
-        .current
-    }
+struct CalendarKey: EnvironmentKey {
+  public static var defaultValue: Calendar {
+    .current
+  }
 }
 
 extension EnvironmentValues {
-    /// The current calendar that views should use when handling dates.
-    var calendar : Calendar {
-        get { self[CalendarKey.self] }
-        set { self[CalendarKey.self] = newValue }
-    }
+  /// The current calendar that views should use when handling dates.
+  public var calendar: Calendar {
+    get { self[CalendarKey.self] }
+    set { self[CalendarKey.self] = newValue }
+  }
 }

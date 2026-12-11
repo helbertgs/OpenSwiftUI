@@ -10,8 +10,7 @@ import OpenSpatial
 
 /// A shape with an affine transform applied to it.
 @frozen
-public struct TransformedShape<Content> : Shape where Content : Shape {
-
+public struct TransformedShape<Content: Shape>: Shape {
     public var shape: Content
 
     public var transform: AffineTransform3D
@@ -20,7 +19,6 @@ public struct TransformedShape<Content> : Shape where Content : Shape {
     public init(shape: Content, transform: AffineTransform3D) {
         self.shape = shape
         self.transform = transform
-
     }
 
     /// Describes this shape as a path within a rectangular frame of reference.

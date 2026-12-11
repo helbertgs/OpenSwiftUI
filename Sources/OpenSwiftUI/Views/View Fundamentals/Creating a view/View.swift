@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Oct 11, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 import OpenCombine
@@ -45,12 +45,11 @@ import OpenCombine
 /// and respond to <doc:View-Input-and-Events>.
 /// You can also collect groups of default modifiers into new,
 /// custom view modifiers for easy reuse.
-@_typeEraser(DebugReplaceableView) 
-@_typeEraser(AnyView) 
+@_typeEraser(DebugReplaceableView)
+@_typeEraser(AnyView)
 @MainActor @preconcurrency public protocol View {
-
     // MARK: - Associated Type(s).
-    
+
     /// The type of view representing the body of this view.
     ///
     /// When you create a custom view, Swift infers this type from your
@@ -82,7 +81,8 @@ import OpenCombine
     ///   - view: The graph value wrapping this view instance.
     ///   - inputs: The view inputs propagated from the parent context.
     /// - Returns: The `_ViewOutputs` produced for this view.
-    @MainActor @preconcurrency static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs
+    @MainActor @preconcurrency static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs)
+        -> _ViewOutputs
 
     /// Builds the list of view elements this view contributes to a container.
     ///
@@ -112,21 +112,44 @@ import OpenCombine
     static func _viewListCount(inputs: _ViewListCountInputs) -> Int?
 }
 
-extension View {
-
+public extension View {
     /// Default implementation: a composite view outputs what its `body` outputs.
     ///
     /// A rule attribute evaluates `view.body`; the body's own `_makeView` builds the outputs. A primitive view
     /// (`Body == Never`) has no body to expand, so it must provide its own `_makeView`.
     ///
-    /// `DynamicProperty` values are not updated here yet: `@State`, `@Environment` and friends are outside the
-    /// minimal view graph of F9.
-    public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
+    /// The `DynamicProperty` fields of the view are registered in a `_DynamicPropertyBuffer` and updated
+    /// before every evaluation of `body`.
+    static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
         guard Body.self != Never.self else {
             fatalError("primitive view \(Self.self) has no _makeView")
         }
-        let bodyAttribute = inputs.graph.rule(name: "\(Self.self).body") {
-            view.wrappedValue.body
+        // Dynamic properties (`@State`, …) get a box per node, and the node's boxes rewrite the fields
+        // of the view's copy before `body` is read.
+        var graphInputs = inputs.base
+        let buffer = _DynamicPropertyBuffer.make(for: Self.self, container: view, inputs: &graphInputs)
+        let phase = inputs.base.phase
+        #if canImport(Observation)
+            let tracker = ObservationTracker(graph: inputs.graph)
+        #endif
+        let bodyAttribute: Attribute<Body> = if buffer.count == 0 {
+            inputs.graph.rule(name: "\(Self.self).body") {
+                #if canImport(Observation)
+                    tracker.track { view.wrappedValue.body }
+                #else
+                    view.wrappedValue.body
+                #endif
+            }
+        } else {
+            inputs.graph.rule(name: "\(Self.self).body") {
+                var current = view.wrappedValue
+                buffer.update(container: &current, phase: phase.wrappedValue)
+                #if canImport(Observation)
+                    return tracker.track { current.body }
+                #else
+                    return current.body
+                #endif
+            }
         }
         return Body._makeView(view: _GraphValue(attribute: bodyAttribute), inputs: inputs)
     }
@@ -136,35 +159,38 @@ extension View {
     /// Single-element views (everything except `ForEach`) inherit this: they
     /// build their full outputs via `_makeView` and expose the same view list
     /// through the list API, so containers can treat all children uniformly.
-    public static func _makeViewList(view: _GraphValue<Self>, inputs: _ViewListInputs) -> _ViewListOutputs {
+    static func _makeViewList(view _: _GraphValue<Self>, inputs _: _ViewListInputs)
+        -> _ViewListOutputs
+    {
         fatalError("Work in progress")
-//        guard let graph = _GraphContext.current else {
-//            fatalError("_makeViewList called outside of _GraphContext.withGraph")
-//        }
-//
-//        let txAttr = graph.input(name: "transaction", Transaction())
-//        var viewInputs = _ViewInputs(
-//            frame: inputs.frame.projectedValue,
-//            environment: inputs.environment.projectedValue,
-//            transaction: txAttr
-//        )
-//        viewInputs.gestureHandler = inputs.gestureHandler
-//        let outputs = _makeView(view: view, inputs: viewInputs)
-//
-//        return _ViewListOutputs(viewList: outputs.viewList)
+        //        guard let graph = _GraphContext.current else {
+        //            fatalError("_makeViewList called outside of _GraphContext.withGraph")
+        //        }
+        //
+        //        let txAttr = graph.input(name: "transaction", Transaction())
+        //        var viewInputs = _ViewInputs(
+        //            frame: inputs.frame.projectedValue,
+        //            environment: inputs.environment.projectedValue,
+        //            transaction: txAttr
+        //        )
+        //        viewInputs.gestureHandler = inputs.gestureHandler
+        //        let outputs = _makeView(view: view, inputs: viewInputs)
+        //
+        //        return _ViewListOutputs(viewList: outputs.viewList)
     }
 
     /// Default implementation: every plain view contributes exactly one element.
-    public static func _viewListCount(inputs: _ViewListCountInputs) -> Int? { 1 }
+    static func _viewListCount(inputs _: _ViewListCountInputs) -> Int? { 1 }
 }
 
-extension View where Self.Body == Never {
-    public var body : Never {
+public extension View where Self.Body == Never {
+    var body: Never {
         fatalError("Never view has no body")
     }
 }
 
-extension View {
+@MainActor
+public extension View {
     /// Applies a modifier to a view and returns a new view.
     ///
     /// Use this modifier to combine a ``View`` and a ``ViewModifier``, to
@@ -207,13 +233,12 @@ extension View {
     ///  rectangle.](OpenSwiftUI-View-ViewModifier.png)
     ///
     /// - Parameter modifier: The modifier to apply to this view.
-    @MainActor @preconcurrency public func modifier<T>(_ modifier: T) -> ModifiedContent<Self, T> {
+    @preconcurrency func modifier<T>(_ modifier: T) -> ModifiedContent<Self, T> {
         .init(content: self, modifier: modifier)
     }
 }
 
-extension View {
-
+public extension View {
     /// Adds an action to perform before this view appears.
     ///
     /// The exact moment that OpenSwiftUI calls this method
@@ -225,7 +250,7 @@ extension View {
     ///   call has no effect.
     ///
     /// - Returns: A view that triggers `action` before it appears.
-    @inlinable public func onAppear(perform action: (() -> Void)? = nil) -> some View {
+    @inlinable func onAppear(perform action: (() -> Void)? = nil) -> some View {
         modifier(_AppearanceActionModifier(appear: action))
     }
 
@@ -240,29 +265,33 @@ extension View {
     ///   call has no effect.
     ///
     /// - Returns: A view that triggers `action` after it disappears.
-    @inlinable public func onDisappear(perform action: (() -> Void)? = nil) -> some View {
+    @inlinable func onDisappear(perform action: (() -> Void)? = nil) -> some View {
         modifier(_AppearanceActionModifier(disappear: action))
     }
 }
 
-extension View {
-    @inlinable public func environment<V>(_ keyPath: WritableKeyPath<EnvironmentValues, V>, _ value: V) -> some View {
+public extension View {
+    @inlinable func environment<V>(
+        _ keyPath: WritableKeyPath<EnvironmentValues, V>, _ value: V,
+    ) -> some View {
         modifier(_EnvironmentKeyWritingModifier(keyPath: keyPath, value: value))
     }
 
-//    @inlinable public func environmentObject<T>(_ object: T) -> some View where T : OpenCombine.ObservableObject {
-//        environment(T.environmentStore, object)
-//    }
+    /// Supplies an `ObservableObject` to a view subhierarchy, for `@EnvironmentObject` to read.
+    @MainActor func environmentObject<T: OpenCombine.ObservableObject>(_ object: T) -> some View {
+        environment(\.[object: EnvironmentObjectSlot<T>()], object)
+    }
 }
 
-extension View {
-    @inlinable public func onChange<V>(of value: V, perform action: @escaping (_ newValue: V) -> Void) -> some View where V : Equatable {
+public extension View {
+    @inlinable func onChange<V: Equatable>(of value: V, perform action: @escaping (_ newValue: V) -> Void)
+        -> some View
+    {
         modifier(_ValueActionModifier(value: value, action: action))
     }
 }
 
-extension View {
-
+public extension View {
     /// Sets the container shape to use for any container relative shape
     /// within this view.
     ///
@@ -283,7 +312,7 @@ extension View {
     ///     }
     ///
     /// - SeeAlso: ``View/containerShape(_:)-(RoundedRectangularShape)``
-    @inlinable public func containerShape<T>(_ shape: T) -> some View where T : InsettableShape {
+    @inlinable func containerShape(_ shape: some InsettableShape) -> some View {
         modifier(_ContainerShapeModifier(shape: shape))
     }
 
@@ -309,7 +338,7 @@ extension View {
     ///     }
     ///
     /// - SeeAlso: ``View/containerShape(_:)-(T)``
-    @inlinable public func containerShape(_ shape: some RoundedRectangularShape) -> some View {
+    @inlinable func containerShape(_ shape: some RoundedRectangularShape) -> some View {
         modifier(_ContainerShapeModifier(shape: shape))
     }
 }

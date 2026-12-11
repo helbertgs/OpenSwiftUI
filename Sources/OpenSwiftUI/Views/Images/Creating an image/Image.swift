@@ -59,45 +59,43 @@ import OpenSpatial
 /// VoiceOver. For images that are only present for aesthetic reasons, use an
 /// initializer with the `decorative` parameter; the accessibility systems
 /// ignore these images.
-@frozen public struct Image : Equatable, Hashable, Sendable {
-
+@frozen public struct Image: Equatable, Hashable, Sendable {
     // MARK: - Checking Characteristics.
-
 
     /// The provider of the image.
     var provider: AnyImageProviderBox
 
     /// Initializes an image with a provider.
-    /// 
+    ///
     /// - Parameter provider: The provider of the image.
     init(provider: AnyImageProviderBox) {
         self.provider = provider
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Sets the mode by which OpenSwiftUI resizes an image to fit its space.
     /// - Parameters:
     ///   - capInsets: Inset values that indicate a portion of the image that
     ///   OpenSwiftUI doesn't resize.
     ///   - resizingMode: The mode by which OpenSwiftUI resizes the image.
     /// - Returns: An image, with the new resizing behavior set.
-    public func resizable(capInsets: EdgeInsets = EdgeInsets(), resizingMode: Image.ResizingMode = .stretch) -> Image {
+    func resizable(
+        capInsets: EdgeInsets = EdgeInsets(), resizingMode: Image.ResizingMode = .stretch,
+    ) -> Image {
         Image(
             provider: ImageProviderBox(
                 provider: ResizableProvider(
-                    base: provider, 
-                    capInsets: capInsets, 
-                    resizingMode: resizingMode
-                )
-            )
+                    base: provider,
+                    capInsets: capInsets,
+                    resizingMode: resizingMode,
+                ),
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Specifies the current level of quality for rendering an
     /// image that requires interpolation.
     ///
@@ -107,14 +105,14 @@ extension Image {
     /// the `Interpolation` type, that OpenSwiftUI applies when interpolating
     /// an image.
     /// - Returns: An image with the given interpolation value set.
-    public func interpolation(_ interpolation: Image.Interpolation) -> Image {
+    func interpolation(_ interpolation: Image.Interpolation) -> Image {
         Image(
             provider: ImageProviderBox(
                 provider: InterpolationProvider(
-                    base: provider, 
-                    interpolation: interpolation
-                )
-            )
+                    base: provider,
+                    interpolation: interpolation,
+                ),
+            ),
         )
     }
 
@@ -123,78 +121,74 @@ extension Image {
     /// - Parameter isAntialiased: A Boolean value that specifies whether to
     /// allow antialiasing. Pass `true` to allow antialising, `false` otherwise.
     /// - Returns: An image with the antialiasing behavior set.
-    public func antialiased(_ isAntialiased: Bool) -> Image {
+    func antialiased(_ isAntialiased: Bool) -> Image {
         Image(
             provider: ImageProviderBox(
                 provider: AntialiasedProvider(
-                    base: provider, 
-                    isAntialiased: isAntialiased
-                )
-            )
+                    base: provider,
+                    isAntialiased: isAntialiased,
+                ),
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Sets the rendering mode for symbol images within this view.
     ///
     /// - Parameter mode: The symbol rendering mode to use.
     ///
     /// - Returns: A view that uses the rendering mode you supply.
-    public func symbolRenderingMode(_ mode: SymbolRenderingMode?) -> Image {
+    func symbolRenderingMode(_ mode: SymbolRenderingMode?) -> Image {
         Image(
             provider: ImageProviderBox(
                 provider: SymbolRenderingModeProvider(
-                    base: provider, 
-                    mode: mode
-                )
-            )
+                    base: provider,
+                    mode: mode,
+                ),
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Sets the variable value mode mode for symbol images within this view.
     ///
     /// - Parameter mode: The symbol variable value mode to use.
     ///
     /// - Returns: A view that uses the symbol variable value mode you supply.
-    public func symbolVariableValueMode(_ mode: SymbolVariableValueMode?) -> Image {
+    func symbolVariableValueMode(_ mode: SymbolVariableValueMode?) -> Image {
         Image(
             provider: ImageProviderBox(
                 provider: SymbolVariableValueModeProvider(
-                    base: provider, 
-                    mode: mode
-                )
-            )
+                    base: provider,
+                    mode: mode,
+                ),
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Sets the color rendering mode of the image.
     ///
     /// - Parameter mode: The color rendering mode, or nil to use the
     ///   default mode.
     ///
     /// - Returns: A view that specifies how to fill symbol images.
-    public func symbolColorRenderingMode(_ mode: SymbolColorRenderingMode?) -> Image {
+    func symbolColorRenderingMode(_ mode: SymbolColorRenderingMode?) -> Image {
         Image(
             provider: ImageProviderBox(
                 provider: SymbolColorRenderingModeProvider(
-                    base: provider, 
-                    mode: mode
-                )
-            )
+                    base: provider,
+                    mode: mode,
+                ),
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Indicates whether OpenSwiftUI renders an image as-is, or
     /// by using a different mode.
     ///
@@ -237,8 +231,8 @@ extension Image {
     /// rendering mode with a blue foreground color. This mode applies the
     /// foreground color to the entire image, regardless of the user's Appearance preferences.
     ///
-    ///```swift
-    ///HStack {
+    /// ```swift
+    /// HStack {
     ///    Image(systemName: "person.crop.circle.badge.plus")
     ///    Image(systemName: "person.crop.circle.badge.plus")
     ///        .renderingMode(.original)
@@ -246,9 +240,9 @@ extension Image {
     ///    Image(systemName: "person.crop.circle.badge.plus")
     ///        .renderingMode(.template)
     ///        .foregroundColor(.blue)
-    ///}
-    ///.font(.largeTitle)
-    ///```
+    /// }
+    /// .font(.largeTitle)
+    /// ```
     ///
     /// ![A horizontal layout of three versions of the same symbol: a person
     /// icon in a circle with a plus icon overlaid at the bottom left. Each
@@ -262,20 +256,19 @@ extension Image {
     ///
     /// - Parameter renderingMode: The mode OpenSwiftUI uses to render images.
     /// - Returns: A modified ``Image``.
-    public func renderingMode(_ renderingMode: Image.TemplateRenderingMode?) -> Image {
+    func renderingMode(_ renderingMode: Image.TemplateRenderingMode?) -> Image {
         Image(
             provider: ImageProviderBox(
                 provider: RenderingModeProvider(
-                    base: provider, 
-                    mode: renderingMode
-                )
-            )
+                    base: provider,
+                    mode: renderingMode,
+                ),
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Creates a labeled image that you can use as content for controls.
     ///
     /// - Parameters:
@@ -283,12 +276,12 @@ extension Image {
     ///     localization key with which to label the image.
     ///   - bundle: The bundle to search for the image resource and localization
     ///     content. If `nil`, OpenSwiftUI uses the main `Bundle`. Defaults to `nil`.
-    public init(_ name: String, bundle: Bundle? = nil) {
-        self.provider = ImageProviderBox(
+    init(_ name: String, bundle: Bundle? = nil) {
+        provider = ImageProviderBox(
             provider: NamedImageProvider(
-                name: name, 
-                location: .bundle(bundle ?? .main)
-            )
+                name: name,
+                location: .bundle(bundle ?? .main),
+            ),
         )
     }
 
@@ -301,13 +294,13 @@ extension Image {
     ///     OpenSwiftUI uses the main `Bundle`. Defaults to `nil`.
     ///   - label: The label associated with the image. OpenSwiftUI uses the label
     ///     for accessibility.
-    public init(_ name: String, bundle: Bundle? = nil, label: Text) {
-        self.provider = ImageProviderBox(
+    init(_ name: String, bundle: Bundle? = nil, label: Text) {
+        provider = ImageProviderBox(
             provider: NamedImageProvider(
-                name: name, 
+                name: name,
                 label: label,
-                location: .bundle(bundle ?? .main)
-            )
+                location: .bundle(bundle ?? .main),
+            ),
         )
     }
 
@@ -319,13 +312,13 @@ extension Image {
     ///   - name: The name of the image resource to lookup
     ///   - bundle: The bundle to search for the image resource. If `nil`,
     ///     OpenSwiftUI uses the main `Bundle`. Defaults to `nil`.
-    public init(decorative name: String, bundle: Bundle? = nil) {
-        self.provider = ImageProviderBox(
+    init(decorative name: String, bundle: Bundle? = nil) {
+        provider = ImageProviderBox(
             provider: NamedImageProvider(
-                name: name, 
+                name: name,
                 location: .bundle(bundle ?? .main),
-                decorative: true
-            )
+                decorative: true,
+            ),
         )
     }
 
@@ -341,18 +334,17 @@ extension Image {
     /// - Parameters:
     ///   - systemName: The name of the system symbol image.
     ///     Use the SF Symbols app to look up the names of system symbol images.
-    public init(systemName: String) {
-        self.provider = ImageProviderBox(
+    init(systemName: String) {
+        provider = ImageProviderBox(
             provider: NamedImageProvider(
-                name: systemName, 
-                location: .system
-            )
+                name: systemName,
+                location: .system,
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Creates a system symbol image with a variable value.
     ///
     /// This initializer creates an image using a system-provided symbol. The
@@ -388,13 +380,13 @@ extension Image {
     ///     specified. If the symbol doesn't support variable values, this
     ///     parameter has no effect. Use the SF Symbols app to look up which
     ///     symbols support variable values.
-    public init(systemName: String, variableValue: Double?) {
-        self.provider = ImageProviderBox(
+    init(systemName: String, variableValue: Double?) {
+        provider = ImageProviderBox(
             provider: NamedImageProvider(
-                name: systemName, 
+                name: systemName,
                 value: variableValue,
-                location: .system
-            )
+                location: .system,
+            ),
         )
     }
 
@@ -420,13 +412,13 @@ extension Image {
     ///     localization content. If `nil`, OpenSwiftUI uses the main
     ///     `Bundle`. Defaults to `nil`.
     ///
-    public init(_ name: String, variableValue: Double?, bundle: Bundle? = nil) {
-        self.provider = ImageProviderBox(
+    init(_ name: String, variableValue: Double?, bundle: Bundle? = nil) {
+        provider = ImageProviderBox(
             provider: NamedImageProvider(
-                name: name, 
+                name: name,
                 value: variableValue,
-                location: .bundle(bundle ?? .main)
-            )
+                location: .bundle(bundle ?? .main),
+            ),
         )
     }
 
@@ -452,14 +444,14 @@ extension Image {
     ///   - label: The label associated with the image. OpenSwiftUI uses
     ///     the label for accessibility.
     ///
-    public init(_ name: String, variableValue: Double?, bundle: Bundle? = nil, label: Text) {
-        self.provider = ImageProviderBox(
+    init(_ name: String, variableValue: Double?, bundle: Bundle? = nil, label: Text) {
+        provider = ImageProviderBox(
             provider: NamedImageProvider(
-                name: name, 
+                name: name,
                 value: variableValue,
                 label: label,
-                location: .bundle(bundle ?? .main)
-            )
+                location: .bundle(bundle ?? .main),
+            ),
         )
     }
 
@@ -484,32 +476,30 @@ extension Image {
     ///   - bundle: The bundle to search for the image resource. If
     ///     `nil`, OpenSwiftUI uses the main `Bundle`. Defaults to `nil`.
     ///
-    public init(decorative name: String, variableValue: Double?, bundle: Bundle? = nil) {
-        self.provider = ImageProviderBox(
+    init(decorative name: String, variableValue: Double?, bundle: Bundle? = nil) {
+        provider = ImageProviderBox(
             provider: NamedImageProvider(
-                name: name, 
+                name: name,
                 value: variableValue,
-                location: .bundle(bundle ?? .main)
-            )
+                location: .bundle(bundle ?? .main),
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Initialize an `Image` with an image resource.
-    public init(_ resource: ImageResource) {
-        self.provider = ImageProviderBox(
+    init(_ resource: ImageResource) {
+        provider = ImageProviderBox(
             provider: NamedImageProvider(
-                name: resource.name, 
-                location: .bundle(resource.bundle)
-            )
+                name: resource.name,
+                location: .bundle(resource.bundle),
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Returns a new image configured with the specified allowed
     /// dynamic range.
     ///
@@ -523,20 +513,19 @@ extension Image {
     ///   restore the default allowed range.
     ///
     /// - Returns: a new image.
-    public func allowedDynamicRange(_ range: Image.DynamicRange?) -> Image {
+    func allowedDynamicRange(_ range: Image.DynamicRange?) -> Image {
         Image(
             provider: ImageProviderBox(
                 provider: DynamicRangeProvider(
-                    base: provider, 
-                    range: range
-                )
-            )
+                    base: provider,
+                    range: range,
+                ),
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Initializes an image of the given size, with contents provided by a
     /// custom rendering closure.
     ///
@@ -572,51 +561,52 @@ extension Image {
     ///     Defaults to ``ColorRenderingMode/nonLinear``.
     ///   - renderer: A closure to draw the contents of the image. The closure
     ///     receives a ``GraphicsContext`` as its parameter.
-    public init(size: Size3D, label: Text? = nil, opaque: Bool = false, colorMode: ColorRenderingMode = .nonLinear, renderer: @escaping (inout GraphicsContext) -> Void) {
-        self.provider = ImageProviderBox(
+    init(
+        size: Size3D, label: Text? = nil, opaque: Bool = false,
+        colorMode: ColorRenderingMode = .nonLinear, renderer: @escaping (inout GraphicsContext) -> Void,
+    ) {
+        provider = ImageProviderBox(
             provider: RenderedImageProviderBox(
-                size: size, 
-                label: label, 
-                opaque: opaque, 
-                colorMode: colorMode, 
-                renderer: renderer
-            )
+                size: size,
+                label: label,
+                opaque: opaque,
+                colorMode: colorMode,
+                renderer: renderer,
+            ),
         )
     }
 }
 
-extension Image {
-
+public extension Image {
     /// Initializes an image with a data object.
     ///
     /// - Parameter data: The data object to initialize the image with.
-    public init(_ data: Data) {
-        self.provider = ImageProviderBox(
-            provider: DataImageProviderBox(data: data)
+    init(_ data: Data) {
+        provider = ImageProviderBox(
+            provider: DataImageProviderBox(data: data),
         )
     }
 }
 
-extension Image : View {
-
+extension Image: View {
     /// The content and behavior of the view.
     ///
     /// When you implement a custom view, you must implement a computed
     /// `body` property to provide the content for your view. Return a view
     /// that's composed of primitive views that OpenSwiftUI provides, plus other
-    /// composite views that you've already defined:    
+    /// composite views that you've already defined:
     ///
     ///     struct MyView: View {
     ///         var body: some View {
     ///             Text("Hello, World!")
     ///         }
     ///     }
-    public var body: Never { 
-        fatalError("not implemented yet") 
+    public var body: Never {
+        fatalError("not implemented yet")
     }
 
     /// Creates the view's representation in the OpenSwiftUI view graph.
-    /// 
+    ///
     /// - Parameters:
     ///   - view: The view to create.
     ///   - inputs: The inputs for the view.
@@ -640,8 +630,15 @@ extension Image : View {
                 let value = resolved.wrappedValue
                 guard let image = value.resolved else { return [] }
                 let bounds = inputs.bounds
-                return [.drawing(.image(image.image, image.drawing(in: bounds, environment: inputs.environment.wrappedValue)), in: bounds)]
-            }
+                return [
+                    .drawing(
+                        .image(
+                            image.image, image.drawing(in: bounds, environment: inputs.environment.wrappedValue),
+                        ),
+                        in: bounds,
+                    ),
+                ]
+            },
         )
     }
 }

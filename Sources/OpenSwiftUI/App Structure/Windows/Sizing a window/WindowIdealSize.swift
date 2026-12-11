@@ -4,11 +4,11 @@
 //
 // Created by Helbert Gomes on Jan 4, 2025.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
-// A type which defines the size a window should use when zooming.
+/// A type which defines the size a window should use when zooming.
 ///
 /// Use this type in conjunction with the `Scene.windowIdealSize(_:)` modifier
 /// to override the default behavior for how windows behave when performing a
@@ -26,9 +26,8 @@ import Foundation
 ///             .windowIdealSize(.fitToContent)
 ///         }
 ///     }
-/// 
-public struct WindowIdealSize : Sendable {
-
+///
+public struct WindowIdealSize: Sendable {
     // MARK: - Checking characteristics
 
     /// The internal guts of the window ideal size.
@@ -50,25 +49,23 @@ public struct WindowIdealSize : Sendable {
     // MARK: - Initializers
 
     /// Creates a window ideal size with the given guts.
-    /// 
+    ///
     /// - Parameter guts: The internal guts of the window ideal size.
     package init(guts: Guts) {
         self.guts = guts
     }
 }
 
-extension WindowIdealSize {
-
+package extension WindowIdealSize {
     /// The internal guts of the window ideal size.
-    package enum Guts {
-
-        // The automatic window ideal size.
+    enum Guts {
+        /// The automatic window ideal size.
         case automatic
 
-        // A window ideal size which uses the ideal size of the window's contents.
+        /// A window ideal size which uses the ideal size of the window's contents.
         case fitToContent
 
-        // A window ideal size which uses the maximum size of the
+        /// A window ideal size which uses the maximum size of the
         case maximum
     }
 }

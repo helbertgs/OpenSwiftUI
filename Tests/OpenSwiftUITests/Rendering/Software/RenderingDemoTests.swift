@@ -6,8 +6,8 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 /// The scene of the sample's rendering demo (`OPENSWIFTUI_SAMPLE=rendering-demo`), rendered in software.
 ///
@@ -16,8 +16,7 @@ import Testing
 @MainActor
 @Suite("RenderingDemo")
 struct RenderingDemoTests {
-
-    @Test func theSampleRecordsWhatTheTestsRecord() throws {
+    @Test func `the sample records what the tests record`() throws {
         // The lists are not equal as values (the image has a fresh identity each time), so compare what they draw.
         let sample = GraphicsContext.record(size: RenderingDemoScene.size, RenderingDemoScene.draw(into:))
         let fromTests = RenderingDemoScene.displayList()
@@ -28,7 +27,7 @@ struct RenderingDemoTests {
         #expect(a.bytes == b.bytes)
     }
 
-    @Test func softwareRendersTheScene() throws {
+    @Test func `software renders the scene`() throws {
         let surface = try Software.Renderer.render(RenderingDemoScene.displayList(), size: RenderingDemoScene.size)
         #expect(surface.width == 360 && surface.height == 240)
         // The gradient card, the circle stroke, the clipped image and the text each leave their color in the picture.
@@ -38,7 +37,7 @@ struct RenderingDemoTests {
         #expect(surface.pixel(x: 22, y: 138) == surface.pixel(x: 5, y: 5))
     }
 
-    @Test func softwareMatchesTheRenderingDemoGolden() throws {
+    @Test func `software matches the rendering demo golden`() throws {
         let surface = try Software.Renderer.render(RenderingDemoScene.displayList(), size: RenderingDemoScene.size)
         try GoldenImages.assertMatchesGolden("rendering-demo", pixels: surface.bytes, width: surface.width, height: surface.height, tolerance: 1)
     }

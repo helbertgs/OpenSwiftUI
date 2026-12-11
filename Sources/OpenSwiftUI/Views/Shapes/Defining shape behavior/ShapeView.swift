@@ -15,10 +15,9 @@
 ///         .fill(.yellow)
 ///         .stroke(.blue, lineWidth: 8)
 ///
-public protocol ShapeView<Content> : View {
-
+public protocol ShapeView<Content>: View {
     /// The type of shape this can provide.
-    associatedtype Content : Shape
+    associatedtype Content: Shape
 
     /// The shape that this type draws and provides for other drawing
     /// operations.

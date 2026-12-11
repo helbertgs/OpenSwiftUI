@@ -8,50 +8,49 @@
 
 import Foundation
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor
 @Suite("ShaderLibrary")
 struct ShaderLibraryTests {
-
     static var fixtures: ShaderLibrary {
         ShaderLibrary(url: Bundle.module.resourceURL!.appendingPathComponent("Resources/Shaders", isDirectory: true))
     }
 
     // MARK: - Loading (US-098)
 
-    @Test func functionLoadsItsFragmentAndFallsBackToTheColorVertexShader() throws {
+    @Test func `function loads its fragment and falls back to the color vertex shader`() throws {
         let sources = try Self.fixtures.ripple.resolveSources()
 
         #expect(sources.fragment.contains("uArg0"))
-        #expect(sources.vertex == (try ShaderSource.load(.color)).vertex)
+        #expect(try sources.vertex == (ShaderSource.load(.color)).vertex)
         #expect(sources.geometry == nil)
     }
 
-    @Test func optionalVertexAndGeometryFilesAreUsedWhenPresent() throws {
+    @Test func `optional vertex and geometry files are used when present`() throws {
         let sources = try Self.fixtures.staged.resolveSources()
 
         #expect(sources.vertex.contains("gl_Position"))
-        #expect(sources.vertex != (try ShaderSource.load(.color)).vertex)
+        #expect(try sources.vertex != (ShaderSource.load(.color)).vertex)
         #expect(sources.geometry?.contains("EmitVertex") == true)
     }
 
-    @Test func dynamicMemberReturnsAFunctionWithoutTouchingTheFiles() {
+    @Test func `dynamic member returns A function without touching the files`() {
         let function = Self.fixtures.doesNotExist
 
         #expect(function.name == "doesNotExist")
         #expect(function.library == Self.fixtures)
     }
 
-    @Test func missingFunctionIsReportedAtResolveTime() {
+    @Test func `missing function is reported at resolve time`() {
         let function = Self.fixtures.doesNotExist
 
         do {
             _ = try function.resolveSources()
             Issue.record("Expected shaderSourceMissing")
         } catch {
-            guard case .shaderSourceMissing(let path) = error else {
+            guard let path = error.missingShaderPath else {
                 Issue.record("Unexpected error \(error)")
                 return
             }
@@ -59,21 +58,21 @@ struct ShaderLibraryTests {
         }
     }
 
-    @Test func defaultLibraryIsTheShadersFolderOfTheMainBundle() {
+    @Test func `default library is the shaders folder of the main bundle`() {
         let expected = (Bundle.main.resourceURL ?? Bundle.main.bundleURL).appendingPathComponent("Shaders", isDirectory: true)
 
         #expect(ShaderLibrary.default == ShaderLibrary(url: expected))
         #expect(ShaderLibrary.bundle(.main) == ShaderLibrary.default)
     }
 
-    @Test func staticDynamicMemberUsesTheDefaultLibrary() {
+    @Test func `static dynamic member uses the default library`() {
         let function = ShaderLibrary.anything
 
         #expect(function.library == .default)
         #expect(function.name == "anything")
     }
 
-    @Test func dataLibraryDoesNotCrashAndReportsUnsupportedWhenUsed() {
+    @Test func `data library does not crash and reports unsupported when used`() {
         let library = ShaderLibrary(data: Data([1, 2, 3]))
         let function = library.main
 
@@ -82,7 +81,7 @@ struct ShaderLibraryTests {
         }
     }
 
-    @Test func cacheLoadsUserShadersThroughTheLibrary() throws {
+    @Test func `cache loads user shaders through the library`() throws {
         let driver = FakeGLProgramDriver()
         let cache = ShaderCache(driver: driver)
 
@@ -98,14 +97,14 @@ struct ShaderLibraryTests {
 
     // MARK: - Arguments (US-099)
 
-    @Test func callSyntaxBuildsAShader() {
+    @Test func `call syntax builds A shader`() {
         let shader = Self.fixtures.ripple(.float(1), .color(.red))
 
         #expect(shader.function.name == "ripple")
         #expect(shader.arguments.count == 2)
     }
 
-    @Test func twoArgumentsGiveFloatAndPremultipliedLinearVec4() throws {
+    @Test func `two arguments give float and premultiplied linear vec 4`() {
         let pureRed = Color(.sRGB, red: 1, green: 0, blue: 0)
         let shader = Self.fixtures.ripple(.float(2), .color(pureRed.opacity(0.5)))
         let resolved = shader.resolve(in: EnvironmentValues())
@@ -119,7 +118,7 @@ struct ShaderLibraryTests {
         #expect(uniforms["uTime"] == nil)
     }
 
-    @Test func vectorArgumentsBindToTheirPositionalName() {
+    @Test func `vector arguments bind to their positional name`() {
         let shader = Self.fixtures.f(.float2(1, 2), .float3(3, 4, 5), .float4(6, 7, 8, 9), .floatArray([1, 2]), .boundingRect)
         let uniforms = ShaderUniforms.make(for: shader.resolve(in: EnvironmentValues()), bounds: Rect3D(x: 0, y: 0, width: 10, height: 20))
 
@@ -130,12 +129,12 @@ struct ShaderLibraryTests {
         #expect(uniforms["uArg4"] == .vec4(0, 0, 10, 20))
     }
 
-    @Test func colorArrayIsAPremultipliedVec4Array() {
+    @Test func `color array is A premultiplied vec 4 array`() {
         let pureBlue = Color(.sRGB, red: 0, green: 0, blue: 1)
         let shader = Self.fixtures.f(.colorArray([pureBlue, pureBlue.opacity(0.5)]))
         let uniforms = ShaderUniforms.make(for: shader.resolve(in: EnvironmentValues()), bounds: .zero)
 
-        guard case .vec4Array(let values)? = uniforms["uArg0"] else {
+        guard case let .vec4Array(values)? = uniforms["uArg0"] else {
             Issue.record("uArg0 missing")
             return
         }
@@ -145,7 +144,7 @@ struct ShaderLibraryTests {
         #expect(values[7] == 0.5)
     }
 
-    @Test func imageArgumentsTakeSuccessiveTextureUnits() {
+    @Test func `image arguments take successive texture units`() {
         let image = Image(decorative: "a", bundle: nil)
         let shader = Self.fixtures.f(.image(image), .float(1), .image(image))
         let uniforms = ShaderUniforms.make(for: shader.resolve(in: EnvironmentValues()), bounds: .zero)
@@ -155,7 +154,7 @@ struct ShaderLibraryTests {
         #expect(uniforms["uArg2"] == .sampler(1))
     }
 
-    @Test func resolvingAShaderResolvesItsColorArguments() {
+    @Test func `resolving A shader resolves its color arguments`() {
         let shader = Self.fixtures.f(.color(.red), .float(1))
 
         let resolved = shader.resolve(in: EnvironmentValues())

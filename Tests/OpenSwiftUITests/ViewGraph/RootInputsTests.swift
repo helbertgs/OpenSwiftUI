@@ -7,13 +7,12 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor @Suite("RootInputs")
 struct RootInputsTests {
-
-    @Test func buildingRootInputsDoesNotTrap() {
+    @Test func `building root inputs does not trap`() {
         let graph = Graph()
         let environment = graph.input(EnvironmentValues())
         let inputs = _GraphInputs.makeRoot(graph: graph, environment: environment, transaction: Transaction())
@@ -33,7 +32,7 @@ struct RootInputsTests {
         #expect(inputs.cachedEnvironment.value.environment.index == environment.index)
     }
 
-    @Test func derivedInputsFollowTheEnvironment() {
+    @Test func `derived inputs follow the environment`() {
         let graph = Graph()
         let environment = graph.input(EnvironmentValues())
         let inputs = _GraphInputs.makeRoot(graph: graph, environment: environment, transaction: Transaction())
@@ -45,7 +44,7 @@ struct RootInputsTests {
         #expect(inputs.colorScheme.wrappedValue == .dark)
     }
 
-    @Test func viewInputsReadTheEnvironmentAndTheSize() {
+    @Test func `view inputs read the environment and the size`() {
         let graph = Graph()
         var values = EnvironmentValues()
         values.layoutDirection = .rightToLeft

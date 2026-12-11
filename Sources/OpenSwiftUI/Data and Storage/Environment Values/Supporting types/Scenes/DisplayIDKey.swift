@@ -9,15 +9,15 @@
 import Foundation
 import Swift
 
-struct DisplayIDKey : EnvironmentKey {
-    static var defaultValue: Int? {
-        nil
-    }
+struct DisplayIDKey: EnvironmentKey {
+  static var defaultValue: Int? {
+    nil
+  }
 }
 
 extension EnvironmentValues {
-    var displayID : Int? {
-        get { self[DisplayIDKey.self] }
-        set { self[DisplayIDKey.self] = newValue }
-    }
+  var displayID: Int? {
+    get { self[DisplayIDKey.self] }
+    set { self[DisplayIDKey.self] = newValue }
+  }
 }

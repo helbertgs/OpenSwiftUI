@@ -12,7 +12,7 @@ import Testing
 struct PixelComparisonTests {
     static let base = [UInt8](repeating: 100, count: 3 * 2 * 4)
 
-    @Test func identicalBuffersMatch() {
+    @Test func `identical buffers match`() {
         let report = PixelComparison.compare(Self.base, Self.base, width: 3, height: 2)
         #expect(report.isMatch)
         #expect(report.maxChannelDifference == 0)
@@ -20,7 +20,7 @@ struct PixelComparisonTests {
         #expect(report.firstDifference == nil)
     }
 
-    @Test func differenceOfTwoFailsAtToleranceOneAndPassesAtTwo() {
+    @Test func `difference of two fails at tolerance one and passes at two`() {
         var other = Self.base
         other[(1 * 3 + 2) * 4 + 1] += 2 // pixel (2, 1), green channel
         let strict = PixelComparison.compare(Self.base, other, width: 3, height: 2, tolerance: 1)
@@ -34,7 +34,7 @@ struct PixelComparisonTests {
         #expect(loose.maxChannelDifference == 2)
     }
 
-    @Test func sizeMismatchIsReported() {
+    @Test func `size mismatch is reported`() {
         let short = Array(Self.base.dropLast())
         let report = PixelComparison.compare(Self.base, short, width: 3, height: 2)
         #expect(report.sizeMismatch)

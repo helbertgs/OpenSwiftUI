@@ -14,9 +14,9 @@ import Swift
 ///
 /// ![A table showing the various alignment guides next to each
 /// other.](OpenSwiftUI-Alignment-table.png)
-@frozen public struct Alignment : Equatable, Hashable {
-
+@frozen public struct Alignment: Equatable, Hashable {
     // MARK: - Public Property(ies).
+
     /// The alignment on the horizontal axis.
     public var horizontal: HorizontalAlignment
 
@@ -24,6 +24,7 @@ import Swift
     public var vertical: VerticalAlignment
 
     // MARK: - Static Property(ies).
+
     /// A guide marking the center of the view.
     public static let center: Alignment = .init(horizontal: .center, vertical: .center)
 
@@ -52,6 +53,7 @@ import Swift
     public static let bottomTrailing: Alignment = .init(horizontal: .trailing, vertical: .bottom)
 
     // MARK: - Public Constructor(s).
+
     /// Creates an instance with the given horizontal and vertical alignments.
     ///
     /// - Parameters:
@@ -63,6 +65,7 @@ import Swift
     }
 
     // MARK: - Hashable.
+
     /// Hashes the essential components of this value by feeding them into the
     /// given hasher.
     ///
@@ -79,18 +82,5 @@ import Swift
     public func hash(into hasher: inout Hasher) {
         hasher.combine(horizontal)
         hasher.combine(vertical)
-    }
-
-    // MARK: - Equatable.
-    /// Returns a Boolean value indicating whether two values are equal.
-    ///
-    /// Equality is the inverse of inequality. For any values `a` and `b`,
-    /// `a == b` implies that `a != b` is `false`.
-    ///
-    /// - Parameters:
-    ///   - lhs: A value to compare.
-    ///   - rhs: Another value to compare.
-    public static func == (lhs: Alignment, rhs: Alignment) -> Bool {
-        lhs.horizontal == rhs.horizontal && lhs.vertical == rhs.vertical
     }
 }

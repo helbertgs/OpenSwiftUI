@@ -12,8 +12,7 @@ import Swift
 ///
 /// Each color space guarantees the preservation of a particular range of color
 /// values.
-public enum ColorRenderingMode : String, Equatable, Hashable, Sendable {
-
+public enum ColorRenderingMode: String, Equatable, Hashable, Sendable {
     // MARK: - Case(s).
 
     /// The non-linear sRGB working color space.

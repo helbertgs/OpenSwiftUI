@@ -8,8 +8,7 @@
 
 import Swift
 
-@frozen public struct EmptyWidget : Widget {
-
+@frozen public struct EmptyWidget: Widget {
     // MARK: - Associated Type(s).
 
     /// The type of configuration representing the content of the widget.
@@ -18,17 +17,17 @@ import Swift
     // MARK: - Property(ies).
 
     /// The content and behavior of the widget.
-    public var body : Self.Body {
+    public var body: Self.Body {
         .init()
     }
 
     // MARK: - Constructor(s).
 
     /// Creates a widget using body as its content.
-    public init() { }
+    public init() {}
 
     // MARK: - Static Function(s).
 
     /// Initializes and runs the widget.
-    public static func main() { }
+    public static func main() {}
 }

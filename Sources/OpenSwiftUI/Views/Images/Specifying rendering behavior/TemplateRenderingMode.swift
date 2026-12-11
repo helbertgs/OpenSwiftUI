@@ -8,11 +8,9 @@
 
 import Foundation
 
-extension Image {
-
+public extension Image {
     /// A type that indicates how OpenSwiftUI renders images.
-    public enum TemplateRenderingMode : String, Codable, Equatable, Hashable, Sendable {
-
+    enum TemplateRenderingMode: String, Codable, Equatable, Hashable, Sendable {
         // MARK: - Case(s).
 
         /// A mode that renders all non-transparent pixels as the foreground

@@ -8,5 +8,4 @@
 
 import Swift
 
-public struct _GraphOutputs {
-}
+public struct _GraphOutputs {}

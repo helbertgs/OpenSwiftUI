@@ -10,10 +10,8 @@ import Foundation
 import Synchronization
 
 extension Image {
-
     /// A provider that specifies the data of the image.
     class DataImageProviderBox {
-
         /// The data of the image.
         let data: Data
 
@@ -31,7 +29,7 @@ extension Image {
         }
 
         /// Initializes a new data image provider.
-        /// 
+        ///
         /// - Parameters:
         ///   - data: The data of the image.
         init(data: Data) {

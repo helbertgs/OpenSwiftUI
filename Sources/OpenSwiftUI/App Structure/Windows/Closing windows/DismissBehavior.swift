@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 5, 2026.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -29,8 +29,7 @@ import Foundation
 ///         }
 ///     }
 ///
-public struct DismissBehavior : Sendable {
-
+public struct DismissBehavior: Sendable {
     // MARK: - Checking characteristics
 
     /// The internal role of the dismiss behavior.
@@ -79,11 +78,9 @@ public struct DismissBehavior : Sendable {
     }
 }
 
-extension DismissBehavior {
-
+package extension DismissBehavior {
     /// The role of the dismiss behavior.
-    package enum Role : String, Equatable, Sendable {
-
+    enum Role: String, Equatable, Sendable {
         /// The interactive role.
         case interactive
 

@@ -9,7 +9,6 @@
 import Swift
 
 public struct ResetFocusAction {
-
     // MARK: - Property(ies).
 
     @usableFromInline
@@ -32,12 +31,12 @@ public struct ResetFocusAction {
     /// - Parameter namespace: The namespace inside which OpenSwiftUI should
     ///   reevaluate default focus. The namespace should match the
     ///   ``View/focusScope(_:)`` block where focus requires reevaluation.
-    public func callAsFunction(in namespace: Namespace.ID) {
+    public func callAsFunction(in _: Namespace.ID) {
         fatalError()
     }
 }
 
-extension ResetFocusAction : Equatable {
+extension ResetFocusAction: Equatable {
     public static func == (_ lhs: ResetFocusAction, _ rhs: ResetFocusAction) -> Bool {
         ObjectIdentifier(type(of: lhs.self)) == ObjectIdentifier(type(of: rhs.self))
     }

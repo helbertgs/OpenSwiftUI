@@ -10,7 +10,6 @@ import OpenSpatial
 
 /// Position and direction information of a zoom gesture that someone performs with an assistive technology like VoiceOver
 public struct AccessibilityZoomGestureAction {
-
     @frozen
     public enum Direction: Equatable, Hashable, Sendable {
         case zoomIn

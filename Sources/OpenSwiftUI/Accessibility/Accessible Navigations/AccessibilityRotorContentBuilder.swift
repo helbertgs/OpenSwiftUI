@@ -10,16 +10,15 @@ import Foundation
 
 /// Result builder you use to generate rotor entry content.
 @MainActor @resultBuilder public struct AccessibilityRotorContentBuilder {
-    
-    public static func buildExpression<Content>(_ content: Content) -> Content where Content: AccessibilityRotorContent {
-       content
-    }
-    
-    public static func buildBlock<Content>(_ content: Content) -> some AccessibilityRotorContent where Content: AccessibilityRotorContent {
+    public static func buildExpression<Content: AccessibilityRotorContent>(_ content: Content) -> Content {
         content
     }
-  
-    public static func buildIf<Content>(_ content: Content?) -> some AccessibilityRotorContent where Content: AccessibilityRotorContent {
+
+    public static func buildBlock(_ content: some AccessibilityRotorContent) -> some AccessibilityRotorContent {
+        content
+    }
+
+    public static func buildIf(_ content: some AccessibilityRotorContent?) -> some AccessibilityRotorContent {
         AccessibilityOptionalRotorContent(content)
     }
 }

@@ -7,13 +7,12 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor
 @Suite("ViewRendererHost")
 struct ViewRendererHostTests {
-
     /// The US-057 scene: a red rectangle `(1, 1, 2, 2)` on a 4×4 surface.
     static func scene() -> DisplayList {
         GraphicsContext.record(size: Size3D(width: 4, height: 4)) { context in
@@ -21,7 +20,7 @@ struct ViewRendererHostTests {
         }
     }
 
-    @Test func anImageHostRendersTheSceneThroughTheProtocol() throws {
+    @Test func `an image host renders the scene through the protocol`() throws {
         let concrete = ImageRendererHost(size: Size3D(width: 4, height: 4))
         let host: any ViewRendererHost = concrete
 
@@ -35,13 +34,13 @@ struct ViewRendererHostTests {
         #expect(image.pixel(x: 0, y: 0)?.alpha == 0)
     }
 
-    @Test func theProtocolSeesTheScale() {
+    @Test func `the protocol sees the scale`() {
         let host: any ViewRendererHost = ImageRendererHost(size: Size3D(width: 4, height: 4), scale: 2)
         #expect(host.displayScale == 2)
         #expect(host.isRendering == false)
     }
 
-    @Test func aFailedRenderThrowsAndKeepsNoImage() {
+    @Test func `a failed render throws and keeps no image`() {
         let concrete = ImageRendererHost(size: Size3D(width: 0, height: 4))
         let host: any ViewRendererHost = concrete
 
@@ -50,7 +49,7 @@ struct ViewRendererHostTests {
         #expect(host.isRendering == false)
     }
 
-    @Test func frameRenderingAndInvalidationAreNoOpsUntilTheViewGraphExists() {
+    @Test func `frame rendering and invalidation are no ops until the view graph exists`() {
         let concrete = ImageRendererHost(size: Size3D(width: 4, height: 4))
         let host: any ViewRendererHost = concrete
 
@@ -61,8 +60,8 @@ struct ViewRendererHostTests {
     }
 }
 
-private extension Array where Element == UInt8 {
+private extension [UInt8] {
     func chunks(of size: Int) -> [[UInt8]] {
-        stride(from: 0, to: count, by: size).map { Array(self[$0..<Swift.min($0 + size, count)]) }
+        stride(from: 0, to: count, by: size).map { Array(self[$0 ..< Swift.min($0 + size, count)]) }
     }
 }

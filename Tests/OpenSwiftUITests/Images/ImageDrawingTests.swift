@@ -8,8 +8,8 @@
 //
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor
 @Suite("ImageDrawing")
@@ -31,23 +31,23 @@ struct ImageDrawingTests {
         #expect(d.capInsets == EdgeInsets() && !d.isTemplate && d.tint == nil)
     }
 
-    @Test func resizableSetsModeAndInsets() throws {
+    @Test func `resizable sets mode and insets`() throws {
         let insets = EdgeInsets(top: 1, leading: 2, bottom: 3, trailing: 4)
         let d = try Self.drawing(Self.plain.resizable(capInsets: insets, resizingMode: .tile))
         #expect(d.resizingMode == .tile && d.capInsets == insets)
     }
 
     @Test(arguments: [Image.Interpolation.none, .low, .medium, .high])
-    func interpolationIsMapped(_ value: Image.Interpolation) throws {
+    func `interpolation is mapped`(_ value: Image.Interpolation) throws {
         #expect(try Self.drawing(Self.plain.interpolation(value)).interpolation == value)
     }
 
-    @Test func antialiasedIsMapped() throws {
+    @Test func `antialiased is mapped`() throws {
         #expect(try Self.drawing(Self.plain.antialiased(false)).isAntialiased == false)
         #expect(try Self.drawing(Self.plain.antialiased(false).antialiased(true)).isAntialiased) // outermost wins
     }
 
-    @Test func modifiersCombineAndOuterOnesWin() throws {
+    @Test func `modifiers combine and outer ones win`() throws {
         let d = try Self.drawing(Self.plain.interpolation(.none).resizable().interpolation(.high))
         #expect(d.interpolation == .high)
         #expect(d.resizingMode == .stretch)
@@ -55,20 +55,20 @@ struct ImageDrawingTests {
 
     // MARK: US-076
 
-    @Test func templateTintsWithTheDefaultForegroundBlack() throws {
+    @Test func `template tints with the default foreground black`() throws {
         let d = try Self.drawing(Self.plain.renderingMode(.template))
         #expect(d.isTemplate)
         #expect(d.tint == .color(Color.black.resolve(in: Self.env)))
     }
 
-    @Test func templateTintFollowsTheEnvironmentForeground() throws {
+    @Test func `template tint follows the environment foreground`() throws {
         var env = EnvironmentValues()
         env.foregroundStyle = AnyShapeStyle(Color.red)
         let d = try Self.drawing(Self.plain.renderingMode(.template), environment: env)
         #expect(d.tint == .color(Color.red.resolve(in: env)))
     }
 
-    @Test func originalModeHasNoTint() throws {
+    @Test func `original mode has no tint`() throws {
         let d = try Self.drawing(Self.plain.renderingMode(.original))
         #expect(!d.isTemplate && d.tint == nil)
         #expect(try Self.drawing(Self.plain.renderingMode(.template).renderingMode(nil)).isTemplate == false)

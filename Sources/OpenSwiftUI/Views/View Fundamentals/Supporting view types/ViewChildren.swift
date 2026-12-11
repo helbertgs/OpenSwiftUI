@@ -9,6 +9,7 @@
 import OpenSpatial
 
 // MARK: - The child-list mechanism (minimal `_makeViewList`)
+
 //
 // A container does not call `_makeView` on its content: the content (a `TupleView`, an `if`/`else`, an
 // `AnyView`) may stand for several children, or for a different child tomorrow. The shape chosen for F9:
@@ -29,7 +30,6 @@ import OpenSpatial
 /// A view that expands to children inside a container. The `Any` parameters hold a `_GraphValue<Self>` or a `Self`.
 @MainActor
 protocol _ViewChildrenProvider {
-
     /// The fingerprint of how `view` (a `Self`) expands.
     static func _childrenStructure(of view: Any) -> AnyHashable
 
@@ -40,7 +40,6 @@ protocol _ViewChildrenProvider {
 /// Builds the children of a container: calls `_makeView` on each leaf with the inputs of its slot.
 @MainActor
 final class ViewChildrenBuilder {
-
     let graph: Graph
 
     private let makeInputs: (Int) -> _ViewInputs
@@ -83,8 +82,7 @@ final class ViewChildrenBuilder {
 
 // MARK: - TupleView
 
-extension TupleView : _ViewChildrenProvider {
-
+extension TupleView: _ViewChildrenProvider {
     /// The elements of the tuple, as views. A value that is not a tuple is one element.
     private static func elements(of value: T) -> [any View] {
         let mirror = Mirror(reflecting: value)
@@ -104,7 +102,9 @@ extension TupleView : _ViewChildrenProvider {
         }
     }
 
-    private static func appendElement<V: View>(_ sample: V, at index: Int, of value: _GraphValue<TupleView<T>>, to builder: ViewChildrenBuilder) {
+    private static func appendElement<V: View>(
+        _ sample: V, at index: Int, of value: _GraphValue<TupleView<T>>, to builder: ViewChildrenBuilder,
+    ) {
         builder.appendChild(sample: sample, name: "\(V.self)[\(index)]") {
             let all = elements(of: value.wrappedValue.value)
             return index < all.count ? all[index] as? V : nil
@@ -114,14 +114,15 @@ extension TupleView : _ViewChildrenProvider {
 
 // MARK: - _ConditionalContent
 
-extension _ConditionalContent : _ViewChildrenProvider where TrueContent : View, FalseContent : View {
-
+extension _ConditionalContent: _ViewChildrenProvider where TrueContent: View, FalseContent: View {
     @MainActor
     static func _childrenStructure(of view: Any) -> AnyHashable {
         let content = view as! _ConditionalContent<TrueContent, FalseContent>
         switch content.storage {
-        case .trueContent(let value): return AnyHashable(["true", ViewChildrenBuilder.structure(of: value)] as [AnyHashable])
-        case .falseContent(let value): return AnyHashable(["false", ViewChildrenBuilder.structure(of: value)] as [AnyHashable])
+        case let .trueContent(value):
+            return AnyHashable(["true", ViewChildrenBuilder.structure(of: value)] as [AnyHashable])
+        case let .falseContent(value):
+            return AnyHashable(["false", ViewChildrenBuilder.structure(of: value)] as [AnyHashable])
         }
     }
 
@@ -129,13 +130,13 @@ extension _ConditionalContent : _ViewChildrenProvider where TrueContent : View, 
     static func _appendChildren(of view: Any, to builder: ViewChildrenBuilder) {
         let value = view as! _GraphValue<_ConditionalContent<TrueContent, FalseContent>>
         switch value.wrappedValue.storage {
-        case .trueContent(let sample):
+        case let .trueContent(sample):
             builder.appendChild(sample: sample, name: "\(TrueContent.self)") {
-                if case .trueContent(let current) = value.wrappedValue.storage { current } else { nil }
+                if case let .trueContent(current) = value.wrappedValue.storage { current } else { nil }
             }
-        case .falseContent(let sample):
+        case let .falseContent(sample):
             builder.appendChild(sample: sample, name: "\(FalseContent.self)") {
-                if case .falseContent(let current) = value.wrappedValue.storage { current } else { nil }
+                if case let .falseContent(current) = value.wrappedValue.storage { current } else { nil }
             }
         }
     }
@@ -143,8 +144,7 @@ extension _ConditionalContent : _ViewChildrenProvider where TrueContent : View, 
 
 // MARK: - AnyView
 
-extension AnyView : _ViewChildrenProvider {
-
+extension AnyView: _ViewChildrenProvider {
     static func _childrenStructure(of view: Any) -> AnyHashable {
         let anyView = view as! AnyView
         guard let wrapped = anyView.storage.wrappedView else { return AnyHashable("empty") }
@@ -157,7 +157,9 @@ extension AnyView : _ViewChildrenProvider {
         appendWrapped(wrapped, of: value, to: builder)
     }
 
-    private static func appendWrapped<V: View>(_ sample: V, of value: _GraphValue<AnyView>, to builder: ViewChildrenBuilder) {
+    private static func appendWrapped<V: View>(
+        _ sample: V, of value: _GraphValue<AnyView>, to builder: ViewChildrenBuilder,
+    ) {
         builder.appendChild(sample: sample, name: "AnyView<\(V.self)>") {
             value.wrappedValue.storage.wrappedView as? V
         }

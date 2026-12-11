@@ -1,27 +1,26 @@
 import Foundation
 
-extension Double : VectorArithmetic {
+extension Double: VectorArithmetic {
     public func scaled(by rhs: Double) -> Double {
         self * rhs
     }
 
     public mutating func interpolate(towards other: Double, amount: Double) {
-        fatalError("not implemented yet")
+        self += (other - self) * amount
     }
 
     public func interpolated(towards other: Double, amount: Double) -> Double {
-        fatalError("not implemented yet")
+        self + (other - self) * amount
     }
 
-  public mutating func scale(by rhs: Double) { self *= Double(rhs) }
-  public var magnitudeSquared: Double {
-      Double(self * self)
-  }
+    public mutating func scale(by rhs: Double) { self *= Double(rhs) }
+    public var magnitudeSquared: Double {
+        Double(self * self)
+    }
 }
 
 extension Double {
-
-  mutating func round(_ rule: FloatingPointRoundingRule, toMultipleOf m: Self) {
+    mutating func round(_ rule: FloatingPointRoundingRule, toMultipleOf m: Self) {
         if m == 1 {
             round(rule)
         } else {
