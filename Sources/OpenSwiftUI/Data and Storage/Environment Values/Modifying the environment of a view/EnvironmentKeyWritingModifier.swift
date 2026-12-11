@@ -8,10 +8,10 @@
 
 import Swift
 
-@MainActor 
+@MainActor
 @frozen public struct _EnvironmentKeyWritingModifier<Value> {
-
     // MARK: - Type Alias.
+
     /// The type of view representing the body of this view.
     ///
     /// When you create a custom view, Swift infers this type from your
@@ -19,22 +19,26 @@ import Swift
     public typealias Body = Never
 
     // MARK: - Property(ies).
+
     var keyPath: WritableKeyPath<EnvironmentValues, Value>
 
-    // The value.
+    /// The value.
     var value: Value
 
     // MARK: - Constructor(s).
-    
+
     public init(keyPath: WritableKeyPath<EnvironmentValues, Value>, value: Value) {
         self.keyPath = keyPath
         self.value = value
     }
 }
 
-extension _EnvironmentKeyWritingModifier : ViewModifier {
+extension _EnvironmentKeyWritingModifier: ViewModifier {
     /// The content is built with an environment that has `value` written at `keyPath`; the layout is untouched.
-    public static func _makeView(modifier: _GraphValue<_EnvironmentKeyWritingModifier<Value>>, inputs: _ViewInputs, body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs) -> _ViewOutputs {
+    public static func _makeView(
+        modifier: _GraphValue<_EnvironmentKeyWritingModifier<Value>>, inputs: _ViewInputs,
+        body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs,
+    ) -> _ViewOutputs {
         let graph = inputs.graph
         let inherited = inputs.environment
         let modifier = modifier.attribute(in: graph)
@@ -54,11 +58,11 @@ extension _EnvironmentKeyWritingModifier : ViewModifier {
     }
 }
 
-extension _EnvironmentKeyWritingModifier : @MainActor  SceneModifier {
+extension _EnvironmentKeyWritingModifier: @MainActor SceneModifier {
     @MainActor public static func _makeScene(
         modifier: _GraphValue<_EnvironmentKeyWritingModifier<Value>>,
         inputs: _SceneInputs,
-        body: (_Graph, _SceneInputs) -> _SceneOutputs
+        body: (_Graph, _SceneInputs) -> _SceneOutputs,
     ) -> _SceneOutputs {
         let graph = modifier.projectedValue.graph
         let inherited = inputs.environment

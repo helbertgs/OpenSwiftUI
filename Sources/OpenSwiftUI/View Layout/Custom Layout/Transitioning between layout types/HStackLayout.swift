@@ -15,7 +15,6 @@ import OpenSpatial
 /// construct with ``AnyLayout``. If you don't need a conditional layout, use
 /// ``HStack`` instead.
 @frozen public struct HStackLayout {
-
     /// The vertical alignment of subviews.
     public var alignment: VerticalAlignment
 
@@ -38,8 +37,7 @@ import OpenSpatial
     }
 }
 
-extension HStackLayout : Layout {
-
+extension HStackLayout: Layout {
     /// Returns the size of the composite view, given a proposed size
     /// and the view's subviews.
     ///
@@ -108,7 +106,9 @@ extension HStackLayout : Layout {
     ///
     /// - Returns: A size that indicates how much space the container
     ///   needs to arrange its subviews.
-    public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> Size3D {
+    public func sizeThatFits(proposal: ProposedViewSize, subviews _: Subviews, cache _: inout ())
+        -> Size3D
+    {
         proposal.replacingUnspecifiedDimensions()
     }
 
@@ -207,15 +207,15 @@ extension HStackLayout : Layout {
     ///   - cache: Optional storage for calculated data that you can share among
     ///     the methods of your custom layout container. See
     ///     ``makeCache(subviews:)-23agy`` for details.
-    public func placeSubviews(in bounds: Rect3D, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-    }
+    public func placeSubviews(
+        in _: Rect3D, proposal _: ProposedViewSize, subviews _: Subviews, cache _: inout (),
+    ) {}
 }
 
-//extension HStackLayout : Animatable {
+// extension HStackLayout : Animatable {
 //
 //    /// The type defining the data to animate.
 //    public typealias AnimatableData = EmptyAnimatableData
-//}
+// }
 
-extension HStackLayout: _VariadicView_Root {
-}
+extension HStackLayout: _VariadicView_Root {}

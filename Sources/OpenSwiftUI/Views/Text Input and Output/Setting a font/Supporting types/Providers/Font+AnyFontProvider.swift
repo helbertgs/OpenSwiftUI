@@ -10,17 +10,17 @@ import Foundation
 
 extension Font {
 
-    /// A type-erased font provider.
-    class AnyFontProvider : @unchecked Sendable {
+  /// A type-erased font provider.
+  class AnyFontProvider: @unchecked Sendable {
 
-        // MARK: - Resolving a Font
+    // MARK: - Resolving a Font
 
-        /// Creates a type-erased font provider.
-        /// 
-        /// - Parameter context: The font context.
-        /// - Returns: The resolved font.
-        func resolve(_ context: Font.Context) -> Font.Resolved {
-            fatalError("Subclasses must implement this")
-        }
+    /// Creates a type-erased font provider.
+    ///
+    /// - Parameter context: The font context.
+    /// - Returns: The resolved font.
+    func resolve(_ context: Font.Context) -> Font.Resolved {
+      fatalError("Subclasses must implement this")
     }
+  }
 }

@@ -9,16 +9,13 @@
 import OpenSpatial
 
 /// The appearance of a graph that has no platform appearance yet.
-struct DefaultResolvedAppearance : _ResolvedAppearance {
-}
+struct DefaultResolvedAppearance: _ResolvedAppearance {}
 
 /// The container shape of a graph root: no clipping.
-struct RootContainerShapeType : AnyContainerShapeType {
-}
+struct RootContainerShapeType: AnyContainerShapeType {}
 
 @MainActor
 extension _GraphInputs {
-
     /// Creates the inputs of a graph root, with a default for every attribute.
     ///
     /// The values that the environment carries (`colorScheme`, `layoutDirection`, `isEnabled`, `controlSize`,
@@ -29,7 +26,10 @@ extension _GraphInputs {
     ///   - graph: The graph that owns the attributes.
     ///   - environment: The root environment attribute.
     ///   - transaction: The transaction that starts the graph.
-    static func makeRoot(graph: Graph, environment: Attribute<EnvironmentValues>, transaction: Transaction = Transaction()) -> _GraphInputs {
+    static func makeRoot(
+        graph: Graph, environment: Attribute<EnvironmentValues>,
+        transaction: Transaction = Transaction(),
+    ) -> _GraphInputs {
         let zeroPosition = graph.input(name: "containerShape.position", Point3D.zero)
         let zeroSize = graph.input(name: "containerShape.size", Size3D.zero)
         let containerShape = ContainerShapeData(
@@ -39,8 +39,8 @@ extension _GraphInputs {
                 id: .viewGraphHost,
                 position: zeroPosition,
                 size: zeroSize,
-                childTransform: graph.input(name: "containerShape.transform", AffineTransform3D.identity)
-            )
+                childTransform: graph.input(name: "containerShape.transform", AffineTransform3D.identity),
+            ),
         )
         return _GraphInputs(
             accentColor: graph.input(name: "accentColor", nil as Color?),
@@ -56,15 +56,19 @@ extension _GraphInputs {
             isEnabled: graph.rule(name: "isEnabled") { environment.wrappedValue.isEnabled },
             isHoverEffectEnabled: graph.input(name: "isHoverEffectEnabled", true),
             isPresentingContextMenu: graph.input(name: "isPresentingContextMenu", false),
-            layoutDirection: graph.rule(name: "layoutDirection") { environment.wrappedValue.layoutDirection },
+            layoutDirection: graph.rule(name: "layoutDirection") {
+                environment.wrappedValue.layoutDirection
+            },
             openURL: graph.rule(name: "openURL") { environment.wrappedValue.openURL },
             phase: graph.input(name: "phase", _GraphInputs.Phase.inserted),
             pixelLength: graph.rule(name: "pixelLength") { environment.wrappedValue.pixelLength },
-            resolvedAppearance: graph.input(name: "resolvedAppearance", DefaultResolvedAppearance() as any _ResolvedAppearance),
+            resolvedAppearance: graph.input(
+                name: "resolvedAppearance", DefaultResolvedAppearance() as any _ResolvedAppearance,
+            ),
             time: graph.input(name: "time", 0.0),
             tintColor: graph.input(name: "tintColor", nil as Color?),
             transaction: graph.input(name: "transaction", transaction),
-            verticalSizeClass: graph.input(name: "verticalSizeClass", nil as UserInterfaceSizeClass?)
+            verticalSizeClass: graph.input(name: "verticalSizeClass", nil as UserInterfaceSizeClass?),
         )
     }
 }

@@ -8,5 +8,4 @@
 
 import Foundation
 
-protocol PlatformAccessibilityElementProtocol {
-}
+protocol PlatformAccessibilityElementProtocol {}

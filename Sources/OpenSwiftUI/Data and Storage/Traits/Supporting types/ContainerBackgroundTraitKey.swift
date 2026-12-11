@@ -9,14 +9,13 @@
 
 import Foundation
 
-struct ContainerBackgroundTraitKey : _ViewTraitKey {
+struct ContainerBackgroundTraitKey: _ViewTraitKey {
     static var defaultValue: AnyView? {
         nil
     }
 }
 
-extension View {
-
+public extension View {
     /// Sets the container background of the enclosing container using a view.
     ///
     /// The following example uses a ``LinearGradient`` as a background:
@@ -46,10 +45,10 @@ extension View {
     /// - Parameters
     ///   - style: The shape style to use as the container background.
     ///   - container: The container that will use the background.
-    public func containerBackground<S>(
-        _ style: S,
-        for container: ContainerBackgroundPlacement
-    ) -> some View where S : ShapeStyle {
+    func containerBackground(
+        _: some ShapeStyle,
+        for _: ContainerBackgroundPlacement,
+    ) -> some View {
         self
     }
 
@@ -83,11 +82,11 @@ extension View {
     ///     ``Alignment/center``.
     ///   - container: The container that will use the background.
     ///   - content: The view to use as the background of the container.
-    public func containerBackground<V>(
-        for container: ContainerBackgroundPlacement,
-        alignment: Alignment = .center,
-        ViewBuilder content: () -> V
-    ) -> some View where V : View {
+    func containerBackground(
+        for _: ContainerBackgroundPlacement,
+        alignment _: Alignment = .center,
+        ViewBuilder _: () -> some View,
+    ) -> some View {
         self
     }
 }

@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 extension ViewGraph {
-    struct Outputs : Equatable, Hashable, OptionSet, Sendable {
+    struct Outputs: Equatable, Hashable, OptionSet, Sendable {
         let rawValue: Int
 
         init(rawValue: Int) {

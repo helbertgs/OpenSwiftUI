@@ -8,27 +8,27 @@
 
 import OpenSpatial
 
-struct SceneWindowIdealPlacementKey : EnvironmentKey {
-    static var defaultValue: MakeWindowPlacement? {
-        nil
-    }
+struct SceneWindowIdealPlacementKey: EnvironmentKey {
+  static var defaultValue: MakeWindowPlacement? {
+    nil
+  }
 
-    /// Returns a Boolean value indicating whether two values are equal.
-    ///
-    /// Equality is the inverse of inequality. For any values `a` and `b`,
-    /// `a == b` implies that `a != b` is `false`.
-    ///
-    /// - Parameters:
-    ///   - lhs: A value to compare.
-    ///   - rhs: Another value to compare.
-    static func _valuesEqual(_ lhs: MakeWindowPlacement?, _ rhs: MakeWindowPlacement?) -> Bool {
-        false
-    }
+  /// Returns a Boolean value indicating whether two values are equal.
+  ///
+  /// Equality is the inverse of inequality. For any values `a` and `b`,
+  /// `a == b` implies that `a != b` is `false`.
+  ///
+  /// - Parameters:
+  ///   - lhs: A value to compare.
+  ///   - rhs: Another value to compare.
+  static func _valuesEqual(_ lhs: MakeWindowPlacement?, _ rhs: MakeWindowPlacement?) -> Bool {
+    false
+  }
 }
 
 extension EnvironmentValues {
-    var defaultSceneWindowIdealPlacement : MakeWindowPlacement? {
-        get { self[SceneWindowIdealPlacementKey.self] }
-        set { self[SceneWindowIdealPlacementKey.self] = newValue }
-    }
+  var defaultSceneWindowIdealPlacement: MakeWindowPlacement? {
+    get { self[SceneWindowIdealPlacementKey.self] }
+    set { self[SceneWindowIdealPlacementKey.self] = newValue }
+  }
 }

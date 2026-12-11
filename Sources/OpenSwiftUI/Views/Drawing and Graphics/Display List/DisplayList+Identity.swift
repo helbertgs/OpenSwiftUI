@@ -10,22 +10,20 @@
 import Synchronization
 
 extension DisplayList {
-
     /// A stable name for one item, used to match items between two recordings.
-    struct Identity : Hashable, Sendable {
-
+    struct Identity: Hashable, Sendable {
         /// The identity value.
-        public var value: Int
+        var value: Int
 
         /// Creates an identity with an explicit value.
-        public init(value: Int) {
+        init(value: Int) {
             self.value = value
         }
 
         private static let counter = Atomic<Int>(0)
 
         /// Returns an identity that no earlier call returned. Safe from any thread.
-        public static func next() -> Identity {
+        static func next() -> Identity {
             Identity(value: counter.add(1, ordering: .relaxed).newValue)
         }
     }

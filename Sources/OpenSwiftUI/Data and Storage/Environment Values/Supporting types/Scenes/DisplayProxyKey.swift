@@ -9,15 +9,15 @@
 import Foundation
 import Swift
 
-struct DisplayProxyKey : EnvironmentKey {
-    static var defaultValue: DisplayProxy? {
-        nil
-    }
+struct DisplayProxyKey: EnvironmentKey {
+  static var defaultValue: DisplayProxy? {
+    nil
+  }
 }
 
 extension EnvironmentValues {
-    var displayProxy : DisplayProxy? {
-        get { self[DisplayProxyKey.self] }
-        set { self[DisplayProxyKey.self] = newValue }
-    }
+  var displayProxy: DisplayProxy? {
+    get { self[DisplayProxyKey.self] }
+    set { self[DisplayProxyKey.self] = newValue }
+  }
 }

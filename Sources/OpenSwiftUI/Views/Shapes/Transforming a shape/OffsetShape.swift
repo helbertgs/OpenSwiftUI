@@ -10,8 +10,7 @@ import OpenSpatial
 
 /// A shape with a translation offset transform applied to it.
 @frozen
-public struct OffsetShape<Content> : Shape where Content : Shape {
-
+public struct OffsetShape<Content: Shape>: Shape {
     public var shape: Content
 
     public var offset: Size3D
@@ -60,13 +59,12 @@ public struct OffsetShape<Content> : Shape where Content : Shape {
     }
 }
 
-extension OffsetShape : InsettableShape where Content : InsettableShape {
-
+extension OffsetShape: InsettableShape where Content: InsettableShape {
     /// Returns `self` inset by `amount`.
     @inlinable public func inset(by amount: Double) -> OffsetShape<Content.InsetShape> {
-       shape
-           .inset(by: amount)
-           .offset(offset)
+        shape
+            .inset(by: amount)
+            .offset(offset)
     }
 
     /// The type of the inset shape.

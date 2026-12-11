@@ -10,7 +10,6 @@ import Foundation
 
 /// A set of accessibility traits that describe how an element behaves.
 public struct AccessibilityTraits: Sendable {
-
     // MARK: - Getting traits
 
     /// The accessibility element allows direct touch interaction for VoiceOver users.

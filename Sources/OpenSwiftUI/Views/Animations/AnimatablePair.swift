@@ -1,28 +1,29 @@
-
 import OpenSpatial
 
 @frozen
-public struct AnimatablePair<First, Second> : VectorArithmetic where First : VectorArithmetic, Second : VectorArithmetic {
+public struct AnimatablePair<First: VectorArithmetic, Second: VectorArithmetic>: VectorArithmetic {
     public func scaled(by rhs: Double) -> AnimatablePair<First, Second> {
         .init(first.scaled(by: rhs), second.scaled(by: rhs))
     }
-    
+
     public mutating func interpolate(towards other: AnimatablePair<First, Second>, amount: Double) {
         first.interpolate(towards: other.first, amount: amount)
         second.interpolate(towards: other.second, amount: amount)
     }
-    
-    public func interpolated(towards other: AnimatablePair<First, Second>, amount: Double) -> AnimatablePair<First, Second> {
+
+    public func interpolated(towards other: AnimatablePair<First, Second>, amount: Double)
+        -> AnimatablePair<First, Second>
+    {
         .init(
             first.interpolated(towards: other.first, amount: amount),
-            second.interpolated(towards: other.second, amount: amount)
+            second.interpolated(towards: other.second, amount: amount),
         )
     }
-    
+
     public static prefix func + (_ x: AnimatablePair<First, Second>) -> AnimatablePair<First, Second> {
         x
     }
-    
+
     public var first: First
     public var second: Second
 
@@ -33,12 +34,12 @@ public struct AnimatablePair<First, Second> : VectorArithmetic where First : Vec
     }
 
     public init(_ _firstType: First.Type, _ _secondType: Second.Type) {
-        self.first = _firstType.zero
-        self.second = _secondType.zero
+        first = _firstType.zero
+        second = _secondType.zero
     }
 
     package subscript() -> (First, Second) {
-        get { return (first, second) }
+        get { (first, second) }
         set { (first, second) = newValue }
     }
 
@@ -46,21 +47,29 @@ public struct AnimatablePair<First, Second> : VectorArithmetic where First : Vec
         .init(First.zero, Second.zero)
     }
 
-    public static func += (lhs: inout AnimatablePair<First, Second>, rhs: AnimatablePair<First, Second>) {
+    public static func += (
+        lhs: inout AnimatablePair<First, Second>, rhs: AnimatablePair<First, Second>,
+    ) {
         lhs.first += rhs.first
         lhs.second += rhs.second
     }
 
-    public static func -= (lhs: inout AnimatablePair<First, Second>, rhs: AnimatablePair<First, Second>) {
+    public static func -= (
+        lhs: inout AnimatablePair<First, Second>, rhs: AnimatablePair<First, Second>,
+    ) {
         lhs.first -= rhs.first
         lhs.second -= rhs.second
     }
 
-    public static func + (lhs: AnimatablePair<First, Second>, rhs: AnimatablePair<First, Second>) -> AnimatablePair<First, Second> {
+    public static func + (lhs: AnimatablePair<First, Second>, rhs: AnimatablePair<First, Second>)
+        -> AnimatablePair<First, Second>
+    {
         .init(lhs.first + rhs.first, lhs.second + rhs.second)
     }
 
-    public static func - (lhs: AnimatablePair<First, Second>, rhs: AnimatablePair<First, Second>) -> AnimatablePair<First, Second> {
+    public static func - (lhs: AnimatablePair<First, Second>, rhs: AnimatablePair<First, Second>)
+        -> AnimatablePair<First, Second>
+    {
         .init(lhs.first - rhs.first, lhs.second - rhs.second)
     }
 
@@ -78,4 +87,4 @@ public struct AnimatablePair<First, Second> : VectorArithmetic where First : Vec
     }
 }
 
-extension AnimatablePair : Sendable where First : Sendable, Second : Sendable { }
+extension AnimatablePair: Sendable where First: Sendable, Second: Sendable {}

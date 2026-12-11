@@ -15,7 +15,6 @@ import Foundation
 /// hierarchy is destroyed and a new hierarchy is created for the new type.
 @frozen
 public struct AnyView: View {
-
     // MARK: - Type Alias.
 
     /// The type of view representing the body of this view.
@@ -31,7 +30,7 @@ public struct AnyView: View {
     // MARK: - Creating a view.
 
     /// Create an instance that type-erases `view`.
-    public init<V>(_ view: V) where V: View {
+    public init(_ view: some View) {
         storage = AnyViewStorage(view)
     }
 
@@ -39,7 +38,7 @@ public struct AnyView: View {
         storage = AnyViewStorage(value)
     }
 
-    public init<T: View>(erasing: T) {
+    public init(erasing: some View) {
         storage = AnyViewStorage(erasing)
     }
 
@@ -61,30 +60,31 @@ public struct AnyView: View {
 
     @usableFromInline
     class AnyViewStorageBase {
-        func `as`<T>(_ t: T.Type) -> T? { nil }
+        func `as`<T>(_: T.Type) -> T? { nil }
 
         /// The view that was erased, if the storage holds one.
-        var wrappedView: (any View)? { nil }
+        var wrappedView: any View? { nil }
     }
 
     @usableFromInline
     class AnyViewStorage<V>: AnyViewStorageBase {
-
         // MARK: - Property(ies).
+
         @usableFromInline
         var _view: V
 
         // MARK: - Constructor(s).
+
         @usableFromInline
         init(_ view: V) {
-            self._view = view
+            _view = view
         }
 
-        override func `as`<T>(_ t: T.Type) -> T? {
+        override func `as`<T>(_: T.Type) -> T? {
             _view as? T
         }
 
-        override var wrappedView: (any View)? {
+        override var wrappedView: any View? {
             _view as? any View
         }
     }

@@ -9,12 +9,12 @@
 import OpenSpatial
 
 private struct SupportsMultipleWindowsKey: EnvironmentKey {
-    static let defaultValue: Bool = true
+  static let defaultValue: Bool = true
 }
 
 extension EnvironmentValues {
-    public var supportsMultipleWindows: Bool {
-        get { self[SupportsMultipleWindowsKey.self] }
-        set { self[SupportsMultipleWindowsKey.self] = newValue }
-    }
+  public var supportsMultipleWindows: Bool {
+    get { self[SupportsMultipleWindowsKey.self] }
+    set { self[SupportsMultipleWindowsKey.self] = newValue }
+  }
 }

@@ -9,10 +9,8 @@
 import Foundation
 
 extension Image {
-
     /// A provider that specifies the symbol color rendering mode of the image.
     class SymbolColorRenderingModeProvider {
-
         /// The base provider.
         let base: AnyImageProviderBox
 
@@ -20,7 +18,7 @@ extension Image {
         let mode: SymbolColorRenderingMode?
 
         /// Initializes a new symbol color rendering mode provider.
-        /// 
+        ///
         /// - Parameters:
         ///   - base: The base provider.
         ///   - mode: The symbol color rendering mode of the image.

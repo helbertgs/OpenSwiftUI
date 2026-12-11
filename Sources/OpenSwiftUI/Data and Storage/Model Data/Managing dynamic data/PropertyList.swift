@@ -15,7 +15,6 @@ import Foundation
 /// Each distinct key type produces its own `TypedElement<K>` subclass, so the
 /// list is heterogeneous but fully type-safe through the key subscript.
 struct PropertyList: CustomStringConvertible, Sendable {
-
     // MARK: - Storage
 
     var elements: Element?
@@ -42,7 +41,6 @@ struct PropertyList: CustomStringConvertible, Sendable {
 }
 
 extension PropertyList {
-
     /// Reads or writes the value stored for key `K`.
     ///
     /// On read: walks the list looking for a `TypedElement<K>`. Returns the
@@ -54,7 +52,7 @@ extension PropertyList {
     /// is never edited in place. The path from the head to that node is rebuilt
     /// with the new value and the untouched tail is shared (copy-on-write); when
     /// no node exists, a new one is prepended (O(1)).
-    subscript<K: PropertyListKey>(_ key: K.Type) -> K.Value {
+    subscript<K: PropertyListKey>(_: K.Type) -> K.Value {
         get {
             _currentTrackerStorage?.record(key: ObjectIdentifier(K.self))
             var current = elements

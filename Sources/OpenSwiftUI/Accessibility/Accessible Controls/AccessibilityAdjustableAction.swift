@@ -8,7 +8,7 @@
 
 import Foundation
 
-class AccessibilityAdjustableAction : AnyAccessibilityAction {
+class AccessibilityAdjustableAction: AnyAccessibilityAction {
     var continuous: Bool?
 
     init(continuous: Bool?) {

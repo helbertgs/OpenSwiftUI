@@ -8,27 +8,27 @@
 
 import OpenSpatial
 
-struct DialogSeverityKey : EnvironmentKey {
-    static var defaultValue: DialogSeverity {
-        .automatic
-    }
+struct DialogSeverityKey: EnvironmentKey {
+  static var defaultValue: DialogSeverity {
+    .automatic
+  }
 
-    /// Returns a Boolean value indicating whether two values are equal.
-    ///
-    /// Equality is the inverse of inequality. For any values `a` and `b`,
-    /// `a == b` implies that `a != b` is `false`.
-    ///
-    /// - Parameters:
-    ///   - lhs: A value to compare.
-    ///   - rhs: Another value to compare.
-    static func _valuesEqual(_ lhs: DialogSeverity, _ rhs: DialogSeverity) -> Bool {
-        lhs.rawValue == rhs.rawValue
-    }
+  /// Returns a Boolean value indicating whether two values are equal.
+  ///
+  /// Equality is the inverse of inequality. For any values `a` and `b`,
+  /// `a == b` implies that `a != b` is `false`.
+  ///
+  /// - Parameters:
+  ///   - lhs: A value to compare.
+  ///   - rhs: Another value to compare.
+  static func _valuesEqual(_ lhs: DialogSeverity, _ rhs: DialogSeverity) -> Bool {
+    lhs.rawValue == rhs.rawValue
+  }
 }
 
 extension EnvironmentValues {
-    var dialogSeverity: DialogSeverity {
-        get { self[DialogSeverityKey.self] }
-        set { self[DialogSeverityKey.self] = newValue }
-    }
+  var dialogSeverity: DialogSeverity {
+    get { self[DialogSeverityKey.self] }
+    set { self[DialogSeverityKey.self] = newValue }
+  }
 }

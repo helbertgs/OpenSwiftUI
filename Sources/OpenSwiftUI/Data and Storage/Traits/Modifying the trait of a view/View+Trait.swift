@@ -9,9 +9,9 @@
 
 import Foundation
 
-extension View {
+public extension View {
     @inlinable
-    public func _trait<K>(_ key: K.Type, _ value: K.Value) -> some View where K : _ViewTraitKey {
+    func _trait<K: _ViewTraitKey>(_: K.Type, _ value: K.Value) -> some View {
         modifier(_TraitWritingModifier<K>(value: value))
     }
 }

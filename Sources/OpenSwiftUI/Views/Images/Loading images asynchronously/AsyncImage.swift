@@ -10,7 +10,7 @@ import Foundation
 import OpenSpatial
 
 #if os(Windows)
-import FoundationNetworking
+    import FoundationNetworking
 #endif
 
 /// A view that asynchronously loads and displays an image.
@@ -71,9 +71,8 @@ import FoundationNetworking
 ///         }
 ///     }
 ///
-@MainActor 
-public struct AsyncImage<Content> where Content : View {
-
+@MainActor
+public struct AsyncImage<Content: View> {
     // MARK: - Checking Characteristics.
 
     /// The URL of the image to display.
@@ -121,7 +120,10 @@ public struct AsyncImage<Content> where Content : View {
     ///     modify it as needed before returning it.
     ///   - placeholder: A closure that returns the view to show until the
     ///     load operation completes successfully.
-    public init<I, P>(url: URL?, scale: Double = 1, @ViewBuilder content: @escaping (Image) -> I, @ViewBuilder placeholder: @escaping () -> P) where Content == _ConditionalContent<I, P>, I : View, P : View {
+    public init<I, P>(
+        url: URL?, scale: Double = 1, @ViewBuilder content: @escaping (Image) -> I,
+        @ViewBuilder placeholder: @escaping () -> P,
+    ) where Content == _ConditionalContent<I, P>, I: View, P: View {
         self.init(url: url, scale: scale) { phase in
             if let i = phase.image {
                 content(i)
@@ -167,17 +169,20 @@ public struct AsyncImage<Content> where Content : View {
     ///   - transaction: The transaction to use when the phase changes.
     ///   - content: A closure that takes the load phase as an input, and
     ///     returns the view to display for the specified phase.
-    public init(url: URL?, scale: Double = 1, transaction: Transaction = Transaction(), @ViewBuilder content: @escaping (AsyncImagePhase) -> Content) {
+    public init(
+        url: URL?, scale: Double = 1, transaction: Transaction = Transaction(),
+        @ViewBuilder content: @escaping (AsyncImagePhase) -> Content,
+    ) {
         self.url = url
         self.scale = scale
         self.transaction = transaction
         self.content = content
 
-        self._loadingState = State<LoadingState>(
+        _loadingState = State<LoadingState>(
             wrappedValue: LoadingState(
                 task: Task {
                     do {
-                        if let url = url {
+                        if let url {
                             let (data, _) = try await URLSession.shared.data(from: url)
                             return .success(Image(data))
                         } else {
@@ -186,10 +191,10 @@ public struct AsyncImage<Content> where Content : View {
                     } catch {
                         return .failure(error.localizedDescription)
                     }
-                }, 
-                url: url, 
-                phase: .empty
-            )
+                },
+                url: url,
+                phase: .empty,
+            ),
         )
     }
 
@@ -214,13 +219,12 @@ public struct AsyncImage<Content> where Content : View {
     ///     different value when loading images designed for higher resolution
     ///     displays. For example, set a value of `2` for an image that you
     ///     would name with the `@2x` suffix if stored in a file on disk.
-    public init(url: URL?, scale: Double = 1) {
+    public init(url _: URL?, scale _: Double = 1) {
         fatalError("Not implemented")
     }
 
     /// The loading state of the image.
     struct LoadingState: Sendable {
-
         /// The task that is loading the image.
         let task: Task<AsyncImagePhase, Never>
 
@@ -232,8 +236,7 @@ public struct AsyncImage<Content> where Content : View {
     }
 }
 
-extension AsyncImage : View {
-
+extension AsyncImage: View {
     /// The type of view representing the body of this view.
     ///
     /// When you create a custom view, Swift infers this type from your

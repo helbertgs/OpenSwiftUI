@@ -15,17 +15,16 @@ protocol ImageProviderModifier {
     var base: Image.AnyImageProviderBox { get }
 }
 
-extension Image.AntialiasedProvider : ImageProviderModifier {}
-extension Image.DynamicRangeProvider : ImageProviderModifier {}
-extension Image.InterpolationProvider : ImageProviderModifier {}
-extension Image.RenderingModeProvider : ImageProviderModifier {}
-extension Image.ResizableProvider : ImageProviderModifier {}
-extension Image.SymbolColorRenderingModeProvider : ImageProviderModifier {}
-extension Image.SymbolRenderingModeProvider : ImageProviderModifier {}
-extension Image.SymbolVariableValueModeProvider : ImageProviderModifier {}
+extension Image.AntialiasedProvider: ImageProviderModifier {}
+extension Image.DynamicRangeProvider: ImageProviderModifier {}
+extension Image.InterpolationProvider: ImageProviderModifier {}
+extension Image.RenderingModeProvider: ImageProviderModifier {}
+extension Image.ResizableProvider: ImageProviderModifier {}
+extension Image.SymbolColorRenderingModeProvider: ImageProviderModifier {}
+extension Image.SymbolRenderingModeProvider: ImageProviderModifier {}
+extension Image.SymbolVariableValueModeProvider: ImageProviderModifier {}
 
 extension Image {
-
     /// A provider that holds a decoded or rendered bitmap.
     final class GraphicsImageProvider {
         let image: GraphicsImage
@@ -53,14 +52,20 @@ extension Image {
 
     /// Creates an image from pixels. Internal: no public pixel API exists (D-9).
     init(graphicsImage: GraphicsImage, label: Text? = nil, decorative: Bool = false) {
-        self.init(provider: ImageProviderBox(provider: GraphicsImageProvider(image: graphicsImage, label: label, decorative: decorative)))
+        self.init(
+            provider: ImageProviderBox(
+                provider: GraphicsImageProvider(image: graphicsImage, label: label, decorative: decorative),
+            ),
+        )
     }
 
     /// The innermost provider, with the modifiers on the way (outermost first).
     func unwrapped() -> (leaf: AnyImageProviderBox, modifiers: [any ImageProviderModifier]) {
         var current = provider
         var modifiers: [any ImageProviderModifier] = []
-        while let box = current as? any ProviderBoxProtocol, let modifier = box.anyProvider as? any ImageProviderModifier {
+        while let box = current as? any ProviderBoxProtocol,
+              let modifier = box.anyProvider as? any ImageProviderModifier
+        {
             modifiers.append(modifier)
             current = modifier.base
         }
@@ -75,7 +80,9 @@ extension Image {
         return resolved
     }
 
-    private func resolveLeaf(_ leaf: AnyImageProviderBox, in environment: EnvironmentValues) -> Resolved? {
+    private func resolveLeaf(_ leaf: AnyImageProviderBox, in environment: EnvironmentValues)
+        -> Resolved?
+    {
         guard let box = leaf as? any ProviderBoxProtocol else { return nil }
         switch box.anyProvider {
         case let p as GraphicsImageProvider:
@@ -84,7 +91,9 @@ extension Image {
             let image = p.image
             return image.isEmpty ? nil : Resolved(image: image, label: nil, decorative: true)
         case let p as NamedImageProvider:
-            guard case .bundle(let bundle) = p.location, let image = NamedImageLoader.load(name: p.name, in: bundle) else { return nil }
+            guard case let .bundle(bundle) = p.location,
+                  let image = NamedImageLoader.load(name: p.name, in: bundle)
+            else { return nil }
             return Resolved(image: image, label: p.label, decorative: p.decorative)
         case let p as RenderedImageProviderBox:
             return p.resolve(scale: environment.displayScale)
@@ -95,7 +104,6 @@ extension Image {
 }
 
 extension Image.RenderedImageProviderBox {
-
     /// The drawn bitmap at `scale`. The drawing closure runs on the first request for each scale.
     func resolve(scale: Double) -> Image.Resolved? {
         let scale = scale.isFinite && scale > 0 ? scale : 1
@@ -115,6 +123,6 @@ protocol ProviderBoxProtocol {
     var anyProvider: Any { get }
 }
 
-extension Image.ImageProviderBox : ProviderBoxProtocol {
+extension Image.ImageProviderBox: ProviderBoxProtocol {
     var anyProvider: Any { provider }
 }

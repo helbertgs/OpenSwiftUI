@@ -8,8 +8,8 @@
 //
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("GraphicsImage")
 struct GraphicsImageTests {
@@ -17,13 +17,13 @@ struct GraphicsImageTests {
         GraphicsImage(width: w, height: h, pixels: [UInt8](repeating: alpha, count: w * h * 4))
     }
 
-    @Test func identitiesAreUnique() {
+    @Test func `identities are unique`() {
         let a = Self.image(), b = Self.image()
         #expect(a.identity != b.identity)
         #expect(a === a)
     }
 
-    @Test func opacityIsDetectedFromThePixels() {
+    @Test func `opacity is detected from the pixels`() {
         #expect(Self.image(alpha: 255).isOpaque)
         #expect(!Self.image(alpha: 128).isOpaque)
         #expect(GraphicsImage(width: 1, height: 1, pixelFormat: .gray8, pixels: [3]).isOpaque)
@@ -32,7 +32,7 @@ struct GraphicsImageTests {
         #expect(GraphicsImage(width: 1, height: 1, pixels: [0, 0, 0, 0], isOpaque: true).isOpaque)
     }
 
-    @Test func pixelsAndSizeAreReadable() {
+    @Test func `pixels and size are readable`() {
         let image = GraphicsImage(width: 2, height: 1, scale: 2, pixels: [1, 2, 3, 4, 5, 6, 7, 8])
         #expect(image.pixel(x: 1, y: 0) == .init(red: 5, green: 6, blue: 7, alpha: 8))
         #expect(image.pixel(x: 2, y: 0) == nil)
@@ -40,7 +40,7 @@ struct GraphicsImageTests {
         #expect(!image.isEmpty && GraphicsImage.empty().isEmpty)
     }
 
-    @Test func anImageBuiltFromPixelsResolvesToTheSameInstance() throws {
+    @Test func `an image built from pixels resolves to the same instance`() throws {
         let pixels = Self.image()
         let image = Image(graphicsImage: pixels, label: Text("x"))
         let resolved = try #require(image.resolve(in: EnvironmentValues()))
@@ -48,7 +48,7 @@ struct GraphicsImageTests {
         #expect(resolved.label != nil && !resolved.decorative)
     }
 
-    @Test func modifiersKeepTheSamePixels() throws {
+    @Test func `modifiers keep the same pixels`() throws {
         let pixels = Self.image()
         let image = Image(graphicsImage: pixels).resizable().interpolation(.high).antialiased(true).renderingMode(.template)
         #expect(try #require(image.resolve(in: EnvironmentValues())).image === pixels)
@@ -57,7 +57,7 @@ struct GraphicsImageTests {
         #expect(leaf is Image.ImageProviderBox<Image.GraphicsImageProvider>)
     }
 
-    @Test func unresolvableImagesHaveNoPixels() {
+    @Test func `unresolvable images have no pixels`() {
         #expect(Image(systemName: "star").resolve(in: EnvironmentValues()) == nil)
     }
 }

@@ -7,14 +7,12 @@
 // SPDX-License-Identifier: MIT
 //
 
-
 import Foundation
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("FontLocator")
 struct FontLocatorTests {
-
     private func makeDirectory(files: [String]) throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("fonts-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -26,7 +24,7 @@ struct FontLocatorTests {
         return directory
     }
 
-    @Test func firstExistingSkipsMissingFiles() throws {
+    @Test func `first existing skips missing files`() throws {
         let directory = try makeDirectory(files: ["b.ttf"])
         defer { try? FileManager.default.removeItem(at: directory) }
         let found = FontLocator.firstExisting(["/no/such/a.ttf", directory.appendingPathComponent("b.ttf").path])
@@ -34,7 +32,7 @@ struct FontLocatorTests {
         #expect(FontLocator.firstExisting(["/no/such/a.ttf"]) == nil)
     }
 
-    @Test func customFindsEachExtension() throws {
+    @Test func `custom finds each extension`() throws {
         let directory = try makeDirectory(files: ["One.ttf", "Two.otf", "Three.ttc"])
         defer { try? FileManager.default.removeItem(at: directory) }
         for name in ["One", "Two", "Three"] {
@@ -43,36 +41,36 @@ struct FontLocatorTests {
         #expect(FontLocator.custom("Four", in: [directory]) == nil)
     }
 
-    @Test func customSearchesOneLevelOfSubfolders() throws {
+    @Test func `custom searches one level of subfolders`() throws {
         let directory = try makeDirectory(files: ["Family/Inner.ttf"])
         defer { try? FileManager.default.removeItem(at: directory) }
         #expect(FontLocator.custom("Inner", in: [directory]) != nil)
     }
 
-    @Test func earlierDirectoriesWin() throws {
+    @Test func `earlier directories win`() throws {
         let first = try makeDirectory(files: ["Same.ttf"])
         let second = try makeDirectory(files: ["Same.otf"])
         defer { try? FileManager.default.removeItem(at: first); try? FileManager.default.removeItem(at: second) }
         #expect(FontLocator.custom("Same", in: [first, second])?.pathExtension == "ttf")
     }
 
-    @Test func candidatesAreNotEmptyAndAbsolute() {
+    @Test func `candidates are not empty and absolute`() {
         #expect(!FontLocator.systemFontCandidates.isEmpty)
         #expect(!FontLocator.defaultSearchDirectories.isEmpty)
     }
 
-    @Test func systemFontIsFoundWhenTheMachineHasOne() {
+    @Test func `system font is found when the machine has one`() {
         let expected = FontLocator.systemFontCandidates.contains { FileManager.default.fileExists(atPath: $0) }
         #expect((FontLocator.systemFont() != nil) == expected)
     }
 
-    @Test func locateFallsBackToTheSystemFontForUnknownNames() throws {
+    @Test func `locate falls back to the system font for unknown names`() {
         var font = Font.Resolved()
         font.name = "No Such Font \(UUID().uuidString)"
         #expect(FontLocator.locate(font, in: []) == FontLocator.systemFont())
     }
 
-    @Test func locatePrefersANamedFile() throws {
+    @Test func `locate prefers A named file`() throws {
         let directory = try makeDirectory(files: ["Mine.ttf"])
         defer { try? FileManager.default.removeItem(at: directory) }
         var font = Font.Resolved()

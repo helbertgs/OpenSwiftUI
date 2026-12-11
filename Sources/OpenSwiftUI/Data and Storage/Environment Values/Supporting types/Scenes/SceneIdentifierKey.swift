@@ -9,12 +9,12 @@
 import OpenSpatial
 
 private struct SceneIdentifierKey: EnvironmentKey {
-    static let defaultValue: String? = nil
+  static let defaultValue: String? = nil
 }
 
 extension EnvironmentValues {
-    public var sceneIdentifier: String? {
-        get { self[SceneIdentifierKey.self] }
-        set { self[SceneIdentifierKey.self] = newValue }
-    }
+  public var sceneIdentifier: String? {
+    get { self[SceneIdentifierKey.self] }
+    set { self[SceneIdentifierKey.self] = newValue }
+  }
 }

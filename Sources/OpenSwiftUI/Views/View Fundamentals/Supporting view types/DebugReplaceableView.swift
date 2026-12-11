@@ -9,7 +9,6 @@
 import Foundation
 
 @frozen public struct DebugReplaceableView: View {
-
     // MARK: - Type Alias.
 
     public typealias Body = Never
@@ -24,7 +23,7 @@ import Foundation
 
     // MARK: - Constructor(s).
 
-    public init<V>(_ view: V) where V: View {
+    public init(_ view: some View) {
         storage = DebugReplaceableViewStorage(view)
     }
 
@@ -32,32 +31,35 @@ import Foundation
         storage = DebugReplaceableViewStorage(value)
     }
 
-    public init<T: View>(erasing: T) {
+    public init(erasing: some View) {
         storage = DebugReplaceableViewStorage(erasing)
     }
 
     // MARK: - Static Function(s).
 
-    public static func _makeView(view: _GraphValue<DebugReplaceableView>, inputs: _ViewInputs) -> _ViewOutputs {
+    public static func _makeView(view _: _GraphValue<DebugReplaceableView>, inputs _: _ViewInputs)
+        -> _ViewOutputs
+    {
         fatalError("not implemented yet")
     }
 
     // MARK: - Internal Structure(s).
 
     @usableFromInline
-    class DebugReplaceableViewStorageBase { }
+    class DebugReplaceableViewStorageBase {}
 
     @usableFromInline
     class DebugReplaceableViewStorage<V>: DebugReplaceableViewStorageBase {
-
         // MARK: - Property(ies).
+
         @usableFromInline
         var _view: V
 
         // MARK: - Constructor(s).
+
         @usableFromInline
         init(_ view: V) {
-            self._view = view
+            _view = view
         }
     }
 }

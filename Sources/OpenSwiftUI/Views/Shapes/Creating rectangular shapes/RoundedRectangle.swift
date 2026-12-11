@@ -11,8 +11,7 @@ import OpenSpatial
 /// A rectangular shape with rounded corners, aligned inside the frame of the
 /// view containing it.
 @frozen
-public struct RoundedRectangle : Shape {
-
+public struct RoundedRectangle: Shape {
     /// The width and height of the rounded rectangle's corners.
     public var cornerSize: Size3D
 
@@ -37,7 +36,7 @@ public struct RoundedRectangle : Shape {
     ///   - style: the style of corners drawn by the shape.
     @inlinable
     public init(cornerRadius: Double, style: RoundedCornerStyle = .continuous) {
-        self.cornerSize = .init(width: cornerRadius, height: cornerRadius)
+        cornerSize = .init(width: cornerRadius, height: cornerRadius)
         self.style = style
     }
 
@@ -50,7 +49,7 @@ public struct RoundedRectangle : Shape {
         .init(
             roundedRect: rect,
             cornerSize: cornerSize,
-            style: style
+            style: style,
         )
     }
 
@@ -71,14 +70,13 @@ public struct RoundedRectangle : Shape {
         .mirrors(in: .leftToRight)
     }
 
-    /// The type of view representing the body of this view.
-    ///
-    /// When you create a custom view, Swift infers this type from your
-    /// implementation of the required ``View/body-swift.property`` property.
+    // The type of view representing the body of this view.
+    //
+    // When you create a custom view, Swift infers this type from your
+    // implementation of the required ``View/body-swift.property`` property.
 }
 
-extension RoundedRectangle : RoundedRectangularShape {
-
+extension RoundedRectangle: RoundedRectangularShape {
     /// Resolved corners given a size. If the corner style of a shape is
     /// size-dependent, read the provided size and return values accordingly.
     /// This function could be called with a nil size when the size hasn't been
@@ -86,23 +84,21 @@ extension RoundedRectangle : RoundedRectangularShape {
     /// For example, for a capsule shape, its corner radius is determined by the
     /// size. If size is not available, return `.fixed(.infinity)` to indicate
     /// that the corner should be as round as it could be.
-    public func corners(in size: Size3D?) -> RoundedRectangle.Corners? {
+    public func corners(in _: Size3D?) -> RoundedRectangle.Corners? {
         nil
     }
 }
 
-
-extension RoundedRectangle : InsettableShape {
-
+extension RoundedRectangle: InsettableShape {
     /// Returns `self` inset by `amount`.
     public func inset(by amount: Double) -> some InsettableShape {
         _Inset(
             base: self,
-            amount: amount
+            amount: amount,
         )
     }
 
-    struct _Inset : InsettableShape {
+    struct _Inset: InsettableShape {
         var base: RoundedRectangle
         var amount: Double
 
@@ -113,9 +109,11 @@ extension RoundedRectangle : InsettableShape {
         func path(in rect: Rect3D) -> Path {
             let size = Size3D(
                 width: max(base.cornerSize.width - amount, 0),
-                height: max(base.cornerSize.height - amount, 0)
+                height: max(base.cornerSize.height - amount, 0),
             )
-            return Path(roundedRect: rect.insetBy(dx: amount, dy: amount), cornerSize: size, style: base.style)
+            return Path(
+                roundedRect: rect.insetBy(dx: amount, dy: amount), cornerSize: size, style: base.style,
+            )
         }
 
         var layoutDirectionBehavior: LayoutDirectionBehavior {

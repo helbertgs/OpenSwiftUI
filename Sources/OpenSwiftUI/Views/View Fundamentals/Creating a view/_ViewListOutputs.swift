@@ -15,7 +15,6 @@ import Foundation
 /// modifier-specific fields (background, canvas, resolvedFrame). Containers
 /// merge these lists from each child into their own `_ViewOutputs`.
 public struct _ViewListOutputs {
-
     /// The ordered list of view elements contributed by this view.
     var viewList: _ViewList
 

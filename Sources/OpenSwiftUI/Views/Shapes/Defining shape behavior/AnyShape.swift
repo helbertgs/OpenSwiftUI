@@ -1,5 +1,5 @@
 //
-// FillShapeView.swift
+// AnyShape.swift
 // OpenSwiftUI
 //
 // Created by Helbert Gomes on Jul 23, 2026.
@@ -21,20 +21,19 @@ import OpenSpatial
 ///         }
 ///     }
 ///
-public struct AnyShape : Shape, @unchecked Sendable {
-
+public struct AnyShape: Shape, @unchecked Sendable {
     let storage: AnyShapeBox
 
     /// Create an any shape instance from a shape.
-    public init<S>(_ shape: S) where S : Shape {
+    public init(_ shape: some Shape) {
         storage = _AnyShapeBox(shape: shape)
     }
 
-    public init<S>(erasing shape: S) where S : Shape {
+    public init(erasing shape: some Shape) {
         self.init(shape)
     }
 
-    public init?(_fromValue value: Any) {
+    public init?(_fromValue _: Any) {
         storage = _AnyShapeBox(shape: Rectangle())
     }
 
@@ -86,9 +85,7 @@ public struct AnyShape : Shape, @unchecked Sendable {
 }
 
 extension AnyShape {
-
     @MainActor class AnyShapeBox {
-
         // MARK: - Defining a shape’s size and path
 
         /// Returns the size of the view that will render the shape, given a proposed size.
@@ -130,8 +127,8 @@ extension AnyShape {
         }
     }
 
-    @MainActor class _AnyShapeBox<S> : AnyShapeBox where S : Shape {
-        let shape : S
+    @MainActor class _AnyShapeBox<S: Shape>: AnyShapeBox {
+        let shape: S
 
         init(shape: S) {
             self.shape = shape

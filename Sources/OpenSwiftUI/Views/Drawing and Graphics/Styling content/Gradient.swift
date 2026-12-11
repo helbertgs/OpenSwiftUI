@@ -10,11 +10,9 @@ import Swift
 
 /// A color gradient represented as an array of color stops, each having a
 /// parametric location value.
-@frozen public struct Gradient : Equatable, Hashable, Sendable {
-
+@frozen public struct Gradient: Equatable, Hashable, Sendable {
     /// One color stop in the gradient.
-    @frozen public struct Stop : Equatable, Hashable, Sendable {
-
+    @frozen public struct Stop: Equatable, Hashable, Sendable {
         /// The color for the stop.
         public var color: Color
 
@@ -56,20 +54,8 @@ import Swift
     /// along the gradient.
     public init(colors: [Color]) {
         let last = Double(colors.count - 1)
-        self.stops = colors.enumerated().map { index, color in
+        stops = colors.enumerated().map { index, color in
             Gradient.Stop(color: color, location: last > 0 ? Double(index) / last : 0)
         }
-    }
-
-    /// Returns a Boolean value indicating whether two values are equal.
-    ///
-    /// Equality is the inverse of inequality. For any values `a` and `b`,
-    /// `a == b` implies that `a != b` is `false`.
-    ///
-    /// - Parameters:
-    ///   - lhs: A value to compare.
-    ///   - rhs: Another value to compare.
-    public static func == (lhs: Gradient, rhs: Gradient) -> Bool {
-        lhs.stops == rhs.stops
     }
 }

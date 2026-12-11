@@ -8,9 +8,9 @@
 //
 
 /// One pixel, as stored (premultiplied, sRGB-encoded), and the namespace of the CPU pixel types.
-struct Pixel : Equatable, Sendable {
-    var red: UInt8
-    var green: UInt8
-    var blue: UInt8
-    var alpha: UInt8
+struct Pixel: Equatable, Sendable {
+  var red: UInt8
+  var green: UInt8
+  var blue: UInt8
+  var alpha: UInt8
 }

@@ -10,8 +10,7 @@
 ///
 /// You don't create this type directly; it's the return type of
 /// `Shape.strokeBorder`.
-@frozen public struct StrokeBorderShapeView<Content, Style, Background> where Content : InsettableShape, Style : ShapeStyle, Background : View {
-
+@frozen public struct StrokeBorderShapeView<Content: InsettableShape, Style: ShapeStyle, Background: View> {
     /// The shape that this type draws and provides for other drawing
     /// operations.
     public var shape: Content
@@ -29,7 +28,10 @@
     public var background: Background
 
     /// Create a stroke border shape.
-    public init(shape: Content, style: Style, strokeStyle: StrokeStyle, isAntialiased: Bool, background: Background) {
+    public init(
+        shape: Content, style: Style, strokeStyle: StrokeStyle, isAntialiased: Bool,
+        background: Background,
+    ) {
         self.shape = shape
         self.style = style
         self.strokeStyle = strokeStyle
@@ -38,8 +40,7 @@
     }
 }
 
-extension StrokeBorderShapeView : ShapeView {
-
+extension StrokeBorderShapeView: ShapeView {
     /// The type of view representing the body of this view.
     ///
     /// When you create a custom view, Swift infers this type from your
@@ -50,7 +51,7 @@ extension StrokeBorderShapeView : ShapeView {
     /// `background` is not drawn yet: the public API always makes it an `EmptyView`.
     public static func _makeView(
         view: _GraphValue<StrokeBorderShapeView<Content, Style, Background>>,
-        inputs: _ViewInputs
+        inputs: _ViewInputs,
     ) -> _ViewOutputs {
         .makeShape(name: "StrokeBorderShapeView", inputs: inputs) {
             let value = view.wrappedValue
@@ -58,7 +59,7 @@ extension StrokeBorderShapeView : ShapeView {
                 sizeThatFits: { value.shape.sizeThatFits($0) },
                 path: { value.shape.inset(by: value.strokeStyle.lineWidth / 2).path(in: $0) },
                 style: value.style,
-                drawingStyle: .stroke(value.strokeStyle)
+                drawingStyle: .stroke(value.strokeStyle),
             )
         }
     }

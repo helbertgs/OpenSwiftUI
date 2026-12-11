@@ -9,24 +9,24 @@
 import Foundation
 
 @frozen
-public struct CommandsRemovedModifier : @MainActor SceneModifier {
-
+public struct CommandsRemovedModifier: @MainActor SceneModifier {
     // MARK: - Constructor(s).
-    
+
     @inlinable
-    public init() { }
-    
+    public init() {}
+
     // MARK: - Function(s).
-    
-    public func body(content: Content) -> some Scene {
+
+    public func body(content _: Content) -> some Scene {
         fatalError()
     }
-    
+
     public static func _makeScene(
         modifier: _GraphValue<CommandsRemovedModifier>,
         inputs: _SceneInputs,
-        body: (_Graph, _SceneInputs) -> _SceneOutputs
+        body: (_Graph, _SceneInputs) -> _SceneOutputs,
     ) -> _SceneOutputs {
-        fatalError("not implemented yet")
+        // Declared but not applied yet: the scene passes through unchanged.
+        body(_Graph(modifier.projectedValue.graph), inputs)
     }
 }

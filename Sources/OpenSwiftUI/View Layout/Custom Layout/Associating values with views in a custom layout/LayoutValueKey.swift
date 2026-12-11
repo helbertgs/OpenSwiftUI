@@ -82,9 +82,8 @@ import Swift
 ///             // ...
 ///         }
 ///     }
-/// 
+///
 public protocol LayoutValueKey {
-
     /// The type of the key's value.
     ///
     /// Swift typically infers this type from your implementation of the

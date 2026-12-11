@@ -7,12 +7,11 @@
 // SPDX-License-Identifier: MIT
 
 import Foundation
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("ShaderUniformContract")
 struct ShaderUniformContractTests {
-
     /// The `(type, name)` pairs of every `uniform` declaration in a GLSL source. Comments are ignored.
     static func declaredUniforms(in source: String) -> [(type: String, name: String)] {
         let code = source.split(separator: "\n", omittingEmptySubsequences: false)
@@ -23,9 +22,9 @@ struct ShaderUniformContractTests {
     }
 
     @Test(arguments: ShaderProgramDescriptor.all)
-    func declaredNamesEqualTheReservedUniforms(descriptor: ShaderProgramDescriptor) throws {
+    func `declared names equal the reserved uniforms`(descriptor: ShaderProgramDescriptor) throws {
         let sources = try ShaderSource.load(descriptor)
-        let all = [sources.vertex, sources.fragment, sources.geometry].compactMap { $0 }
+        let all = [sources.vertex, sources.fragment, sources.geometry].compactMap(\.self)
         let declared = Set(all.flatMap { Self.declaredUniforms(in: $0).map(\.name) })
 
         #expect(declared == Set(descriptor.reservedUniforms), "\(descriptor.path): declared \(declared.sorted()) reserved \(descriptor.reservedUniforms.sorted())")
@@ -33,14 +32,14 @@ struct ShaderUniformContractTests {
     }
 
     @Test(arguments: ShaderProgramDescriptor.all)
-    func everyVertexShaderDeclaresTheProjection(descriptor: ShaderProgramDescriptor) throws {
+    func `every vertex shader declares the projection`(descriptor: ShaderProgramDescriptor) throws {
         let vertex = try ShaderSource.load(descriptor).vertex
         let projection = Self.declaredUniforms(in: vertex).first { $0.name == "uProjection" }
 
         #expect(projection?.type == "mat4")
     }
 
-    @Test func parserReadsArraysAndIgnoresComments() {
+    @Test func `parser reads arrays and ignores comments`() {
         let source = """
         uniform vec4 uColors[MAX_COLOR_STOPS]; // uniform float uHidden;
         // uniform int uCommented;
@@ -59,10 +58,10 @@ struct ShaderUniformContractTests {
         let fragment = try ShaderSource.load(descriptor).fragment
         let begin = try #require(fragment.range(of: "// BEGIN stops"), "\(descriptor.path) has no BEGIN marker")
         let end = try #require(fragment.range(of: "// END stops"), "\(descriptor.path) has no END marker")
-        return String(fragment[begin.lowerBound..<end.upperBound])
+        return String(fragment[begin.lowerBound ..< end.upperBound])
     }
 
-    @Test func stopEvaluationIsByteIdenticalAcrossGradients() throws {
+    @Test func `stop evaluation is byte identical across gradients`() throws {
         let canonical = try Self.stopsBlock(.linearGradient)
 
         for descriptor in ShaderProgramDescriptor.gradients {
@@ -70,13 +69,13 @@ struct ShaderUniformContractTests {
         }
     }
 
-    @Test func stopEvaluationNamesTheCanonicalCopy() throws {
+    @Test func `stop evaluation names the canonical copy`() throws {
         for descriptor in ShaderProgramDescriptor.gradients {
             #expect(try Self.stopsBlock(descriptor).contains("ShapeStyle/LinearGradient/fragment.glsl"))
         }
     }
 
-    @Test func stopEvaluationMatchesTheSpreadModesOfTheSoftwareBackend() throws {
+    @Test func `stop evaluation matches the spread modes of the software backend`() throws {
         let block = try Self.stopsBlock(.linearGradient)
 
         #expect(block.contains("// 0 = pad, 1 = repeat, 2 = mirror."))
@@ -84,7 +83,7 @@ struct ShaderUniformContractTests {
         #expect(block.contains("uSpread == 2"))
     }
 
-    @Test func gradientFoldersHoldTheExpectedUniforms() {
+    @Test func `gradient folders hold the expected uniforms`() {
         #expect(Set(ShaderProgramDescriptor.angularGradient.reservedUniforms).isSuperset(of: ["uCenter", "uStartAngle", "uEndAngle", "uIsConic"]))
         #expect(ShaderProgramDescriptor.ellipticalGradient.reservedUniforms.contains("uGradientTransform"))
         #expect(Set(ShaderProgramDescriptor.imagePaint.reservedUniforms).isSuperset(of: ["uProjection", "uImage", "uTextureTransform", "uOpacity"]))

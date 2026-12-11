@@ -7,15 +7,13 @@
 // SPDX-License-Identifier: MIT
 //
 
-
 import Foundation
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("GlyphOutline")
 struct GlyphOutlineTests {
-
-    @Test func outlineIsInPointsWithYDown() throws {
+    @Test func `outline is in points with Y down`() throws {
         let face = try FontFixtures.tinyFace()
         let path = face.outline(glyph: 1, pointSize: 100)
         let box = path.boundingRect
@@ -25,14 +23,14 @@ struct GlyphOutlineTests {
         #expect(abs(box.size.height - 70) < 1e-9)
     }
 
-    @Test func outlineScalesWithThePointSize() throws {
+    @Test func `outline scales with the point size`() throws {
         let face = try FontFixtures.tinyFace()
         let small = face.outline(glyph: 1, pointSize: 10).boundingRect
         let large = face.outline(glyph: 1, pointSize: 20).boundingRect
         #expect(abs(large.size.width - 2 * small.size.width) < 1e-9)
     }
 
-    @Test func outlineIsAClosedContourOfStraightLines() throws {
+    @Test func `outline is A closed contour of straight lines`() {
         var moves = 0, lines = 0, curves = 0, closes = 0
         FontFixtures.tinyFaceOutlineElements { element in
             switch element {
@@ -48,20 +46,20 @@ struct GlyphOutlineTests {
         #expect(curves == 0)
     }
 
-    @Test func glyphsWithoutAnOutlineGiveAnEmptyPath() throws {
+    @Test func `glyphs without an outline give an empty path`() throws {
         let face = try FontFixtures.tinyFace()
         #expect(face.outline(glyph: 0, pointSize: 100).isEmpty)
         #expect(face.outline(glyph: 1, pointSize: 0).isEmpty)
         #expect(face.outline(glyph: 1, pointSize: .nan).isEmpty)
     }
 
-    @Test func outlineContainsItsCenterAndNotItsOutside() throws {
+    @Test func `outline contains its center and not its outside`() throws {
         let path = try FontFixtures.tinyFace().outline(glyph: 1, pointSize: 100)
         #expect(path.contains(Point3D(x: 20, y: -35)))
         #expect(!path.contains(Point3D(x: 60, y: -35)))
     }
 
-    @Test func systemFontOutlinesHaveCurves() throws {
+    @Test func `system font outlines have curves`() {
         guard let url = FontLocator.systemFont(), let face = FontFace(contentsOf: url) else { return }
         let path = face.outline(glyph: face.glyphIndex(for: "O"), pointSize: 100)
         #expect(!path.isEmpty)

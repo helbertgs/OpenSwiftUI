@@ -8,8 +8,7 @@
 
 import Foundation
 
-public struct Label<Title, Icon> : Sendable, View where Title : View, Icon : View {
-
+public struct Label<Title: View, Icon: View>: Sendable, View {
     // MARK: - Type Alias.
 
     /// The type of view representing the body of this view.
@@ -27,9 +26,9 @@ public struct Label<Title, Icon> : Sendable, View where Title : View, Icon : Vie
     let icon: () -> Icon
 
     // MARK: - Creating a Label.
-    
+
     /// Creates a label with a custom title and icon.
-    /// 
+    ///
     /// - Parameters:
     ///   - title: A view builder that creates the label's title.
     ///   - icon: A view builder that creates the label's icon.
@@ -40,94 +39,130 @@ public struct Label<Title, Icon> : Sendable, View where Title : View, Icon : Vie
 
     // MARK: - Static Function(s).
 
-    nonisolated public static func _makeView(view: _GraphValue<Label<Title, Icon>>, inputs: _ViewInputs) -> _ViewOutputs {
+    public nonisolated static func _makeView(
+        view _: _GraphValue<Label<Title, Icon>>, inputs _: _ViewInputs,
+    ) -> _ViewOutputs {
         fatalError("not implemented yet")
     }
 }
 
-extension Label where Title == Text, Icon == Image {
-
+public extension Label where Title == Text, Icon == Image {
     /// Creates a label with an icon image and a title generated from a localized string.
-    /// 
+    ///
     /// - Parameters:
     ///   - titleKey: The key for the localized title string.
     ///   - name: The name of the image to use for the icon.
-    public init(_ titleKey: LocalizedStringKey, image name: Swift.String) {
-        self.init { Text(titleKey) } icon: { Image(name) }
+    init(_ titleKey: LocalizedStringKey, image name: Swift.String) {
+        self.init {
+            Text(titleKey)
+        } icon: {
+            Image(name)
+        }
     }
-  
+
     /// Creates a label with an icon image and a title generated from a localized string resource.
-    /// 
+    ///
     /// - Parameters:
     ///   - titleResource: The localized string resource for the label's title.
     ///   - name: The name of the image to use for the icon.
-    public init(_ titleResource: LocalizedStringResource, image name: Swift.String) {
-        self.init { Text(titleResource) } icon: { Image(name) }
+    init(_ titleResource: LocalizedStringResource, image name: Swift.String) {
+        self.init {
+            Text(titleResource)
+        } icon: {
+            Image(name)
+        }
     }
-  
+
     /// Creates a label with an icon image and a title generated from a string.
-    /// 
+    ///
     /// - Parameters:
     ///   - titleKey: The string to use for the label's title.
     ///   - name: The name of the system image to use for the icon.
-    public init(_ titleKey: LocalizedStringKey, systemImage name: Swift.String) {
-        self.init { Text(titleKey) } icon: { Image(systemName: name) }
+    init(_ titleKey: LocalizedStringKey, systemImage name: Swift.String) {
+        self.init {
+            Text(titleKey)
+        } icon: {
+            Image(systemName: name)
+        }
     }
 
     /// Creates a label with an icon image and a title generated from a localized string resource.
-    /// 
+    ///
     /// - Parameters:
     ///   - titleResource: The localized string resource for the label's title.
     ///   - name: The name of the system image to use for the icon.
-    public init(_ titleResource: LocalizedStringResource, systemImage name: Swift.String) {
-        self.init { Text(titleResource) } icon: { Image(systemName: name) }
+    init(_ titleResource: LocalizedStringResource, systemImage name: Swift.String) {
+        self.init {
+            Text(titleResource)
+        } icon: {
+            Image(systemName: name)
+        }
     }
 
     /// Creates a label with an icon image and a title generated from a string.
-    /// 
+    ///
     /// - Parameters:
     ///   - title: The string to use for the label's title.
     ///   - name: The name of the image to use for the icon.
-    public init<S>(_ title: S, image name: String) where S : Swift.StringProtocol {
-        self.init { Text(title) } icon: { Image(name) }
+    init(_ title: some Swift.StringProtocol, image name: String) {
+        self.init {
+            Text(title)
+        } icon: {
+            Image(name)
+        }
     }
 
     /// Creates a label with an icon image and a title generated from a string.
-    /// 
+    ///
     /// - Parameters:
     ///   - title: The string to use for the label's title.
     ///   - name: The name of the system image to use for the icon.
-    public init<S>(_ title: S, systemImage name: String) where S : Swift.StringProtocol {
-        self.init { Text(title) } icon: { Image(systemName: name) }
+    init(_ title: some Swift.StringProtocol, systemImage name: String) {
+        self.init {
+            Text(title)
+        } icon: {
+            Image(systemName: name)
+        }
     }
 }
 
-extension Label where Title == Text, Icon == Image {
-
+public extension Label where Title == Text, Icon == Image {
     /// Creates a label with an icon image and a title generated from a localized string.
-    /// 
+    ///
     /// - Parameters:
     ///   - titleKey: The localized string key for the label's title.
     ///   - resource: The image resource to use for the icon.
-    public init(_ titleKey: LocalizedStringKey, image resource: ImageResource) {
-        self.init { Text(titleKey) } icon: { Image(resource) }
+    init(_ titleKey: LocalizedStringKey, image resource: ImageResource) {
+        self.init {
+            Text(titleKey)
+        } icon: {
+            Image(resource)
+        }
     }
 
     /// Creates a label with an icon image and a title generated from a localized string resource.
-    /// 
+    ///
     /// - Parameters:
     ///   - titleResource: The localized string resource for the label's title.
     ///   - resource: The image resource to use for the icon.
-    public init(_ titleResource: LocalizedStringResource, image resource: ImageResource) {
-        self.init { Text(titleResource) } icon: { Image(resource) }
+    init(_ titleResource: LocalizedStringResource, image resource: ImageResource) {
+        self.init {
+            Text(titleResource)
+        } icon: {
+            Image(resource)
+        }
     }
 
     /// Creates a label with an icon image and a title generated from a string.
-    /// 
+    ///
     /// - Parameters:
     ///   - title: The string to use for the label's title.
     ///   - resource: The image resource to use for the icon.
-    public init<S>(_ title: S, image resource: ImageResource) where S : Swift.StringProtocol {
-        self.init { Text(title) } icon: { Image(resource) }
+    init(_ title: some Swift.StringProtocol, image resource: ImageResource) {
+        self.init {
+            Text(title)
+        } icon: {
+            Image(resource)
+        }
     }
 }

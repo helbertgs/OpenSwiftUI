@@ -8,27 +8,27 @@
 
 import OpenSpatial
 
-struct SceneIdealSizeKey : EnvironmentKey {
-    static var defaultValue: WindowIdealSize {
-        .automatic
-    }
+struct SceneIdealSizeKey: EnvironmentKey {
+  static var defaultValue: WindowIdealSize {
+    .automatic
+  }
 
-    /// Returns a Boolean value indicating whether two values are equal.
-    ///
-    /// Equality is the inverse of inequality. For any values `a` and `b`,
-    /// `a == b` implies that `a != b` is `false`.
-    ///
-    /// - Parameters:
-    ///   - lhs: A value to compare.
-    ///   - rhs: Another value to compare.
-    static func _valuesEqual(_ lhs: WindowIdealSize, _ rhs: WindowIdealSize) -> Bool {
-        lhs.guts == rhs.guts
-    }
+  /// Returns a Boolean value indicating whether two values are equal.
+  ///
+  /// Equality is the inverse of inequality. For any values `a` and `b`,
+  /// `a == b` implies that `a != b` is `false`.
+  ///
+  /// - Parameters:
+  ///   - lhs: A value to compare.
+  ///   - rhs: Another value to compare.
+  static func _valuesEqual(_ lhs: WindowIdealSize, _ rhs: WindowIdealSize) -> Bool {
+    lhs.guts == rhs.guts
+  }
 }
 
 extension EnvironmentValues {
-    var defaultSceneIdealSize: WindowIdealSize {
-        get { self[SceneIdealSizeKey.self] }
-        set { self[SceneIdealSizeKey.self] = newValue }
-    }
+  var defaultSceneIdealSize: WindowIdealSize {
+    get { self[SceneIdealSizeKey.self] }
+    set { self[SceneIdealSizeKey.self] = newValue }
+  }
 }

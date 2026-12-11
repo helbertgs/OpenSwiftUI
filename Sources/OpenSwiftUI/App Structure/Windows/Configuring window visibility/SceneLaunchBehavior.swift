@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Apr 21, 2022.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 /// The launch behavior for a scene.
 ///
@@ -29,8 +29,7 @@
 ///             .defaultLaunchBehavior(.presented)
 ///         }
 ///     }
-public struct SceneLaunchBehavior : Sendable {
-
+public struct SceneLaunchBehavior: Sendable {
     // MARK: - Checking characteristics
 
     /// The internal role of the scene launch behavior.
@@ -43,39 +42,37 @@ public struct SceneLaunchBehavior : Sendable {
     /// A scene with the automatic behavior will present itself on launch if it
     /// is the first scene defined by an app and no other scenes have presented
     /// themselves.
-    public static let automatic: SceneLaunchBehavior = SceneLaunchBehavior(role: .automatic)
+    public static let automatic: SceneLaunchBehavior = .init(role: .automatic)
 
     /// The presented behavior. The scene will present itself in the absence of
     /// any previously restored scenes.
-    public static let presented: SceneLaunchBehavior = SceneLaunchBehavior(role: .presented)
+    public static let presented: SceneLaunchBehavior = .init(role: .presented)
 
     /// The suppressed behavior. The scene will not present itself in the
     /// absence of any previously restored scenes.
-    public static let suppressed: SceneLaunchBehavior = SceneLaunchBehavior(role: .suppressed)
+    public static let suppressed: SceneLaunchBehavior = .init(role: .suppressed)
 
     // MARK: - Initializers
 
     /// Creates a scene launch behavior with the given role.
-    /// 
+    ///
     /// - Parameter role: The role of the scene launch behavior.
     package init(role: Role) {
         self.role = role
     }
 }
 
-extension SceneLaunchBehavior {
-
+package extension SceneLaunchBehavior {
     /// The role of the scene launch behavior.
-    /// 
-    package enum Role {
-
-        // The automatic role.
+    ///
+    enum Role {
+        /// The automatic role.
         case automatic
 
-        // The presented role.
+        /// The presented role.
         case presented
 
-        // The suppressed role.
+        /// The suppressed role.
         case suppressed
     }
 }

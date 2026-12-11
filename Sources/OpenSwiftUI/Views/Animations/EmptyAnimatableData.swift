@@ -12,47 +12,43 @@ import Foundation
 ///
 /// This type is suitable for use as the `animatableData` property of
 /// types that do not have any animatable properties.
-@frozen public struct EmptyAnimatableData : Animatable, VectorArithmetic, AdditiveArithmetic {
-    public func scaled(by rhs: Double) -> EmptyAnimatableData {
+@frozen public struct EmptyAnimatableData: Animatable, VectorArithmetic, AdditiveArithmetic {
+    public func scaled(by _: Double) -> EmptyAnimatableData {
         .init()
     }
 
-    public mutating func interpolate(towards other: EmptyAnimatableData, amount: Double) {
-    }
+    public mutating func interpolate(towards _: EmptyAnimatableData, amount _: Double) {}
 
-    public func interpolated(towards other: EmptyAnimatableData, amount: Double) -> EmptyAnimatableData {
+    public func interpolated(towards _: EmptyAnimatableData, amount _: Double)
+        -> EmptyAnimatableData
+    {
         .init()
     }
 
-    public static prefix func + (x: EmptyAnimatableData) -> EmptyAnimatableData {
+    public static prefix func + (_: EmptyAnimatableData) -> EmptyAnimatableData {
         .init()
     }
-
 
     public typealias AnimatableData = Float
 
     public var animatableData: Float = 0
 
-
-    @inlinable public init() {
-        
-    }
+    @inlinable public init() {}
 
     /// The zero value.
     ///
     /// Zero is the identity element for addition. For any value,
     /// `x + .zero == x` and `.zero + x == x`.
-    @inlinable public static var zero: EmptyAnimatableData { 
+    @inlinable public static var zero: EmptyAnimatableData {
         .init()
-     }
+    }
 
     /// Adds two values and stores the result in the left-hand-side variable.
     ///
     /// - Parameters:
     ///   - lhs: The first value to add.
     ///   - rhs: The second value to add.
-    @inlinable public static func += (lhs: inout EmptyAnimatableData, rhs: EmptyAnimatableData) {
-    }
+    @inlinable public static func += (_: inout EmptyAnimatableData, _: EmptyAnimatableData) {}
 
     /// Subtracts the second value from the first and stores the difference in the
     /// left-hand-side variable.
@@ -60,8 +56,7 @@ import Foundation
     /// - Parameters:
     ///   - lhs: A numeric value.
     ///   - rhs: The value to subtract from `lhs`.
-    @inlinable public static func -= (lhs: inout EmptyAnimatableData, rhs: EmptyAnimatableData) {
-    }
+    @inlinable public static func -= (_: inout EmptyAnimatableData, _: EmptyAnimatableData) {}
 
     /// Adds two values and produces their sum.
     ///
@@ -83,7 +78,9 @@ import Foundation
     /// - Parameters:
     ///   - lhs: The first value to add.
     ///   - rhs: The second value to add.
-    @inlinable public static func + (lhs: EmptyAnimatableData, rhs: EmptyAnimatableData) -> EmptyAnimatableData {
+    @inlinable public static func + (_: EmptyAnimatableData, _: EmptyAnimatableData)
+        -> EmptyAnimatableData
+    {
         .init()
     }
 
@@ -107,16 +104,17 @@ import Foundation
     /// - Parameters:
     ///   - lhs: A numeric value.
     ///   - rhs: The value to subtract from `lhs`.
-    @inlinable public static func - (lhs: EmptyAnimatableData, rhs: EmptyAnimatableData) -> EmptyAnimatableData {
+    @inlinable public static func - (_: EmptyAnimatableData, _: EmptyAnimatableData)
+        -> EmptyAnimatableData
+    {
         .init()
     }
 
     /// Multiplies each component of this value by the given value.
-    @inlinable public mutating func scale(by rhs: Double) {
-    }
+    @inlinable public mutating func scale(by _: Double) {}
 
     /// The dot-product of this animatable data instance with itself.
-    @inlinable public var magnitudeSquared: Double { 
+    @inlinable public var magnitudeSquared: Double {
         0
     }
 
@@ -128,32 +126,31 @@ import Foundation
     /// - Parameters:
     ///   - lhs: A value to compare.
     ///   - rhs: Another value to compare.
-    public static func == (a: EmptyAnimatableData, b: EmptyAnimatableData) -> Bool {
+    public static func == (_: EmptyAnimatableData, _: EmptyAnimatableData) -> Bool {
         true
     }
 }
 
-extension EmptyAnimatableData : Sendable { }
+extension EmptyAnimatableData: Sendable {}
 
-
-extension Float : VectorArithmetic {
+extension Float: VectorArithmetic {
     public var magnitudeSquared: Double {
         1
     }
-    
+
     public mutating func scale(by rhs: Double) {
         self = self * Float(rhs)
     }
-    
+
     public func scaled(by rhs: Double) -> Float {
         self * Float(rhs)
     }
-    
-    public mutating func interpolate(towards other: Float, amount: Double) {
+
+    public mutating func interpolate(towards _: Float, amount _: Double) {
         fatalError()
     }
-    
-    public func interpolated(towards other: Float, amount: Double) -> Float {
+
+    public func interpolated(towards _: Float, amount _: Double) -> Float {
         fatalError()
     }
 }

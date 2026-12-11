@@ -40,12 +40,11 @@ import Swift
 ///         }
 ///     }
 ///
-@frozen public struct EmptyModifier : ViewModifier {
-
+@frozen public struct EmptyModifier: ViewModifier {
     public static let identity: EmptyModifier = .init()
 
     /// The type of view representing the body.
     public typealias Body = Never
 
-    @inlinable public init() { }
+    @inlinable public init() {}
 }

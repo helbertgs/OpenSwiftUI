@@ -7,53 +7,52 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor @Suite("BackgroundOverlay")
 struct BackgroundOverlayTests {
-
     private let twenty = Size3D(width: 20, height: 20)
 
     private func colors(_ list: DisplayList) -> [Color.Resolved] {
-        list.leaves.compactMap { if case .color(let color) = $0.value { color } else { nil } }
+        list.leaves.compactMap { if case let .color(color) = $0.value { color } else { nil } }
     }
 
     // MARK: - Background
 
-    @Test func aBackgroundIsDrawnBelowTheContent() {
+    @Test func `a background is drawn below the content`() {
         let list = displayList(of: FixedBox(20, 20, color: .red).background { FixedBox(10, 10, color: .blue) }, size: twenty)
         #expect(list.colorFrames == [[5, 5, 10, 10], [0, 0, 20, 20]])
         #expect(colors(list) == [.of(.blue), .of(.red)])
     }
 
-    @Test func aBackgroundIsPlacedByItsAlignment() {
+    @Test func `a background is placed by its alignment`() {
         let list = displayList(of: FixedBox(20, 20).background(alignment: .topLeading) { FixedBox(10, 10, color: .blue) }, size: twenty)
         #expect(list.colorFrames == [[0, 0, 10, 10], [0, 0, 20, 20]])
         let trailing = displayList(of: FixedBox(20, 20).background(alignment: .bottomTrailing) { FixedBox(10, 10, color: .blue) }, size: twenty)
         #expect(trailing.colorFrames == [[10, 10, 10, 10], [0, 0, 20, 20]])
     }
 
-    @Test func aFlexibleBackgroundFillsTheContent() {
+    @Test func `a flexible background fills the content`() {
         let list = displayList(of: FixedBox(20, 30).background { Color.blue }, size: Size3D(width: 20, height: 30))
         #expect(list.colorFrames == [[0, 0, 20, 30], [0, 0, 20, 30]])
     }
 
-    @Test func aBackgroundDoesNotChangeTheLayout() {
+    @Test func `a background does not change the layout`() {
         #expect(measure(FixedBox(10, 20).background { FixedBox(100, 100) }, .unspecified) == Size3D(width: 10, height: 20))
     }
 
-    @Test func aBackgroundIsPositionedWithTheContent() {
+    @Test func `a background is positioned with the content`() {
         // The padded box is at (5, 5); the background is laid out in the padded view (30 x 30 at (0, 0)).
         let list = displayList(of: FixedBox(20, 20).padding(5).background { Color.blue }, size: Size3D(width: 30, height: 30))
         #expect(list.colorFrames == [[0, 0, 30, 30], [5, 5, 20, 20]])
     }
 
-    @Test func aStyleBackgroundFillsTheBounds() throws {
+    @Test func `a style background fills the bounds`() {
         let list = displayList(of: FixedBox(20, 20, color: .red).background(Color.blue), size: twenty)
         let leaves = list.leaves
         #expect(leaves.count == 2)
-        guard case .shape(let path, _, .fill) = leaves[0].value else {
+        guard case let .shape(path, _, .fill) = leaves[0].value else {
             Issue.record("expected a filled shape below the content")
             return
         }
@@ -63,33 +62,33 @@ struct BackgroundOverlayTests {
 
     // MARK: - Overlay
 
-    @Test func anOverlayIsDrawnAboveTheContent() {
+    @Test func `an overlay is drawn above the content`() {
         let list = displayList(of: FixedBox(20, 20, color: .red).overlay { FixedBox(10, 10, color: .blue) }, size: twenty)
         #expect(list.colorFrames == [[0, 0, 20, 20], [5, 5, 10, 10]])
         #expect(colors(list) == [.of(.red), .of(.blue)])
     }
 
-    @Test func anOverlayIsPlacedByItsAlignment() {
+    @Test func `an overlay is placed by its alignment`() {
         let list = displayList(of: FixedBox(20, 20).overlay(alignment: .topTrailing) { FixedBox(10, 10, color: .blue) }, size: twenty)
         #expect(list.colorFrames == [[0, 0, 20, 20], [10, 0, 10, 10]])
     }
 
-    @Test func anOverlayDoesNotChangeTheLayout() {
+    @Test func `an overlay does not change the layout`() {
         #expect(measure(FixedBox(10, 20).overlay { FixedBox(100, 100) }, .unspecified) == Size3D(width: 10, height: 20))
     }
 
-    @Test func aStyleOverlayFillsTheBounds() {
+    @Test func `a style overlay fills the bounds`() {
         let list = displayList(of: FixedBox(20, 20).overlay(Color.blue), size: twenty)
         let leaves = list.leaves
         #expect(leaves.count == 2)
-        guard case .color = leaves[0].value, case .shape(let path, _, .fill) = leaves[1].value else {
+        guard case .color = leaves[0].value, case let .shape(path, _, .fill) = leaves[1].value else {
             Issue.record("expected the content and then a filled shape")
             return
         }
         #expect(path.boundingRect == Rect3D(x: 0, y: 0, width: 20, height: 20))
     }
 
-    @Test func aBackgroundAndAnOverlayStack() {
+    @Test func `a background and an overlay stack`() {
         let list = displayList(of: FixedBox(20, 20, color: .red)
             .background { FixedBox(4, 4, color: .green) }
             .overlay { FixedBox(2, 2, color: .blue) }, size: twenty)
@@ -99,11 +98,11 @@ struct BackgroundOverlayTests {
 
     // MARK: - Border
 
-    @Test func aBorderIsAStrokedOverlayInsideTheBounds() throws {
+    @Test func `a border is A stroked overlay inside the bounds`() {
         let list = displayList(of: FixedBox(20, 20).border(Color.blue, width: 2), size: twenty)
         let leaves = list.leaves
         #expect(leaves.count == 2)
-        guard case .shape(let path, _, .stroke(let stroke)) = leaves[1].value else {
+        guard case let .shape(path, _, .stroke(stroke)) = leaves[1].value else {
             Issue.record("expected a stroke over the content")
             return
         }
@@ -113,9 +112,9 @@ struct BackgroundOverlayTests {
         #expect(measure(FixedBox(20, 20).border(Color.blue), .unspecified) == twenty)
     }
 
-    @Test func aBorderIsOneUnitWideByDefault() {
+    @Test func `a border is one unit wide by default`() {
         let list = displayList(of: FixedBox(20, 20).border(Color.blue), size: twenty)
-        guard case .shape(_, _, .stroke(let stroke)) = list.leaves[1].value else {
+        guard case let .shape(_, _, .stroke(stroke)) = list.leaves[1].value else {
             Issue.record("expected a stroke")
             return
         }
@@ -124,8 +123,8 @@ struct BackgroundOverlayTests {
 
     // MARK: - Updates
 
-    @Test func aBackgroundFollowsItsValue() {
-        struct Badge : View {
+    @Test func `a background follows its value`() {
+        struct Badge: View {
             var side: Double
             var body: some View { FixedBox(20, 20).background { FixedBox(side, side, color: .blue) } }
         }

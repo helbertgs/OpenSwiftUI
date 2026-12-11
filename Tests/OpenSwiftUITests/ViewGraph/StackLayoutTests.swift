@@ -7,19 +7,19 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 /// Most tests use `FixedBox` (a fixed-size primitive); the `Literal` ones use `Color.red.frame(width:height:)`.
 @MainActor @Suite("StackLayout")
 struct StackLayoutTests {
     private func colors(_ list: DisplayList) -> [Color.Resolved] {
-        list.leaves.compactMap { if case .color(let color) = $0.value { color } else { nil } }
+        list.leaves.compactMap { if case let .color(color) = $0.value { color } else { nil } }
     }
 
     // MARK: - ZStack
 
-    @Test func aZStackIsAsBigAsItsBiggestChild() {
+    @Test func `AZ stack is as big as its biggest child`() {
         let stack = ZStack {
             FixedBox(10, 10, color: .red)
             FixedBox(20, 20, color: .blue)
@@ -28,7 +28,7 @@ struct StackLayoutTests {
         #expect(measure(stack, .unspecified) == Size3D(width: 20, height: 20))
     }
 
-    @Test func aZStackCentersItsChildrenByDefault() {
+    @Test func `AZ stack centers its children by default`() {
         let list = displayList(of: ZStack {
             FixedBox(10, 10, color: .red)
             FixedBox(20, 20, color: .blue)
@@ -37,7 +37,7 @@ struct StackLayoutTests {
         #expect(list.colorFrames == [[5, 5, 10, 10], [0, 0, 20, 20]])
     }
 
-    @Test func aZStackAlignsToTheTopLeading() {
+    @Test func `AZ stack aligns to the top leading`() {
         let list = displayList(of: ZStack(alignment: .topLeading) {
             FixedBox(10, 10, color: .red)
             FixedBox(20, 20, color: .blue)
@@ -51,7 +51,7 @@ struct StackLayoutTests {
         (Alignment.leading, 0, 5), (Alignment.center, 5, 5), (Alignment.trailing, 10, 5),
         (Alignment.bottomLeading, 0, 10), (Alignment.bottom, 5, 10), (Alignment.bottomTrailing, 10, 10),
     ])
-    func allNineAlignmentsPlaceTheSmallChild(alignment: Alignment, x: Double, y: Double) {
+    func `all nine alignments place the small child`(alignment: Alignment, x: Double, y: Double) {
         let list = displayList(of: ZStack(alignment: alignment) {
             FixedBox(10, 10, color: .red)
             FixedBox(20, 20, color: .blue)
@@ -61,7 +61,7 @@ struct StackLayoutTests {
         #expect(list.colorFrames[1] == [0, 0, 20, 20])
     }
 
-    @Test func theFirstChildOfAZStackIsAtTheBottom() {
+    @Test func `the first child of AZ stack is at the bottom`() {
         let list = displayList(of: ZStack {
             FixedBox(10, 10, color: .red)
             FixedBox(10, 10, color: .green)
@@ -71,7 +71,7 @@ struct StackLayoutTests {
         #expect(colors(list) == [.of(.red), .of(.green), .of(.blue)])
     }
 
-    @Test func aFlexibleChildFillsAZStack() {
+    @Test func `a flexible child fills AZ stack`() {
         let list = displayList(of: ZStack {
             Color.red
             FixedBox(10, 10, color: .blue)
@@ -80,7 +80,7 @@ struct StackLayoutTests {
         #expect(list.colorFrames == [[0, 0, 50, 40], [20, 15, 10, 10]])
     }
 
-    @Test func aZStackIsCenteredInTheGraph() {
+    @Test func `AZ stack is centered in the graph`() {
         let list = displayList(of: ZStack {
             FixedBox(10, 10, color: .red)
             FixedBox(20, 20, color: .blue)
@@ -91,7 +91,7 @@ struct StackLayoutTests {
 
     // MARK: - Literal examples with the frame modifier
 
-    @Test func literalZStackWithFrames() {
+    @Test func `literal Z stack with frames`() {
         let stack = ZStack {
             Color.red.frame(width: 10, height: 10)
             Color.blue.frame(width: 20, height: 20)
@@ -106,7 +106,7 @@ struct StackLayoutTests {
         #expect(displayList(of: leading, size: Size3D(width: 20, height: 20)).colorFrames == [[0, 0, 10, 10], [0, 0, 20, 20]])
     }
 
-    @Test func literalHStackWithFrames() {
+    @Test func `literal H stack with frames`() {
         let stack = HStack {
             Color.red.frame(width: 10, height: 10)
             Color.green.frame(width: 20, height: 30)
@@ -116,7 +116,7 @@ struct StackLayoutTests {
         #expect(displayList(of: stack, size: Size3D(width: 200, height: 100)).colorFrames == [[72, 45, 10, 10], [90, 35, 20, 30], [118, 40, 10, 20]])
     }
 
-    @Test func literalVStackWithFrames() {
+    @Test func `literal V stack with frames`() {
         let stack = VStack(alignment: .leading) {
             Color.red.frame(width: 10, height: 10)
             Color.blue.frame(width: 30, height: 20)
@@ -127,7 +127,7 @@ struct StackLayoutTests {
 
     // MARK: - HStack
 
-    @Test func threeFixedChildrenOfAnHStackUseTheDefaultSpacing() {
+    @Test func `three fixed children of an H stack use the default spacing`() {
         let stack = HStack {
             FixedBox(10, 10, color: .red)
             FixedBox(20, 30, color: .green)
@@ -141,7 +141,7 @@ struct StackLayoutTests {
         #expect(colors(list) == [.of(.red), .of(.green), .of(.blue)])
     }
 
-    @Test func anHStackSpacingCanBeChanged() {
+    @Test func `an H stack spacing can be changed`() {
         let stack = HStack(spacing: 2) {
             FixedBox(10, 10)
             FixedBox(10, 10)
@@ -150,7 +150,7 @@ struct StackLayoutTests {
         #expect(measure(HStack(spacing: 0) { FixedBox(10, 10); FixedBox(10, 10) }, .unspecified) == Size3D(width: 20, height: 10))
     }
 
-    @Test func aFlexibleColorTakesTheRemainderOfAnHStack() {
+    @Test func `a flexible color takes the remainder of an H stack`() {
         let list = displayList(of: HStack {
             FixedBox(30, 10, color: .red)
             Color.blue
@@ -160,7 +160,7 @@ struct StackLayoutTests {
         #expect(list.colorFrames == [[0, 20, 30, 10], [38, 0, 62, 50]])
     }
 
-    @Test func twoFlexibleColorsShareAnHStackEqually() {
+    @Test func `two flexible colors share an H stack equally`() {
         let list = displayList(of: HStack {
             Color.red
             Color.blue
@@ -169,7 +169,7 @@ struct StackLayoutTests {
         #expect(list.colorFrames == [[0, 0, 46, 50], [54, 0, 46, 50]])
     }
 
-    @Test func theLeastFlexibleChildIsOfferedSpaceFirst() {
+    @Test func `the least flexible child is offered space first`() {
         // A flexible color comes first in the stack, but the fixed box is offered its space before it.
         let list = displayList(of: HStack {
             Color.red
@@ -181,11 +181,11 @@ struct StackLayoutTests {
         #expect(list.colorFrames == [[0, 0, 22, 20], [30, 5, 40, 10], [78, 0, 22, 20]])
     }
 
-    @Test func anHStackWithoutChildrenIsEmpty() {
+    @Test func `an H stack without children is empty`() {
         #expect(measure(HStack { EmptyView() }, .unspecified) == Size3D(width: 0, height: 0))
     }
 
-    @Test func anHStackAlignsItsChildrenVertically() {
+    @Test func `an H stack aligns its children vertically`() {
         let top = displayList(of: HStack(alignment: .top) {
             FixedBox(10, 10)
             FixedBox(10, 30)
@@ -201,7 +201,7 @@ struct StackLayoutTests {
 
     // MARK: - VStack
 
-    @Test func aVStackStacksItsChildren() {
+    @Test func `AV stack stacks its children`() {
         let stack = VStack {
             FixedBox(10, 10, color: .red)
             FixedBox(30, 20, color: .blue)
@@ -212,7 +212,7 @@ struct StackLayoutTests {
         #expect(list.colorFrames == [[45, 31, 10, 10], [35, 49, 30, 20]])
     }
 
-    @Test func aLeadingVStackAlignsToTheLeadingEdge() {
+    @Test func `a leading V stack aligns to the leading edge`() {
         let leading = displayList(of: VStack(alignment: .leading) {
             FixedBox(10, 10)
             FixedBox(30, 20)
@@ -226,7 +226,7 @@ struct StackLayoutTests {
         #expect(trailing.colorFrames == [[55, 31, 10, 10], [35, 49, 30, 20]])
     }
 
-    @Test func aFlexibleColorTakesTheRemainderOfAVStack() {
+    @Test func `a flexible color takes the remainder of AV stack`() {
         let list = displayList(of: VStack(spacing: 4) {
             FixedBox(10, 10)
             Color.blue
@@ -237,7 +237,7 @@ struct StackLayoutTests {
 
     // MARK: - Nesting
 
-    @Test func stacksNest() {
+    @Test func `stacks nest`() {
         let list = displayList(of: VStack(spacing: 0) {
             HStack(spacing: 0) {
                 FixedBox(10, 10, color: .red)
@@ -251,8 +251,8 @@ struct StackLayoutTests {
         #expect(list.colorFrames == [[0, 0, 10, 10], [10, 0, 10, 10], [0, 10, 20, 5]])
     }
 
-    @Test func aStackFollowsItsContent() {
-        struct Row : View {
+    @Test func `a stack follows its content`() {
+        struct Row: View {
             var wide: Bool
             var body: some View {
                 HStack(spacing: 0) {
@@ -270,7 +270,7 @@ struct StackLayoutTests {
         #expect(graph.graph.arena.count == attributes)
     }
 
-    @Test func aCanvasIsDrawnAtItsPlaceInAStack() throws {
+    @Test func `a canvas is drawn at its place in A stack`() {
         let canvas = Canvas { context, size in
             context.fill(Rectangle().path(in: Rect3D(origin: .zero, size: size)), with: .color(.red))
         }
@@ -279,7 +279,7 @@ struct StackLayoutTests {
             canvas
         }, size: Size3D(width: 30, height: 20))
 
-        guard case .effect(.transform(let transform), _) = list.items[1].value else {
+        guard case let .effect(.transform(transform), _) = list.items[1].value else {
             Issue.record("expected the canvas sub-list")
             return
         }

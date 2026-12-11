@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 4, 2025.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import OpenSpatial
 
@@ -33,14 +33,13 @@ import OpenSpatial
 ///         return WindowPlacement(position: position, size: size)
 ///     }
 ///
-public struct WindowPlacement : Equatable  {
-
+public struct WindowPlacement: Equatable {
     // MARK: - Checking characteristics
 
-    // The position of the window placement.
+    /// The position of the window placement.
     package let position: Point3D
 
-    // The size of the window placement.
+    /// The size of the window placement.
     package let size: Size3D
 
     // MARK: - Creating a WindowPlacement
@@ -59,9 +58,12 @@ public struct WindowPlacement : Equatable  {
     ///
     /// Any values not provided will use use the default values for the `Scene`
     /// that this placement is being applied to.
-    public init(x: Double? = nil, y: Double? = nil, z: Double? = nil, width: Double? = nil, height: Double? = nil, depth: Double? = nil) {
-        self.position = Point3D(x: x ?? 0, y: y ?? 0, z: z ?? 0)
-        self.size = Size3D(width: width ?? 0, height: height ?? 0, depth: depth ?? 0)
+    public init(
+        x: Double? = nil, y: Double? = nil, z: Double? = nil, width: Double? = nil,
+        height: Double? = nil, depth: Double? = nil,
+    ) {
+        position = Point3D(x: x ?? 0, y: y ?? 0, z: z ?? 0)
+        size = Size3D(width: width ?? 0, height: height ?? 0, depth: depth ?? 0)
     }
 
     /// Creates a new window placement with a display-relative position, with
@@ -79,8 +81,10 @@ public struct WindowPlacement : Equatable  {
     ///
     /// Any values not provided will use use the default values for the `Scene`
     /// that this placement is being applied to.
-    public init(_ position: UnitPoint, width: Double? = nil, height: Double? = nil, depth: Double? = nil) {
+    public init(
+        _ position: UnitPoint, width: Double? = nil, height: Double? = nil, depth: Double? = nil,
+    ) {
         self.position = Point3D(x: position.x, y: position.y)
-        self.size = Size3D(width: width ?? 0, height: height ?? 0, depth: depth ?? 0)
+        size = Size3D(width: width ?? 0, height: height ?? 0, depth: depth ?? 0)
     }
 }

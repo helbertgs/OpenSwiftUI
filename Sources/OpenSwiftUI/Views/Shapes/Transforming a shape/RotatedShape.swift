@@ -10,8 +10,7 @@ import OpenSpatial
 
 /// A shape with a rotation transform applied to it.
 @frozen
-public struct RotatedShape<Content> : Shape where Content : Shape {
-
+public struct RotatedShape<Content: Shape>: Shape {
     public let shape: Content
 
     public let angle: Angle2D
@@ -68,13 +67,12 @@ public struct RotatedShape<Content> : Shape where Content : Shape {
     }
 }
 
-extension RotatedShape : InsettableShape where Content : InsettableShape {
-
+extension RotatedShape: InsettableShape where Content: InsettableShape {
     /// Returns `self` inset by `amount`.
     public func inset(by amount: Double) -> RotatedShape<Content.InsetShape> {
-       shape
-           .inset(by: amount)
-           .rotation(angle, anchor: anchor)
+        shape
+            .inset(by: amount)
+            .rotation(angle, anchor: anchor)
     }
 
     /// The type of the inset shape.

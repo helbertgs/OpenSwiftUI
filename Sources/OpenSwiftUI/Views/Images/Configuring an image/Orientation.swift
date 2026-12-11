@@ -8,8 +8,7 @@
 
 import Foundation
 
-extension Image {
-
+public extension Image {
     /// The orientation of an image.
     ///
     /// Many image formats such as JPEG include orientation metadata in the
@@ -18,8 +17,7 @@ extension Image {
     /// displaying the image and for certain kinds of image processing.
     ///
     /// In OpenSwiftUI, you provide an orientation value when initializing an ``Image``
-    @frozen public enum Orientation : Int, CaseIterable, Codable, Equatable, Hashable, Sendable {
-
+    @frozen enum Orientation: Int, CaseIterable, Codable, Equatable, Hashable, Sendable {
         // MARK: - Case(s).
 
         /// A value that indicates the original pixel data matches the image's

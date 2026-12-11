@@ -7,20 +7,11 @@
 // SPDX-License-Identifier: MIT
 
 import Foundation
-@preconcurrency
-import OpenGLFW
 import OpenSpatial
 
 /// The window a ``_HostingView`` draws into.
 @MainActor
-protocol HostingWindow : AnyObject {
-
-    /// Makes the window's context current unless it already is.
-    func selectContext() throws(GLFWContextSelectionError)
-
-    /// Shows the frame that was drawn.
-    func swapBuffers()
-
+protocol HostingWindow: RenderSurface {
     /// The framebuffer size in pixels.
     var framebufferSize: (width: Int, height: Int) { get }
 
@@ -31,13 +22,7 @@ protocol HostingWindow : AnyObject {
     var contentScaleX: Double? { get }
 }
 
-/// A view that owns GL objects, which the window deletes before it is destroyed.
-@MainActor
-protocol GLWindowResourceOwner : AnyObject {
-    var windowResources: [any GLWindowResources] { get }
-}
-
-/// The content view of a ``_Window``: it renders the `DisplayList` of its ``viewGraph`` with ``GLRenderer`` into the window.
+/// The content view of a ``_Window``: it renders the `DisplayList` of its ``viewGraph`` with its ``SurfaceRenderer`` into the window.
 ///
 /// The root transform of every frame is `scale(displayScale)`: the list is in points and the framebuffer in pixels.
 /// ``render(_:)`` replaces the graph with one fixed list (the rendering demo, tests).
@@ -46,8 +31,9 @@ protocol GLWindowResourceOwner : AnyObject {
 /// loop with `glfwPostEmptyEvent()`. The loop then calls ``display()`` through ``_Window/displayIfNeeded()``, which asks the
 /// graph for its list and draws it only when the list, the size or the scale changed since the last frame that was drawn.
 @MainActor
-final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferResizeTarget, GLWindowResourceOwner {
-
+final class _HostingView<Content: View>: WindowContent, ViewRendererHost, DeadlineHost,
+    FramebufferResizeTarget, Rendering.OpenGL.WindowResourceOwner
+{
     /// The view this host renders.
     let rootView: Content
 
@@ -63,7 +49,7 @@ final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferRe
     }
 
     /// What the last frame that was drawn showed. A new frame is drawn only when this differs.
-    private struct DrawnFrame : Equatable {
+    private struct DrawnFrame: Equatable {
         var version: DisplayList.Version?
         var pixelSize: [Int]
         var scale: Double
@@ -80,13 +66,36 @@ final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferRe
     /// The time given to the graph, which advances by the interval of every frame.
     private var graphTime = 0.0
 
-    /// The window size is the size the graph proposes to its root view.
-    override var frame: Rect3D {
+    /// The window the view is in.
+    weak var window: _Window?
+
+    /// Whether the view needs a frame.
+    var needsDisplay = true
+
+    /// The window size, in screen coordinates. The graph is proposed this size in points (``pointSize``).
+    var frame: Rect3D {
         didSet {
             guard frame.size != oldValue.size else { return }
-            viewGraph.setProposedSize(frame.size)
+            viewGraph.setProposedSize(pointSize)
             needsDisplay = true
         }
+    }
+
+    /// How many screen coordinates one point covers: the display scale where screen coordinates are pixels, 1 elsewhere.
+    var screenCoordinatesPerPoint: Double = 1 {
+        didSet {
+            guard screenCoordinatesPerPoint != oldValue else { return }
+            viewGraph.setProposedSize(pointSize)
+            needsDisplay = true
+        }
+    }
+
+    /// The size the graph lays out in, in points.
+    var pointSize: Size3D {
+        Size3D(
+            width: frame.size.width / screenCoordinatesPerPoint,
+            height: frame.size.height / screenCoordinatesPerPoint,
+        )
     }
 
     /// The framebuffer size in pixels. Zero until the view is in a window and has a size.
@@ -102,13 +111,18 @@ final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferRe
     private(set) var lastError: RenderingError?
 
     /// The renderer, created with the first frame because its objects need the window's context.
-    private(set) var renderer: GLRenderer?
+    private(set) var renderer: any SurfaceRenderer?
 
-    /// Makes the renderer. Tests replace it with one that uses a fake device.
-    var rendererFactory: () throws(RenderingError) -> GLRenderer = { () throws(RenderingError) -> GLRenderer in try GLRenderer() }
+    /// Makes the renderer for a surface: it makes the surface current and loads what the backend needs. Tests replace it with a fake.
+    var rendererFactory: (any RenderSurface) throws(RenderingError) -> any SurfaceRenderer = {
+        (surface: any RenderSurface) throws(RenderingError) -> any SurfaceRenderer in
+        try DefaultRenderer.make(for: surface)
+    }
 
     /// Wakes the event loop. `glfwPostEmptyEvent` by default; tests replace it.
-    var postEmptyEvent: @MainActor () -> Void = { glfwPostEmptyEvent() }
+    var postEmptyEvent: @MainActor () -> Void = {
+        Windowing.GLFW.Platform.shared.system.postEmptyEvent()
+    }
 
     /// Reports a failed frame. Standard error by default.
     var reportFailure: @MainActor (RenderingError) -> Void = { error in
@@ -116,9 +130,9 @@ final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferRe
     }
 
     /// The window to draw into when the view is not a window's content view (tests).
-    var surfaceOverride: (any HostingWindow)?
+    var surfaceOverride: any HostingWindow?
 
-    private var surface: (any HostingWindow)? {
+    private var surface: any HostingWindow? {
         surfaceOverride ?? window
     }
 
@@ -130,8 +144,8 @@ final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferRe
     ///   - environment: The environment at the root of the view.
     init(rootView: Content, frame: Rect3D, environment: EnvironmentValues = EnvironmentValues()) {
         self.rootView = rootView
-        self.viewGraph = ViewGraph(rootView: rootView, environment: environment, size: frame.size)
-        super.init(frame: frame)
+        viewGraph = ViewGraph(rootView: rootView, environment: environment, size: frame.size)
+        self.frame = frame
         viewGraph.rendererHost = self
         connect(viewGraph.graph)
     }
@@ -166,9 +180,9 @@ final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferRe
     /// With `updateDisplayList` the graph is brought up to date and asked for its list. The frame is drawn only if
     /// that list (its version), the framebuffer size or the `displayScale` differ from the last frame drawn;
     /// otherwise the call returns without any GL work.
-    func render(interval: Double, updateDisplayList: Bool, targetTimestamp: Double?) {
+    func render(interval: Double, updateDisplayList: Bool, targetTimestamp _: Double?) {
         needsDisplay = false
-        if usesViewGraph && updateDisplayList {
+        if usesViewGraph, updateDisplayList {
             graphTime += max(interval, 0)
             // The graph reads the scale from its environment (`pixelLength`, images).
             var environment = viewGraph.data.environment
@@ -190,15 +204,44 @@ final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferRe
     }
 
     private var currentFrame: DrawnFrame {
-        DrawnFrame(version: graphVersion, pixelSize: [framebufferPixelSize.width, framebufferPixelSize.height], scale: displayScale)
+        DrawnFrame(
+            version: graphVersion, pixelSize: [framebufferPixelSize.width, framebufferPixelSize.height],
+            scale: displayScale,
+        )
     }
 
     // MARK: Drawing
 
     /// Draws a frame when the view needs display.
-    override func display() {
+    func display() {
         guard needsDisplay else { return }
-        render(interval: 0, updateDisplayList: true, targetTimestamp: nil)
+        let now = clock()
+        let interval = lastFrameClock.map { now - $0 } ?? 0
+        lastFrameClock = now
+        render(interval: interval, updateDisplayList: true, targetTimestamp: nil)
+    }
+
+    /// The monotonic clock, in seconds. Tests replace it.
+    var clock: () -> Double = { ProcessInfo.processInfo.systemUptime }
+
+    /// The clock when the last frame started.
+    private var lastFrameClock: Double?
+
+    /// Seconds until a rule of the graph (an animation) asks to run again: `0` when it is due, `nil` when nothing waits.
+    var secondsUntilNextUpdate: Double? {
+        var seconds = viewGraph.inputRouter.secondsUntilDeadline
+        if let next = viewGraph.graph.nextUpdate {
+            let elapsed = lastFrameClock.map { clock() - $0 } ?? 0
+            let graphSeconds = max(next - (graphTime + elapsed), 0)
+            seconds = min(seconds ?? graphSeconds, graphSeconds)
+        }
+        return seconds
+    }
+
+    /// Asks for a frame when a deadline of the graph is due. The loop is awake already: nothing is posted.
+    func deadlineReached() {
+        if viewGraph.inputRouter.secondsUntilDeadline == 0 { viewGraph.inputRouter.tick() }
+        if secondsUntilNextUpdate == 0 { needsDisplay = true }
     }
 
     private func drawFrame() {
@@ -206,22 +249,19 @@ final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferRe
         isRendering = true
         defer { isRendering = false }
         do throws(RenderingError) {
-            do throws(GLFWContextSelectionError) {
-                try surface.selectContext()
-            } catch {
-                throw .unsupported("the window's OpenGL context could not be selected")
-            }
+            try surface.makeCurrent()
             if framebufferPixelSize.width <= 0 || framebufferPixelSize.height <= 0 {
                 framebufferPixelSize = surface.framebufferSize
             }
             if renderer == nil {
-                renderer = try rendererFactory()
+                renderer = try rendererFactory(surface)
             }
             try renderer!.render(
-                displayList, pixelWidth: framebufferPixelSize.width, pixelHeight: framebufferPixelSize.height, scale: displayScale
+                displayList, pixelWidth: framebufferPixelSize.width,
+                pixelHeight: framebufferPixelSize.height, scale: displayScale,
             )
             renderer!.present()
-            surface.swapBuffers()
+            surface.present()
             frameCount += 1
             lastError = nil
             drawn = currentFrame
@@ -234,11 +274,12 @@ final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferRe
     // MARK: Window
 
     /// Reads the size and the scale from the window the view was put into.
-    override func viewDidMoveToWindow() {
+    func viewDidMoveToWindow() {
         guard let surface else { return }
         framebufferPixelSize = surface.framebufferSize
         displayScale = WindowScale.displayScale(
-            contentScaleX: surface.contentScaleX, framebufferWidth: surface.framebufferSize.width, windowWidth: surface.windowSize.width
+            contentScaleX: surface.contentScaleX, framebufferWidth: surface.framebufferSize.width,
+            windowWidth: surface.windowSize.width,
         )
         needsDisplay = true
     }
@@ -246,18 +287,20 @@ final class _HostingView<Content: View> : _View, ViewRendererHost, FramebufferRe
     // MARK: FramebufferResizeTarget
 
     func resizeColorTarget() {
-        guard let surface, (try? surface.selectContext()) != nil else { return }
+        guard let surface, (try? surface.makeCurrent()) != nil else { return }
         do throws(RenderingError) {
-            try renderer?.resizeTarget(pixelWidth: framebufferPixelSize.width, pixelHeight: framebufferPixelSize.height)
+            try renderer?.resizeTarget(
+                pixelWidth: framebufferPixelSize.width, pixelHeight: framebufferPixelSize.height,
+            )
         } catch {
             lastError = error
             reportFailure(error)
         }
     }
 
-    // MARK: GLWindowResourceOwner
+    // MARK: Rendering.OpenGL.WindowResourceOwner
 
-    var windowResources: [any GLWindowResources] {
+    var windowResources: [any Rendering.OpenGL.WindowResources] {
         renderer.map { [$0] } ?? []
     }
 }

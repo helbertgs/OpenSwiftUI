@@ -9,10 +9,8 @@
 import Foundation
 
 extension Image {
-
     /// A provider that specifies the rendering mode of the image.
     class RenderingModeProvider {
-
         /// The base provider.
         let base: AnyImageProviderBox
 
@@ -20,7 +18,7 @@ extension Image {
         let mode: Image.TemplateRenderingMode?
 
         /// Initializes a new rendering mode provider.
-        /// 
+        ///
         /// - Parameters:
         ///   - base: The base provider.
         ///   - mode: The rendering mode of the image.

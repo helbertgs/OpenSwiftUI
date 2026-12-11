@@ -8,19 +8,19 @@
 
 import Foundation
 
-@frozen public struct AutocorrectionDisabledKey : EnvironmentKey {
-    public static var defaultValue: Bool {
-        false
-    }
+@frozen public struct AutocorrectionDisabledKey: EnvironmentKey {
+  public static var defaultValue: Bool {
+    false
+  }
 }
 
 extension EnvironmentValues {
 
-    /// A Boolean value that determines whether the view hierarchy has auto-correction enabled.
-    ///
-    /// The default value is `false`.
-    public var autocorrectionDisabled: Bool {
-        get { self[AutocorrectionDisabledKey.self] }
-        set { self[AutocorrectionDisabledKey.self] = newValue }
-    }
+  /// A Boolean value that determines whether the view hierarchy has auto-correction enabled.
+  ///
+  /// The default value is `false`.
+  public var autocorrectionDisabled: Bool {
+    get { self[AutocorrectionDisabledKey.self] }
+    set { self[AutocorrectionDisabledKey.self] = newValue }
+  }
 }

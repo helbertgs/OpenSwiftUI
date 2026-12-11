@@ -8,14 +8,12 @@
 
 import Swift
 
-extension GraphicsContext {
-
+public extension GraphicsContext {
     /// The ways that a graphics context combines new content with background content.
-    /// 
-    /// Use one of these values to set the blendMode property of a ``GraphicsContext``. 
+    ///
+    /// Use one of these values to set the blendMode property of a ``GraphicsContext``.
     /// The value that you set affects how content that you draw replaces or combines with content that you previously drew into the context.
-    @frozen public struct BlendMode : BitwiseCopyable, Copyable, Equatable, OptionSet, Sendable {
-
+    @frozen struct BlendMode: BitwiseCopyable, Copyable, Equatable, OptionSet, Sendable {
         // MARK: - Accessing the Raw Value
 
         /// The corresponding value of the raw type.
@@ -60,7 +58,7 @@ extension GraphicsContext {
 
         /// A mode that adds the components of the source and background images, resulting in a lightened composite.
         public static let plusLighter = GraphicsContext.BlendMode(rawValue: 8)
-        
+
         // MARK: - Adding contrast
 
         /// A mode that either multiplies or screens the source image samples with the background image samples, depending on the background color.
@@ -79,7 +77,7 @@ extension GraphicsContext {
 
         /// A mode that produces an effect similar to that produced by the difference blend mode, but with lower contrast.
         public static let exclusion = GraphicsContext.BlendMode(rawValue: 13)
-        
+
         // MARK: - Mixing color components
 
         /// A mode that uses the luminance and saturation values of the background with the hue of the source image.

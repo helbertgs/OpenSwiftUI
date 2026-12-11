@@ -7,10 +7,11 @@
 // SPDX-License-Identifier: MIT
 
 @frozen
-public struct StrokeShapeView<Content, Style, Background> where Content : Shape, Style : ShapeStyle, Background : View {
-
+public struct StrokeShapeView<Content: Shape, Style: ShapeStyle, Background: View> {
     @usableFromInline
-    typealias ViewType = ModifiedContent<_ShapeView<_StrokedShape<Content>, Style>, _BackgroundModifier<Background>>
+    typealias ViewType = ModifiedContent<
+        _ShapeView<_StrokedShape<Content>, Style>, _BackgroundModifier<Background>,
+    >
 
     @usableFromInline
     var view: StrokeShapeView<Content, Style, Background>.ViewType
@@ -40,24 +41,26 @@ public struct StrokeShapeView<Content, Style, Background> where Content : Shape,
         set { view.modifier.background = newValue }
     }
 
-    @MainActor public init(shape: Content, style: Style, strokeStyle: StrokeStyle, isAntialiased: Bool, background: Background) {
+    @MainActor public init(
+        shape: Content, style: Style, strokeStyle: StrokeStyle, isAntialiased: Bool,
+        background: Background,
+    ) {
         view = .init(
             content: _ShapeView(
                 shape: _StrokedShape(shape: shape, style: strokeStyle),
-                style: style, fillStyle: .init(antialiased: isAntialiased)
+                style: style, fillStyle: .init(antialiased: isAntialiased),
             ),
-            modifier: .init(background: background)
+            modifier: .init(background: background),
         )
     }
 }
 
-extension StrokeShapeView : ShapeView {
-
+extension StrokeShapeView: ShapeView {
     public typealias Body = Never
 
     public static func _makeView(
         view: _GraphValue<StrokeShapeView<Content, Style, Background>>,
-        inputs: _ViewInputs
+        inputs: _ViewInputs,
     ) -> _ViewOutputs {
         // The path is the shape's own, drawn with a stroke style: the outline is made by the backend.
         // `background` is not drawn yet: the public API always makes it an `EmptyView`.
@@ -67,7 +70,7 @@ extension StrokeShapeView : ShapeView {
                 sizeThatFits: { value.shape.sizeThatFits($0) },
                 path: { value.shape.path(in: $0) },
                 style: value.style,
-                drawingStyle: .stroke(value.strokeStyle)
+                drawingStyle: .stroke(value.strokeStyle),
             )
         }
     }

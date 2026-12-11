@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 4, 2025.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -30,8 +30,7 @@ import Foundation
 ///         }
 ///     }
 ///
-public struct WindowManagerRole : Sendable {
-
+public struct WindowManagerRole: Sendable {
     // MARK: - Checking characteristics
 
     /// The internal guts of the window manager role.
@@ -61,24 +60,22 @@ public struct WindowManagerRole : Sendable {
     // MARK: - Initializers
 
     /// Creates a window manager role with the given guts.
-    /// 
+    ///
     /// - Parameter guts: The internal guts of the window manager role.
     package init(guts: Guts) {
         self.guts = guts
     }
 }
 
-extension WindowManagerRole {
-
-    package enum Guts {
-
-        // The automatic role.
+package extension WindowManagerRole {
+    enum Guts {
+        /// The automatic role.
         case automatic
 
-        // The principal role.
+        /// The principal role.
         case principal
 
-        // The associated role.
+        /// The associated role.
         case associated
     }
 }

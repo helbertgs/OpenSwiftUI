@@ -13,11 +13,4 @@ struct ContainerShapeContext {
     let position: Attribute<Point3D>
     let size: Attribute<Size3D>
     let childTransform: Attribute<AffineTransform3D>
-
-    init(id: CoordinateSpace.ID, position: Attribute<Point3D>, size: Attribute<Size3D>, childTransform: Attribute<AffineTransform3D>) {
-        self.id = id
-        self.position = position
-        self.size = size
-        self.childTransform = childTransform
-    }
 }

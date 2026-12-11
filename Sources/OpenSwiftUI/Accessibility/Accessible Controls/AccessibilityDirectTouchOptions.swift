@@ -10,7 +10,6 @@ import Foundation
 
 /// An option set that defines the functionality of a view’s direct touch area.
 public struct AccessibilityDirectTouchOptions: Equatable, OptionSet, Sendable {
-
     // MARK: - Element
 
     public var rawValue: Int
@@ -24,7 +23,7 @@ public struct AccessibilityDirectTouchOptions: Equatable, OptionSet, Sendable {
     public static let silentOnTouch: AccessibilityDirectTouchOptions = .init(rawValue: 2)
 
     // MARK: - Creating a set of options
-    
+
     /// Create a set of direct touch options
     public init(rawValue: Int) {
         self.rawValue = rawValue

@@ -8,40 +8,39 @@
 //
 
 @frozen
-public struct _ConditionalTraitWritingModifier<Trait> where Trait : _ViewTraitKey {
-
+public struct _ConditionalTraitWritingModifier<Trait: _ViewTraitKey> {
     public var value: Trait.Value
     public var isEnabled: Bool
 
-    public init(traitKey: Trait.Type = Trait.self, value: Trait.Value, isEnabled: Bool) {
+    public init(traitKey _: Trait.Type = Trait.self, value: Trait.Value, isEnabled: Bool) {
         self.value = value
         self.isEnabled = isEnabled
     }
 
     public static func _makeView(
-        modifier: _GraphValue<_ConditionalTraitWritingModifier<Trait>>,
-        inputs: _ViewInputs,
-        body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs
+        modifier _: _GraphValue<_ConditionalTraitWritingModifier<Trait>>,
+        inputs _: _ViewInputs,
+        body _: @escaping (_Graph, _ViewInputs) -> _ViewOutputs,
     ) -> _ViewOutputs {
         fatalError("not implemented yet")
     }
 
     public static func _makeViewList(
-        modifier: _GraphValue<_ConditionalTraitWritingModifier<Trait>>,
-        inputs: _ViewListInputs,
-        body: @escaping (_Graph, _ViewListInputs) -> _ViewListOutputs
+        modifier _: _GraphValue<_ConditionalTraitWritingModifier<Trait>>,
+        inputs _: _ViewListInputs,
+        body _: @escaping (_Graph, _ViewListInputs) -> _ViewListOutputs,
     ) -> _ViewListOutputs {
         fatalError("not implemented yet")
     }
 
     public static func _viewListCount(
-        inputs: _ViewListCountInputs,
-        body: (_ViewListCountInputs) -> Int?
+        inputs _: _ViewListCountInputs,
+        body _: (_ViewListCountInputs) -> Int?,
     ) -> Int? {
         fatalError("not implemented yet")
     }
 }
 
-extension _ConditionalTraitWritingModifier : ViewModifier {
+extension _ConditionalTraitWritingModifier: ViewModifier {
     public typealias Body = Never
 }

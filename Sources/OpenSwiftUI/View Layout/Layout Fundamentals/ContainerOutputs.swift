@@ -16,7 +16,6 @@ final class Forward<Value> {
 
 @MainActor
 extension _ViewOutputs {
-
     /// Builds the outputs of a container (a stack, or several views outside any stack).
     ///
     /// The dataflow, with `content` expanding into children `c0 ... cn`:
@@ -34,10 +33,10 @@ extension _ViewOutputs {
     ///   - content: The container's content. A `TupleView`, `_ConditionalContent` or `AnyView` expands into children.
     ///   - arrangement: How the children are arranged.
     ///   - inputs: The inputs the container's parent prepared for it.
-    static func makeContainer<Content: View>(
-        content: Attribute<Content>,
+    static func makeContainer(
+        content: Attribute<some View>,
         arrangement: Attribute<ContainerArrangement>,
-        inputs: _ViewInputs
+        inputs: _ViewInputs,
     ) -> _ViewOutputs {
         let graph = inputs.graph
         let placementsReference = Forward<Attribute<ContainerLayout.Result>>()
@@ -83,11 +82,16 @@ extension _ViewOutputs {
 
         // The placements are in the container's own space plus its position: origins are in root coordinates.
         let placements: Attribute<ContainerLayout.Result> = graph.rule(name: "container.placements") {
-            var result = ContainerLayout.layout(arrangement.wrappedValue, children: computers.wrappedValue, proposal: inputs.proposal.wrappedValue)
+            var result = ContainerLayout.layout(
+                arrangement.wrappedValue, children: computers.wrappedValue,
+                proposal: inputs.proposal.wrappedValue,
+            )
             let origin = inputs.position.wrappedValue
             for index in result.placements.indices {
                 let local = result.placements[index].origin
-                result.placements[index].origin = Point3D(x: origin.x + local.x, y: origin.y + local.y, z: origin.z + local.z)
+                result.placements[index].origin = Point3D(
+                    x: origin.x + local.x, y: origin.y + local.y, z: origin.z + local.z,
+                )
             }
             return result
         }
@@ -97,23 +101,37 @@ extension _ViewOutputs {
             DisplayList(items: children.wrappedValue.flatMap { $0.displayList?.wrappedValue.items ?? [] })
         }
 
-        return _ViewOutputs(layoutComputer: layoutComputer, preferences: PreferencesOutputs(), displayList: displayList)
+        let hitTestTree: Attribute<HitTestNode?> = graph.rule(name: "container.hitTest") {
+            let nodes = children.wrappedValue.compactMap { $0.hitTestTree?.wrappedValue }
+            if nodes.count <= 1 { return nodes.first }
+            // A container has no region of its own: its children are tested, the last one on top.
+            return HitTestNode(
+                id: HitTestID(rawValue: Int(placements.index)), frame: inputs.bounds, shape: .none,
+                children: nodes,
+            )
+        }
+
+        return _ViewOutputs(
+            layoutComputer: layoutComputer, preferences: PreferencesOutputs(), displayList: displayList,
+            hitTestTree: hitTestTree,
+        )
     }
 
     /// The outputs of a view that stands for several children (a `TupleView`, an `if`/`else`, an `AnyView`)
     /// when no stack surrounds it: a `VStack` with the default alignment and spacing.
-    static func makeImplicitStack<Content: View>(_ content: _GraphValue<Content>, inputs: _ViewInputs) -> _ViewOutputs {
+    static func makeImplicitStack(_ content: _GraphValue<some View>, inputs: _ViewInputs)
+        -> _ViewOutputs
+    {
         let graph = inputs.graph
         return makeContainer(
             content: content.attribute(in: graph),
             arrangement: graph.input(name: "arrangement", ContainerArrangement.implicitStack),
-            inputs: inputs
+            inputs: inputs,
         )
     }
 }
 
 extension Attribute {
-
     /// This attribute as a graph value.
     var asGraphValue: _GraphValue<V> { _GraphValue(attribute: self) }
 }

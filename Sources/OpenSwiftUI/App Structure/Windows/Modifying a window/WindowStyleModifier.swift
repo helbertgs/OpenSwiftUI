@@ -8,25 +8,24 @@
 
 import Swift
 
-public struct WindowStyleModifier<Style> : Sendable, SceneModifier where Style : WindowStyle {
-
+public struct WindowStyleModifier<Style: WindowStyle>: Sendable, SceneModifier {
     // MARK: - Type Alias.
 
     public typealias Body = Never
 
     // MARK: - Property(ies).
 
-    nonisolated(unsafe) package let style: Style
+    package nonisolated(unsafe) let style: Style
 
     // MARK: - Constructor(s).
 
     package init(style: Style) {
         self.style = style
     }
-    
+
     // MARK: - Function(s).
-    
-    public func body(content: Content) -> Never {
+
+    public func body(content _: Content) -> Never {
         fatalError()
     }
 
@@ -35,8 +34,15 @@ public struct WindowStyleModifier<Style> : Sendable, SceneModifier where Style :
     public static func _makeScene(
         modifier: _GraphValue<WindowStyleModifier<Style>>,
         inputs: _SceneInputs,
-        body: (_Graph, _SceneInputs) -> _SceneOutputs
+        body: (_Graph, _SceneInputs) -> _SceneOutputs,
     ) -> _SceneOutputs {
-        fatalError()
+        body(
+            _Graph(modifier.projectedValue.graph),
+            inputs.writingEnvironment(
+                of: modifier, name: "windowStyle", mark: { _ in \EnvironmentValues.windowStyle },
+            ) { modifier, environment in
+                environment.windowStyle = modifier.style
+            },
+        )
     }
 }

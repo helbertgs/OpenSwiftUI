@@ -9,8 +9,8 @@
 import Foundation
 
 /// The hierarchy of a heading in relation other headings.
-@frozen public enum AccessibilityHeadingLevel: BitwiseCopyable, Copyable, Equatable, Hashable, Sendable {
-
+@frozen
+public enum AccessibilityHeadingLevel: BitwiseCopyable, Copyable, Equatable, Hashable, Sendable {
     // MARK: - Getting the heading level
 
     /// Level 1 heading.

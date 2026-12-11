@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 extension _GraphInputs {
-    enum Options : String, Codable, CaseIterable, Equatable, Hashable, Sendable {
+    enum Options: String, Codable, CaseIterable, Equatable, Hashable, Sendable {
         case animationsDisabled
         case disablePixelRounding
         case doNotScrape
@@ -21,6 +21,6 @@ extension _GraphInputs {
         case viewNeedsGeometryAccessibility
         case viewRequestsLayoutComputer
         case viewStackOrientationIsDefined
-        case viewStackOrientationIsHorizontal    
+        case viewStackOrientationIsHorizontal
     }
 }

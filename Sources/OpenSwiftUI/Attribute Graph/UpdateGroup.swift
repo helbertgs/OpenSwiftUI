@@ -9,11 +9,12 @@
 import Foundation
 import Synchronization
 
-final class UpdateGroup : @unchecked Sendable {
-
+final class UpdateGroup: @unchecked Sendable {
     @MainActor static var current: UpdateGroup?
     static let locked: UpdateGroup.Locked = .init()
-    static let main: UpdateGroup = .init(queue: .main, order: .mainViewGraph, label: "openswiftui.usergroup.main")
+    static let main: UpdateGroup = .init(
+        queue: .main, order: .mainViewGraph, label: "openswiftui.usergroup.main",
+    )
     static let threadIsUpdating: Bool = false
 
     let order: UpdateGroup.Order
@@ -28,24 +29,24 @@ final class UpdateGroup : @unchecked Sendable {
 
     var actions: [DispatchWorkItem] = []
 
-
-    func enqueueAction(reason: CustomEventTrace.ActionEventType.Reason?, action: @escaping () -> Void) -> Int {
+    func enqueueAction(reason _: CustomEventTrace.ActionEventType.Reason?, action: @escaping () -> Void)
+        -> Int
+    {
         queue.schedule(action)
         return 0
     }
 
-    static func enqueueAction(reason: CustomEventTrace.ActionEventType.Reason?, action: () -> Void) -> Int {
-        return 0
+    static func enqueueAction(reason _: CustomEventTrace.ActionEventType.Reason?, action _: () -> Void)
+        -> Int
+    {
+        0
     }
 
-    func assertIsActive() {
-    }
+    func assertIsActive() {}
 
-    func assertIsLocked() {
-    }
+    func assertIsLocked() {}
 
-    static func assertIsLocked() {
-    }
+    static func assertIsLocked() {}
 
     func dispatchActions() {
         for action in actions {
@@ -55,11 +56,15 @@ final class UpdateGroup : @unchecked Sendable {
         actions.removeAll()
     }
 
-    func dispatchImmediately<A>(reason: CustomEventTrace.ActionEventType.Reason?, _ action: () -> A) -> A {
+    func dispatchImmediately<A>(reason _: CustomEventTrace.ActionEventType.Reason?, _: () -> A)
+        -> A
+    {
         fatalError("not implemented yet")
     }
 
-    static func dispatchImmediately<A>(reason: CustomEventTrace.ActionEventType.Reason?, _ action: () -> A) -> A {
+    static func dispatchImmediately<A>(
+        reason _: CustomEventTrace.ActionEventType.Reason?, _: () -> A,
+    ) -> A {
         fatalError("not implemented yet")
     }
 
@@ -71,8 +76,7 @@ final class UpdateGroup : @unchecked Sendable {
         _lock.lock()
     }
 
-    func wait() {
-    }
+    func wait() {}
 
     func begin() {
         fatalError("not implemented yet")
@@ -84,7 +88,7 @@ final class UpdateGroup : @unchecked Sendable {
         self.label = label
     }
 
-    func ensure<A>(_ action: () throws -> A) throws -> A {
+    func ensure<A>(_: () throws -> A) throws -> A {
         fatalError("not implemented yet")
     }
 
@@ -110,7 +114,7 @@ final class UpdateGroup : @unchecked Sendable {
 }
 
 extension UpdateGroup {
-    enum Order : Codable, Comparable, Equatable, Hashable, Sendable {
+    enum Order: Codable, Comparable, Equatable, Hashable, Sendable {
         case mainViewGraph
         case secondaryViewGraph
     }
@@ -124,10 +128,8 @@ extension UpdateGroup {
     }
 }
 
-
-
 extension CustomEventTrace {
-    enum ActionEventType : Equatable, Hashable, Sendable {
+    enum ActionEventType: Equatable, Hashable, Sendable {
         case gestureMetadata
         case start
         case finish

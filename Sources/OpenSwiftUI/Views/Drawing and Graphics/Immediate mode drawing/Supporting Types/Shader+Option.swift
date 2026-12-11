@@ -9,11 +9,11 @@
 import Foundation
 
 extension Shader {
-    
-    enum Option: String, Codable, Equatable, Hashable, Sendable, SendableMetatype {
-        case alphaOnlyLayer
-        case colorFilter
-        case distortionFilter
-        case dithersColor
-    }
+
+  enum Option: String, Codable, Equatable, Hashable, Sendable, SendableMetatype {
+    case alphaOnlyLayer
+    case colorFilter
+    case distortionFilter
+    case dithersColor
+  }
 }

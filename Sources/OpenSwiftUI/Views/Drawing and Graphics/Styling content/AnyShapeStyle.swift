@@ -9,23 +9,22 @@
 /// A type-erased shape style.
 ///
 /// Resolving an `AnyShapeStyle` resolves the wrapped style, so both reach the same ``GraphicsContext/ResolvedShading``.
-public struct AnyShapeStyle : Equatable, Hashable, ShapeStyle, Sendable {
-
+public struct AnyShapeStyle: Equatable, Hashable, ShapeStyle, Sendable {
     /// The type of shape style this will resolve to: another erased style that holds a terminal value.
     public typealias Resolved = AnyShapeStyle
 
     let storage: Storage
 
     /// Create an instance from `style`.
-    public init<S>(_ style: S) where S : ShapeStyle {
+    public init(_ style: some ShapeStyle) {
         storage = AnyShapeStyleBox(value: style)
     }
 
-    init<T>(style: T) where T: ShapeStyle {
+    init(style: some ShapeStyle) {
         self.init(style)
     }
 
-    func `as`<T>(type: T.Type) -> T? where T : ShapeStyle {
+    func `as`<T: ShapeStyle>(type _: T.Type) -> T? {
         guard let style = storage as? AnyShapeStyleBox<T> else {
             return nil
         }
@@ -42,9 +41,7 @@ public struct AnyShapeStyle : Equatable, Hashable, ShapeStyle, Sendable {
 }
 
 extension AnyShapeStyle {
-
-    class Storage : Equatable, Hashable, @unchecked Sendable {
-
+    class Storage: Equatable, Hashable, @unchecked Sendable {
         func hash(into hasher: inout Hasher) {
             hasher.combine(ObjectIdentifier(self))
         }
@@ -53,12 +50,12 @@ extension AnyShapeStyle {
             ObjectIdentifier(lhs) == ObjectIdentifier(rhs)
         }
 
-        func terminalStyle(environment: EnvironmentValues, depth: Int) -> (any ResolvedShadingConvertible)? {
+        func terminalStyle(environment _: EnvironmentValues, depth _: Int) -> (any ResolvedShadingConvertible)? {
             nil
         }
     }
 
-    final class AnyShapeStyleBox<Value> : Storage, @unchecked Sendable where Value : ShapeStyle {
+    final class AnyShapeStyleBox<Value: ShapeStyle>: Storage, @unchecked Sendable {
         let value: Value
 
         init(value: Value) {

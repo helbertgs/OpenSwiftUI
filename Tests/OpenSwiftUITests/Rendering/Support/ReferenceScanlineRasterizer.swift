@@ -24,9 +24,9 @@ enum ReferenceScanlineRasterizer {
     static func compactCoverage(for polylines: [PathFlattener.Polyline], evenOdd: Bool, region: Pixel.Region) -> [UInt8] {
         let regionWidth = region.width
         var sampleCoverage = [UInt8](repeating: 0, count: regionWidth * region.height)
-        let sampleOffsets = (0..<samplesPerAxis).map { (Double($0) + 0.5) / Double(samplesPerAxis) }
+        let sampleOffsets = (0 ..< samplesPerAxis).map { (Double($0) + 0.5) / Double(samplesPerAxis) }
 
-        for pixelY in region.minY..<region.maxY {
+        for pixelY in region.minY ..< region.maxY {
             let rowStart = (pixelY - region.minY) * regionWidth
             for yOffset in sampleOffsets {
                 let scanY = Double(pixelY) + yOffset
@@ -35,7 +35,7 @@ enum ReferenceScanlineRasterizer {
                 var windingNumber = 0
                 var isInsideEvenOdd = false
 
-                for pixelX in region.minX..<region.maxX {
+                for pixelX in region.minX ..< region.maxX {
                     for xOffset in sampleOffsets {
                         let sampleX = Double(pixelX) + xOffset
                         while crossingIndex < crossings.count, crossings[crossingIndex].x <= sampleX {

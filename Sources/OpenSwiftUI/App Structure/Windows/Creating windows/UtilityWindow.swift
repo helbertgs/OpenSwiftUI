@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 5, 2026.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -55,8 +55,7 @@ import Foundation
 /// elsewhere in an app's commands. Utility windows can also be programmatically
 /// presented with ``EnvironmentValues/openWindow`` and dismissed using
 /// ``EnvironmentValues/dismiss``.
-public struct UtilityWindow<Content> : Scene where Content : View {
-
+public struct UtilityWindow<Content: View>: Scene {
     // MARK: - Checking characteristics.
 
     /// The content of the utility window.
@@ -77,7 +76,7 @@ public struct UtilityWindow<Content> : Scene where Content : View {
     ///
     /// Swift infers the scene's ``OpenSwiftUI/Scene/Body-swift.associatedtype``
     /// associated type based on the contents of the `body` property.
-    public var body: Never { 
+    public var body: Never {
         fatalError("not implemented yet")
     }
 
@@ -110,7 +109,7 @@ public struct UtilityWindow<Content> : Scene where Content : View {
     ///     window.
     ///   - content: The view content to display in the utility window.
     public init(_ titleKey: LocalizedStringKey, id: String, @ViewBuilder content: () -> Content) {
-        self.title = Text(titleKey)
+        title = Text(titleKey)
         self.id = id
         self.content = content()
     }
@@ -123,7 +122,7 @@ public struct UtilityWindow<Content> : Scene where Content : View {
     ///   - id: An unique string identifier that you can use to open the utility
     ///     window.
     ///   - content: The view content to display in the utility window.
-    public init<S>(_ title: S, id: String, @ViewBuilder content: () -> Content) where S : StringProtocol {
+    public init(_ title: some StringProtocol, id: String, @ViewBuilder content: () -> Content) {
         self.title = Text(String(title))
         self.id = id
         self.content = content()
@@ -137,7 +136,19 @@ public struct UtilityWindow<Content> : Scene where Content : View {
     ///   - scene: The utility window to create.
     ///   - inputs: The inputs for the utility window.
     /// - Returns: The outputs for the utility window.
-    public static func _makeScene(scene: _GraphValue<UtilityWindow<Content>>, inputs: _SceneInputs) -> _SceneOutputs {
-        fatalError("not implemented yet")
+    public static func _makeScene(scene: _GraphValue<UtilityWindow<Content>>, inputs: _SceneInputs)
+        -> _SceneOutputs
+    {
+        let graph = scene.projectedValue.graph
+        let entries = graph.rule(name: "utilityWindow.entries") { () -> [SceneEntry] in
+            let window = scene.wrappedValue
+            return [
+                SceneEntry.make(
+                    id: window.id, kind: .utilityWindow, title: window.title, content: window.content,
+                    environment: inputs.environment.wrappedValue,
+                ),
+            ]
+        }
+        return _SceneOutputs(graph: graph, inputs: inputs, name: "utilityWindow", entries: entries)
     }
 }

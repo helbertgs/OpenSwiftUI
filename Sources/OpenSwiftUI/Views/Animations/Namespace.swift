@@ -11,8 +11,7 @@ import Swift
 /// A dynamic property type that allows access to a namespace defined
 /// by the persistent identity of the object containing the property
 /// (e.g. a view).
-@frozen @propertyWrapper public struct Namespace : DynamicProperty {
-
+@frozen @propertyWrapper public struct Namespace: DynamicProperty {
     /// Creating a Namespace.
     @inlinable public init() {
         wrappedValue = ID(0)
@@ -22,8 +21,7 @@ import Swift
 
     /// A namespace defined by the persistent identity of an
     /// `@Namespace` dynamic property.
-    @frozen public struct ID : Hashable {
-
+    @frozen public struct ID: Hashable {
         @usableFromInline let id: Int
 
         @inlinable public init(_ id: Int) {
@@ -59,7 +57,7 @@ import Swift
         /// - Parameters:
         ///   - lhs: A value to compare.
         ///   - rhs: Another value to compare.
-        @inlinable  public static func == (lhs: Namespace.ID, rhs: Namespace.ID) -> Bool {
+        @inlinable public static func == (lhs: Namespace.ID, rhs: Namespace.ID) -> Bool {
             lhs.id == rhs.id
         }
     }

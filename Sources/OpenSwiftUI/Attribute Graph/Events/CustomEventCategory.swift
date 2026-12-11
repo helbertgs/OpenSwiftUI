@@ -6,7 +6,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-enum CustomEventCategory : Codable, Equatable, Hashable, Sendable {
+enum CustomEventCategory: Codable, Equatable, Hashable, Sendable {
     case observable
     case transaction
     case instantiation

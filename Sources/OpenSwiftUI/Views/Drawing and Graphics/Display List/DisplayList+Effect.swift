@@ -10,9 +10,8 @@
 import OpenSpatial
 
 extension DisplayList {
-
     /// A state change that applies to every item of a sublist.
-    enum Effect : Equatable, Sendable {
+    enum Effect: Equatable, Sendable {
         /// Changes nothing.
         case identity
         /// Multiplies the alpha of the sublist.

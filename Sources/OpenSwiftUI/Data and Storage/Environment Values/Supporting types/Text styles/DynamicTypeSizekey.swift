@@ -8,20 +8,20 @@
 
 import Foundation
 
-@frozen public struct DynamicTypeSizekey : EnvironmentKey {
-    public static var defaultValue: DynamicTypeSize  {
-        .medium
-    }
+@frozen public struct DynamicTypeSizekey: EnvironmentKey {
+  public static var defaultValue: DynamicTypeSize {
+    .medium
+  }
 }
 
 extension EnvironmentValues {
 
-    /// The current Dynamic Type size.
-    ///
-    /// This value changes as the user’s chosen Dynamic Type size changes. The default value is device-dependent.
-    /// When limiting the Dynamic Type size, consider if adding a large content view with ``accessibilityShowsLargeContentViewer()`` would be appropriate.
-    public var dynamicTypeSize: DynamicTypeSize  {
-        get { self[DynamicTypeSizekey.self] }
-        set { self[DynamicTypeSizekey.self] = newValue }
-    }
+  /// The current Dynamic Type size.
+  ///
+  /// This value changes as the user’s chosen Dynamic Type size changes. The default value is device-dependent.
+  /// When limiting the Dynamic Type size, consider if adding a large content view with ``accessibilityShowsLargeContentViewer()`` would be appropriate.
+  public var dynamicTypeSize: DynamicTypeSize {
+    get { self[DynamicTypeSizekey.self] }
+    set { self[DynamicTypeSizekey.self] = newValue }
+  }
 }

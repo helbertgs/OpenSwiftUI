@@ -10,8 +10,7 @@ import OpenSpatial
 
 /// An ellipse aligned inside the frame of the view containing it.
 @frozen
-public struct Ellipse : Shape {
-
+public struct Ellipse: Shape {
     /// Describes this shape as a path within a rectangular frame of reference.
     public func path(in rect: Rect3D) -> Path {
         Path(ellipseIn: rect)
@@ -23,18 +22,16 @@ public struct Ellipse : Shape {
     }
 
     /// Creates a new ellipse shape.
-    @inlinable public init() {
-    }
+    @inlinable public init() {}
 }
 
-extension Ellipse : InsettableShape {
-
+extension Ellipse: InsettableShape {
     /// Returns an inset shape whose rectangle is smaller by `amount` on every side.
     public func inset(by amount: Double) -> some InsettableShape {
         _Inset(amount: amount)
     }
 
-    struct _Inset : InsettableShape {
+    struct _Inset: InsettableShape {
         var amount: Double
 
         init(amount: Double) {

@@ -6,14 +6,13 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Swift
 import Foundation
+import Swift
 
 /// A property wrapper type that reflects a value from `UserDefaults` and
 /// invalidates a view on a change in value in that user default.
-@MainActor 
-@propertyWrapper public struct AppStorage<Value> where Value : Sendable {
-
+@MainActor
+@propertyWrapper public struct AppStorage<Value: Sendable> {
     // MARK: - Private Property(ies).
 
     private let getter: () -> Value
@@ -33,7 +32,9 @@ import Foundation
     ///   - wrappedValue: A value to project to an unwrapped value.
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard) where Value == String {
+    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard)
+        where Value == String
+    {
         getter = { store?.string(forKey: key) ?? wrappedValue }
         setter = { store?.set($0, forKey: key) }
     }
@@ -43,7 +44,9 @@ import Foundation
     ///   - wrappedValue: The default value if an integer value is not specified for the given key.
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Int {
+    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard)
+        where Value == Int
+    {
         getter = { store?.integer(forKey: key) ?? wrappedValue }
         setter = { store?.set($0, forKey: key) }
     }
@@ -53,7 +56,9 @@ import Foundation
     ///   - wrappedValue: The default value if an integer value is not specified for the given key.
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Data {
+    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard)
+        where Value == Data
+    {
         getter = { store?.data(forKey: key) ?? wrappedValue }
         setter = { store?.set($0, forKey: key) }
     }
@@ -63,7 +68,9 @@ import Foundation
     ///   - wrappedValue: The default value if an integer value is not specified for the given key.
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard) where Value : RawRepresentable, Value.RawValue == String {
+    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard)
+        where Value: RawRepresentable, Value.RawValue == String
+    {
         getter = {
             guard let value = store?.string(forKey: key) as? Value else { return wrappedValue }
             return value
@@ -76,7 +83,9 @@ import Foundation
     ///   - wrappedValue: The default value if an integer value is not specified for the given key.
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard) where Value == URL {
+    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard)
+        where Value == URL
+    {
         getter = {
             guard let value = store?.object(forKey: key) as? URL else { return wrappedValue }
             return value
@@ -89,7 +98,9 @@ import Foundation
     ///   - wrappedValue: The default value if an integer value is not specified for the given key.
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Double {
+    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard)
+        where Value == Double
+    {
         getter = { store?.double(forKey: key) ?? wrappedValue }
         setter = { store?.set($0, forKey: key) }
     }
@@ -99,18 +110,20 @@ import Foundation
     ///   - wrappedValue: The default value if an integer value is not specified for the given key.
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Bool {
+    public init(wrappedValue: Value, _ key: String, store: UserDefaults? = UserDefaults.standard)
+        where Value == Bool
+    {
         getter = { store?.bool(forKey: key) ?? wrappedValue }
         setter = { store?.set($0, forKey: key) }
     }
 }
 
-extension AppStorage where Value : ExpressibleByNilLiteral {
+public extension AppStorage where Value: ExpressibleByNilLiteral {
     /// Creates a property that can read and write an Optional integer user default.
     /// - Parameters:
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Int? {
+    init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Int? {
         getter = { store?.integer(forKey: key) }
         setter = { store?.set($0, forKey: key) }
     }
@@ -119,7 +132,7 @@ extension AppStorage where Value : ExpressibleByNilLiteral {
     /// - Parameters:
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == String? {
+    init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == String? {
         getter = { store?.string(forKey: key) }
         setter = { store?.set($0, forKey: key) }
     }
@@ -128,7 +141,7 @@ extension AppStorage where Value : ExpressibleByNilLiteral {
     /// - Parameters:
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Double? {
+    init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Double? {
         getter = { store?.double(forKey: key) }
         setter = { store?.set($0, forKey: key) }
     }
@@ -137,7 +150,7 @@ extension AppStorage where Value : ExpressibleByNilLiteral {
     /// - Parameters:
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Bool? {
+    init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Bool? {
         getter = { store?.bool(forKey: key) }
         setter = { store?.set($0, forKey: key) }
     }
@@ -146,7 +159,7 @@ extension AppStorage where Value : ExpressibleByNilLiteral {
     /// - Parameters:
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == URL? {
+    init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == URL? {
         getter = { store?.object(forKey: key) as? URL }
         setter = { store?.set($0, forKey: key) }
     }
@@ -155,7 +168,7 @@ extension AppStorage where Value : ExpressibleByNilLiteral {
     /// - Parameters:
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Data? {
+    init(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == Data? {
         getter = { store?.object(forKey: key) as? Data }
         setter = { store?.set($0, forKey: key) }
     }
@@ -164,7 +177,9 @@ extension AppStorage where Value : ExpressibleByNilLiteral {
     /// - Parameters:
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init<R>(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == R?, R : RawRepresentable, R.RawValue == Int {
+    init<R>(_ key: String, store: UserDefaults? = UserDefaults.standard)
+        where Value == R?, R: RawRepresentable, R.RawValue == Int
+    {
         getter = { store?.integer(forKey: key) as? R }
         setter = { store?.set($0, forKey: key) }
     }
@@ -173,7 +188,9 @@ extension AppStorage where Value : ExpressibleByNilLiteral {
     /// - Parameters:
     ///   - key: The key to read and write the value to in the user defaults store.
     ///   - store: The user defaults store to read and write to. A value of nil will use the user default store from the environment.
-    public init<R>(_ key: String, store: UserDefaults? = UserDefaults.standard) where Value == R?, R : RawRepresentable, R.RawValue == String {
+    init<R>(_ key: String, store: UserDefaults? = UserDefaults.standard)
+        where Value == R?, R: RawRepresentable, R.RawValue == String
+    {
         getter = { store?.string(forKey: key) as? R }
         setter = { store?.set($0, forKey: key) }
     }

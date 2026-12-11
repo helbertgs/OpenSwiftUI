@@ -4,11 +4,10 @@
 //
 // Created by Helbert Gomes on Jan 4, 2025.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 /// The proxy for an open window in the app.
-public struct WindowProxy : Equatable {
-
+public struct WindowProxy: Equatable {
     // MARK: - Instance Property
 
     /// The ID for the window, if one was provided.
@@ -20,7 +19,7 @@ public struct WindowProxy : Equatable {
     // MARK: - Initializer
 
     /// Creates a window proxy with the given properties.
-    /// 
+    ///
     /// - Parameters:
     ///   - id: The ID for the window, if one was provided.
     ///   - phase: The window's current ``ScenePhase``.

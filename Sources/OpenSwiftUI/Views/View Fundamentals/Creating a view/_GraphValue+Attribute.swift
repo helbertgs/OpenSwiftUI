@@ -7,12 +7,11 @@
 // SPDX-License-Identifier: MIT
 
 extension _GraphValue {
-
     /// The value as an attribute of `graph`. A constant value (`init(value:)`) becomes an input attribute.
     func attribute(in graph: Graph) -> Attribute<Value> {
         switch storage {
-        case .attribute(let attribute): attribute
-        case .value(let value): graph.input(name: "\(Value.self)", value)
+        case let .attribute(attribute): attribute
+        case let .value(value): graph.input(name: "\(Value.self)", value)
         }
     }
 }

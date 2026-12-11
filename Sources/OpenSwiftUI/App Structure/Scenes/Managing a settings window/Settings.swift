@@ -79,8 +79,7 @@ import Foundation
 ///   checkbox and a slider whose values are set with bindings and managed
 ///   by SwitfUI's app storage property
 ///   wrapper.](OpenSwiftUI-AppBehavior-Settings.png)
-public struct Settings<Content> : Scene where Content : View {
-
+public struct Settings<Content: View>: Scene {
     /// The content of the settings scene.
     ///
     /// - Parameter content: A view that represents the content of the scene.
@@ -95,9 +94,9 @@ public struct Settings<Content> : Scene where Content : View {
     ///
     /// Swift infers the scene's ``OpenSwiftUI/Scene/Body-swift.associatedtype``
     /// associated type based on the contents of the `body` property.
-    @MainActor @preconcurrency public var body: Never { 
+    @MainActor @preconcurrency public var body: Never {
         fatalError()
-     }
+    }
 
     // MARK: - Creating a settings scene.
 
@@ -138,7 +137,14 @@ public struct Settings<Content> : Scene where Content : View {
     ///   - scene: The settings scene to create.
     ///   - inputs: The inputs for the scene.
     /// - Returns: The outputs for the scene.
-    nonisolated public static func _makeScene(scene: _GraphValue<Settings<Content>>, inputs: _SceneInputs) -> _SceneOutputs {
-        fatalError("not implemented yet")
+    public static func _makeScene(scene: _GraphValue<Settings<Content>>, inputs: _SceneInputs)
+        -> _SceneOutputs
+    {
+        // The settings window opens when the user asks for it (`SettingsLink`), not at launch, so it declares no entry yet.
+        let graph = scene.projectedValue.graph
+        return _SceneOutputs(
+            graph: graph, inputs: inputs, name: "settings",
+            entries: graph.input(name: "settings.entries", [SceneEntry]()),
+        )
     }
 }

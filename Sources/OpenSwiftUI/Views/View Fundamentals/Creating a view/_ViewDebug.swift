@@ -15,7 +15,7 @@ struct _ViewDebug {
 }
 
 extension _ViewDebug {
-    enum Property : CaseIterable, Equatable, Hashable, Sendable {
+    enum Property: CaseIterable, Equatable, Hashable, Sendable {
         case displayList
         case environment
         case layoutComputer
@@ -31,6 +31,6 @@ extension _ViewDebug {
 extension _ViewDebug {
     struct Data {
         let childData: [_ViewDebug.Data]
-        let data: [_ViewDebug.Property : Any]
+        let data: [_ViewDebug.Property: Any]
     }
 }

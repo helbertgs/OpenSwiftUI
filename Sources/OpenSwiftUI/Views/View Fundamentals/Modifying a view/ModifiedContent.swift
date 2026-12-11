@@ -10,7 +10,6 @@ import Swift
 
 /// A value with a modifier applied to it.
 @frozen public struct ModifiedContent<Content, Modifier> {
-
     // MARK: - Type Alias.
 
     /// The type of view representing the body of this view.
@@ -29,6 +28,7 @@ import Swift
     public var modifier: Modifier
 
     // MARK: - Constructor(s).
+
     /// A structure that the defines the content and modifier needed to produce
     /// a new view or view modifier.
     ///
@@ -45,8 +45,7 @@ import Swift
     }
 }
 
-extension ModifiedContent : Equatable where Content : Equatable, Modifier : Equatable {
-
+extension ModifiedContent: Equatable where Content: Equatable, Modifier: Equatable {
     /// Returns a Boolean value indicating whether two values are equal.
     ///
     /// Equality is the inverse of inequality. For any values `a` and `b`,
@@ -55,13 +54,14 @@ extension ModifiedContent : Equatable where Content : Equatable, Modifier : Equa
     /// - Parameters:
     ///   - lhs: A value to compare.
     ///   - rhs: Another value to compare.
-    public static func == (lhs: ModifiedContent<Content, Modifier>, rhs: ModifiedContent<Content, Modifier>) -> Bool {
+    public static func == (
+        lhs: ModifiedContent<Content, Modifier>, rhs: ModifiedContent<Content, Modifier>,
+    ) -> Bool {
         lhs.content == rhs.content && lhs.modifier == rhs.modifier
     }
 }
 
-extension ModifiedContent : View where Content : View, Modifier : ViewModifier {
-
+extension ModifiedContent: View where Content: View, Modifier: ViewModifier {
     /// The content and behavior of the view.
     ///
     /// When you implement a custom view, you must implement a computed
@@ -81,16 +81,18 @@ extension ModifiedContent : View where Content : View, Modifier : ViewModifier {
         fatalError()
     }
 
-    public static func _makeView(view: _GraphValue<ModifiedContent<Content, Modifier>>, inputs: _ViewInputs) -> _ViewOutputs {
+    public static func _makeView(
+        view: _GraphValue<ModifiedContent<Content, Modifier>>, inputs: _ViewInputs,
+    ) -> _ViewOutputs {
         let graph = inputs.graph
-        let contentAttr  = graph.rule(name: "\(Content.self)") { view.wrappedValue.content }
+        let contentAttr = graph.rule(name: "\(Content.self)") { view.wrappedValue.content }
         let modifierAttr = graph.rule(name: "\(Modifier.self)") { view.wrappedValue.modifier }
         return Modifier._makeView(
             modifier: _GraphValue(attribute: modifierAttr),
             inputs: inputs,
             body: { _, input in
                 Content._makeView(view: _GraphValue(attribute: contentAttr), inputs: input)
-            }
+            },
         )
     }
 }

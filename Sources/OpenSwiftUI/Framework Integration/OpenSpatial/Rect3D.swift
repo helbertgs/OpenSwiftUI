@@ -11,12 +11,13 @@ import OpenSpatial
 /// 2D helpers on top of OpenSpatial's `Rect3D`. All of them ignore z: origin z is 0 and depth is 0.
 ///
 /// `union(_:)`, `intersection(_:)`, `standardized` and `contains(point:)` already exist in OpenSpatial,
-/// and `contains(_: Point3D)` lives in `GestureHandler.swift`.
+/// and `contains(_: Point3D)` lives in `HitTestTree.swift`.
 extension Rect3D {
-
     /// Creates a flat rectangle (z origin 0, depth 0).
     init(x: Double, y: Double, width: Double, height: Double) {
-        self.init(origin: Point3D(x: x, y: y, z: 0), size: Size3D(width: width, height: height, depth: 0))
+        self.init(
+            origin: Point3D(x: x, y: y, z: 0), size: Size3D(width: width, height: height, depth: 0),
+        )
     }
 
     /// The smallest x of the standardized rectangle.
@@ -62,7 +63,6 @@ extension Rect3D {
 }
 
 extension Rect3D {
-
     /// The null rectangle: it has infinite origin and no extent, and is the identity of `union` for bounds code.
     static let null = Rect3D(origin: Point3D.infinity, size: Size3D.zero)
 

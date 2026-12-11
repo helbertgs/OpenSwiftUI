@@ -9,22 +9,20 @@
 
 import OpenSpatial
 
-extension GraphicsContext {
-
+public extension GraphicsContext {
     /// A text view resolved to a particular environment.
     ///
     /// You resolve a Text view in preparation for drawing it into a context, either manually by calling ``resolve(_:)`` or automatically when calling ``draw(_:in:)`` or ``draw(_:at:anchor:)``.
     /// The resolved text view takes into account environment values like the display resolution and current color scheme.
-    public struct ResolvedText : Equatable, Sendable {
-
+    struct ResolvedText: Equatable, Sendable {
         /// A run of text with the face that draws it.
-        struct Part : Equatable, Sendable {
+        struct Part: Equatable, Sendable {
             var run: TextLayout.Run
             var style: Text.ResolvedRun
         }
 
         /// What a recorded draw needs to render the text without the environment.
-        struct Recorded : Equatable, Sendable {
+        struct Recorded: Equatable, Sendable {
             var layout: TextLayout
             var shading: GraphicsContext.ResolvedShading
             /// The color of each part, where the text sets one.
@@ -77,20 +75,23 @@ extension GraphicsContext {
 
         init(shading: GraphicsContext.Shading, runs: [Text.ResolvedRun], environment: EnvironmentValues) {
             self.shading = shading
-            self.options = TextLayout.Options(
+            options = TextLayout.Options(
                 alignment: environment.multilineTextAlignment, lineSpacing: environment.lineSpacing,
-                lineLimit: environment.lineLimit, truncation: environment.truncationMode
+                lineLimit: environment.lineLimit, truncation: environment.truncationMode,
             )
             for run in runs {
                 guard let face = FontLibrary.shared.face(for: run.font) else { continue }
-                let layoutRun = TextLayout.Run(text: run.text, face: face, pointSize: run.font.pointSize, kerning: run.kerning, tracking: run.tracking)
+                let layoutRun = TextLayout.Run(
+                    text: run.text, face: face, pointSize: run.font.pointSize, kerning: run.kerning,
+                    tracking: run.tracking,
+                )
                 parts.append(Part(run: layoutRun, style: run))
             }
         }
 
         /// Lays the text out in `width` points, or on as few lines as the text itself asks for when `width` is `nil`.
         func layout(width: Double?) -> TextLayout {
-            var options = self.options
+            var options = options
             options.width = width
             return TextLayout(runs: parts.map(\.run), options: options)
         }

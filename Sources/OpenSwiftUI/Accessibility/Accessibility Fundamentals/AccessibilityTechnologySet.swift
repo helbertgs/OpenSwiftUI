@@ -8,12 +8,12 @@
 
 import Foundation
 
-@frozen public struct AccessibilityTechnologySet : OptionSet, CaseIterable, Equatable, Hashable, Sendable {
-
+@frozen
+public struct AccessibilityTechnologySet: OptionSet, CaseIterable, Equatable, Hashable, Sendable {
     // MARK: - Static Property(ies).
 
-    public static let voiceOver : AccessibilityTechnologySet = .init(rawValue: 1 << 0)
-    public static let switchControl : AccessibilityTechnologySet = .init(rawValue: 1 << 1)
+    public static let voiceOver: AccessibilityTechnologySet = .init(rawValue: 1 << 0)
+    public static let switchControl: AccessibilityTechnologySet = .init(rawValue: 1 << 1)
 
     // MARK: - Public Property(ies).
 

@@ -11,7 +11,6 @@ import Swift
 /// Conforming types represent a group of related commands that can be exposed
 /// to the user via the main menu on Windows and key commands on iOS.
 public protocol Commands {
-
     // MARK: - Associated Type(s).
 
     /// The type of commands that represents the body of this command hierarchy.
@@ -19,7 +18,7 @@ public protocol Commands {
     /// When you create custom commands, Swift infers this type from your
     /// implementation of the required ``OpenSwiftUI/Commands/body-swift.property``
     /// property.
-    associatedtype Body : Commands
+    associatedtype Body: Commands
 
     // MARK: - Property(ies).
 
@@ -29,5 +28,5 @@ public protocol Commands {
     /// that defines the scene as a composition of other scenes. You can
     /// assemble a command hierarchy from built-in commands that OpenSwiftUI
     /// provides, as well as other commands that you've defined.
-    @CommandsBuilder var body : Self.Body { get }
+    @CommandsBuilder var body: Self.Body { get }
 }

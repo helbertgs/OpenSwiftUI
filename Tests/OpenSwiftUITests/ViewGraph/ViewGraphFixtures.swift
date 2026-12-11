@@ -7,11 +7,11 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 /// A primitive that is `size` big whatever the proposal, and fills its frame with `color`.
-struct FixedBox : View {
+struct FixedBox: View {
     typealias Body = Never
 
     var size: Size3D
@@ -30,7 +30,7 @@ struct FixedBox : View {
             draw: {
                 let color = view.wrappedValue.color.resolve(in: inputs.environment.wrappedValue)
                 return [.drawing(.color(color), in: inputs.bounds)]
-            }
+            },
         )
     }
 }
@@ -42,14 +42,13 @@ struct Leaf {
 }
 
 extension DisplayList {
-
     /// Every content item, depth first, in drawing order.
     var leaves: [Leaf] {
         items.flatMap { item -> [Leaf] in
             switch item.value {
             case .empty: []
-            case .content(let content): [Leaf(frame: item.frame, value: content.value)]
-            case .effect(_, let list): list.leaves
+            case let .content(content): [Leaf(frame: item.frame, value: content.value)]
+            case let .effect(_, list): list.leaves
             }
         }
     }
@@ -69,7 +68,7 @@ extension Color.Resolved {
 
 /// The display list of `view` proposed `size`.
 @MainActor
-func displayList<V: View>(of view: V, size: Size3D, environment: EnvironmentValues = EnvironmentValues()) -> DisplayList {
+func displayList(of view: some View, size: Size3D, environment: EnvironmentValues = EnvironmentValues()) -> DisplayList {
     let graph = ViewGraph(rootView: view, environment: environment, size: size)
     graph.updateOutputs(at: 0)
     return graph.displayList().0
@@ -92,6 +91,6 @@ func measure<V: View>(_ view: V, _ proposal: ProposedViewSize, environment: Envi
 
 /// The frames of the `.color` leaves of `view`, proposed `size`.
 @MainActor
-func colorFrames<V: View>(of view: V, size: Size3D, environment: EnvironmentValues = EnvironmentValues()) -> [[Double]] {
+func colorFrames(of view: some View, size: Size3D, environment: EnvironmentValues = EnvironmentValues()) -> [[Double]] {
     displayList(of: view, size: size, environment: environment).colorFrames
 }

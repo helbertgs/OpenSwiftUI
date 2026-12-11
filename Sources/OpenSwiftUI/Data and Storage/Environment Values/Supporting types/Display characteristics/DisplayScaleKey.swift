@@ -8,24 +8,24 @@
 
 import Swift
 
-public struct DisplayScaleKey : EnvironmentKey {
-    public static var defaultValue: Double {
-        1
-    }
+struct DisplayScaleKey: EnvironmentKey {
+  public static var defaultValue: Double {
+    1
+  }
 }
 
 extension EnvironmentValues {
-    /// The display scale of this environment.
-    var displayScale: Double {
-        get { self[DisplayScaleKey.self] }
-        set { self[DisplayScaleKey.self] = newValue }
-    }
+  /// The display scale of this environment.
+  public var displayScale: Double {
+    get { self[DisplayScaleKey.self] }
+    set { self[DisplayScaleKey.self] = newValue }
+  }
 
-    /// The size of a pixel on the screen.
-    ///
-    /// This value is usually equal to `1` divided by
-    /// ``EnvironmentValues/displayScale``.
-    var pixelLength : Double {
-        1.0 / displayScale
-    }
+  /// The size of a pixel on the screen.
+  ///
+  /// This value is usually equal to `1` divided by
+  /// ``EnvironmentValues/displayScale``.
+  public var pixelLength: Double {
+    1.0 / displayScale
+  }
 }

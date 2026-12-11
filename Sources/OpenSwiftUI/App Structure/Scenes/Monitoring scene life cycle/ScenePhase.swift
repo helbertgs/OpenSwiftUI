@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Oct 11, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -81,8 +81,7 @@ import Foundation
 ///             }
 ///         }
 ///     }
-@frozen public enum ScenePhase : Comparable, Equatable, Hashable {
-
+@frozen public enum ScenePhase: Comparable, Equatable, Hashable {
     // MARK: - Case(s).
 
     /// The scene is in the foreground and interactive.
@@ -119,21 +118,18 @@ import Foundation
     case background
 }
 
-package struct ScenePhaseKey : EnvironmentKey {
-
-    /// The default value for the scene phase environment key.
-    package static let defaultValue: ScenePhase = .inactive
+public extension EnvironmentValues {
+    // The current phase of the scene.
+    //
+    // The system sets this value to provide an indication of the operational state of a scene or collection of scenes.
+    // The exact meaning depends on where you access the value.
+    // For more information, see ``ScenePhase``.
+    var scenePhase: ScenePhase {
+        get { self[ScenePhaseEntryKey.self] }
+        set { self[ScenePhaseEntryKey.self] = newValue }
+    }
 }
 
-extension EnvironmentValues {
-
-    /// The current phase of the scene.
-    /// 
-    /// The system sets this value to provide an indication of the operational state of a scene or collection of scenes. 
-    /// The exact meaning depends on where you access the value. 
-    /// For more information, see ``ScenePhase``.
-    public var scenePhase: ScenePhase {
-        get { self[ScenePhaseKey.self] }
-        set { self[ScenePhaseKey.self] = newValue }
-    }
+private struct ScenePhaseEntryKey: EnvironmentKey {
+    static var defaultValue: ScenePhase { .inactive }
 }

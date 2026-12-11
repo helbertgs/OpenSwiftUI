@@ -9,8 +9,7 @@
 import Swift
 
 /// A type indicating the prominence of a view hierarchy.
-public enum Prominence : String, Equatable, Hashable {
-
+public enum Prominence: String, Equatable, Hashable {
     // MARK: - Case(s).
 
     /// The standard prominence.

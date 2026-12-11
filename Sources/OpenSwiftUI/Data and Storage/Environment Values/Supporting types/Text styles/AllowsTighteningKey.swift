@@ -8,19 +8,19 @@
 
 import Foundation
 
-@frozen public struct AllowsTighteningKey : EnvironmentKey {
-    public static var defaultValue: Bool {
-        false
-    }
+@frozen public struct AllowsTighteningKey: EnvironmentKey {
+  public static var defaultValue: Bool {
+    false
+  }
 }
 
 extension EnvironmentValues {
 
-    /// A Boolean value that indicates whether inter-character spacing should tighten to fit the text into the available space.
-    ///
-    /// The default value is `false`.
-    public var allowsTightening: Bool {
-        get { self[AllowsTighteningKey.self] }
-        set { self[AllowsTighteningKey.self] = newValue }
-    }
+  /// A Boolean value that indicates whether inter-character spacing should tighten to fit the text into the available space.
+  ///
+  /// The default value is `false`.
+  public var allowsTightening: Bool {
+    get { self[AllowsTighteningKey.self] }
+    set { self[AllowsTighteningKey.self] = newValue }
+  }
 }

@@ -15,7 +15,6 @@ import OpenSpatial
 /// construct with ``AnyLayout``. If you don't need a conditional layout, use
 /// ``VStack`` instead.
 public struct VStackLayout: Equatable, Hashable, Sendable {
-
     /// The horizontal alignment of subviews.
     public let alignment: HorizontalAlignment
 
@@ -39,7 +38,6 @@ public struct VStackLayout: Equatable, Hashable, Sendable {
 }
 
 extension VStackLayout: Layout {
-
     /// Returns the size of the composite view, given a proposed size
     /// and the view's subviews.
     ///
@@ -108,7 +106,9 @@ extension VStackLayout: Layout {
     ///
     /// - Returns: A size that indicates how much space the container
     ///   needs to arrange its subviews.
-    public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> Size3D {
+    public func sizeThatFits(proposal: ProposedViewSize, subviews _: Subviews, cache _: inout ())
+        -> Size3D
+    {
         proposal.replacingUnspecifiedDimensions()
     }
 
@@ -207,9 +207,9 @@ extension VStackLayout: Layout {
     ///   - cache: Optional storage for calculated data that you can share among
     ///     the methods of your custom layout container. See
     ///     ``makeCache(subviews:)-23agy`` for details.
-    public func placeSubviews(in bounds: Rect3D, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-    }
+    public func placeSubviews(
+        in _: Rect3D, proposal _: ProposedViewSize, subviews _: Subviews, cache _: inout (),
+    ) {}
 }
 
-extension VStackLayout: _VariadicView_Root {
-}
+extension VStackLayout: _VariadicView_Root {}

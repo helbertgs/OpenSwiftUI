@@ -9,8 +9,7 @@
 import Swift
 
 /// A view's size and its alignment guides in its own coordinate space.
-@frozen public struct ViewDimensions : Equatable, Hashable {
-
+@frozen public struct ViewDimensions: Equatable, Hashable {
     // MARK: - Public Property(ies).
 
     /// The view's width.
@@ -22,18 +21,18 @@ import Swift
     // MARK: - Subscript(s).
 
     /// Gets the value of the given horizontal guide.
-    @inlinable public subscript(guide: HorizontalAlignment) -> Float { 0 }
+    @inlinable public subscript(_: HorizontalAlignment) -> Float { 0 }
 
     /// Gets the value of the given vertical guide.
-    @inlinable public subscript(guide: VerticalAlignment) -> Float { 0 }
+    @inlinable public subscript(_: VerticalAlignment) -> Float { 0 }
 
     /// Gets the explicit value of the given alignment guide in this view, or
     /// `nil` if no such value exists.
-    @inlinable public subscript(explicit guide: HorizontalAlignment) -> Float? { nil }
+    @inlinable public subscript(explicit _: HorizontalAlignment) -> Float? { nil }
 
     /// Gets the explicit value of the given alignment guide in this view, or
     /// `nil` if no such value exists.
-    @inlinable public subscript(explicit guide: VerticalAlignment) -> Float? { 0 }
+    @inlinable public subscript(explicit _: VerticalAlignment) -> Float? { 0 }
 
     // MARK: - Equatable.
 

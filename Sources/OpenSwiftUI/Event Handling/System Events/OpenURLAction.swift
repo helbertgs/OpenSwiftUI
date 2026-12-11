@@ -69,7 +69,6 @@ import Swift
 /// receives `true` when calling the action, because the
 /// handler always returns ``OpenURLAction/Result/handled``.
 public struct OpenURLAction {
-
     // MARK: - Property(ies).
 
     var handler: (URL) -> OpenURLAction.Result
@@ -95,10 +94,9 @@ public struct OpenURLAction {
     ///     })
     ///
     public struct Result {
-
         let actionResult: ActionResult
 
-        internal init(actionResult: ActionResult) {
+        init(actionResult: ActionResult) {
             self.actionResult = actionResult
         }
 
@@ -199,7 +197,7 @@ public struct OpenURLAction {
     /// in *The Swift Programming Language*.
     ///
     /// - Parameter url: The URL to open.
-    public func callAsFunction(_ url: URL) {
+    public func callAsFunction(_: URL) {
         fatalError()
     }
 
@@ -237,12 +235,12 @@ public struct OpenURLAction {
     ///     it can open the URL, but possibly before fully opening the URL.
     ///     The closure takes a Boolean value that indicates whether the
     ///     method can open the URL.
-    public func callAsFunction(_ url: URL, completion: @escaping (_ accepted: Bool) -> Void) {
+    public func callAsFunction(_: URL, completion _: @escaping (_ accepted: Bool) -> Void) {
         fatalError()
     }
 }
 
-extension OpenURLAction : Equatable {
+extension OpenURLAction: Equatable {
     public static func == (_ lhs: OpenURLAction, _ rhs: OpenURLAction) -> Bool {
         ObjectIdentifier(type(of: lhs.self)) == ObjectIdentifier(type(of: rhs.self))
     }

@@ -10,7 +10,6 @@ import Swift
 
 /// The configuration and content of a widget to display on the Home screen or in Notification Center.
 public protocol Widget {
-
     // MARK: - Associated Type(s).
 
     /// The type of configuration representing the content of the widget.
@@ -19,7 +18,7 @@ public protocol Widget {
     // MARK: - Property(ies).
 
     /// The content and behavior of the widget.
-    var body : Self.Body { get }
+    var body: Self.Body { get }
 
     // MARK: - Constructor(s).
 
@@ -32,13 +31,12 @@ public protocol Widget {
     static func main()
 }
 
-extension Widget {
-
+public extension Widget {
     /// Creates a widget using body as its content.
-    public init() {
+    init() {
         fatalError()
     }
 
     /// Initializes and runs the widget.
-    public static func main() { }
+    static func main() {}
 }

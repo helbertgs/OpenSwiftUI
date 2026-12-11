@@ -8,27 +8,27 @@
 
 import OpenSpatial
 
-struct DialogIconKey : EnvironmentKey {
-    static var defaultValue: Image? {
-        nil
-    }
+struct DialogIconKey: EnvironmentKey {
+  static var defaultValue: Image? {
+    nil
+  }
 
-    /// Returns a Boolean value indicating whether two values are equal.
-    ///
-    /// Equality is the inverse of inequality. For any values `a` and `b`,
-    /// `a == b` implies that `a != b` is `false`.
-    ///
-    /// - Parameters:
-    ///   - lhs: A value to compare.
-    ///   - rhs: Another value to compare.
-    static func _valuesEqual(_ lhs: Image?, _ rhs: Image?) -> Bool {
-        true
-    }
+  /// Returns a Boolean value indicating whether two values are equal.
+  ///
+  /// Equality is the inverse of inequality. For any values `a` and `b`,
+  /// `a == b` implies that `a != b` is `false`.
+  ///
+  /// - Parameters:
+  ///   - lhs: A value to compare.
+  ///   - rhs: Another value to compare.
+  static func _valuesEqual(_ lhs: Image?, _ rhs: Image?) -> Bool {
+    true
+  }
 }
 
 extension EnvironmentValues {
-    var dialogIcon: Image? {
-        get { self[DialogIconKey.self] }
-        set { self[DialogIconKey.self] = newValue }
-    }
+  var dialogIcon: Image? {
+    get { self[DialogIconKey.self] }
+    set { self[DialogIconKey.self] = newValue }
+  }
 }

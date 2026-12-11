@@ -8,10 +8,10 @@
 
 import OpenCombine
 
-extension ObservableObject {
-    
-    /// The key path to the observable object store in the environment.
-    static var environmentStore: WritableKeyPath<EnvironmentValues, Self> {
-        fatalError("Must be implemented by conforming type")
-    }
-}
+/// Re-exported so that `import OpenSwiftUI` is enough to declare an observable object.
+///
+/// Kept only while `ReexportAmbiguityTests` proves it does not clash with `import OpenCombine` (ADR 0002, Q-14).
+public typealias ObservableObject = OpenCombine.ObservableObject
+
+/// Re-exported with ``ObservableObject``.
+public typealias Published = OpenCombine.Published

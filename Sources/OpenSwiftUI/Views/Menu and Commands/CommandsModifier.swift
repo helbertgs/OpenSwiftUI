@@ -8,35 +8,29 @@
 
 import Swift
 
-public struct CommandsModifier<Value> : @MainActor SceneModifier where Value : Commands {
-
+public struct CommandsModifier<Value: Commands>: @MainActor SceneModifier {
     // MARK: - Type Alias.
 
     public typealias Body = Never
 
     // MARK: - Property(ies).
 
-    var value : Value
+    var value: Value
 
-    // MARK: - Constructor(s).
-
-    init(value: Value) {
-        self.value = value
-    }
-    
     // MARK: - Function(s).
-    
-    public func body(content: Content) -> Never {
+
+    public func body(content _: Content) -> Never {
         fatalError()
     }
 
     // MARK: - Static Function(s).
 
-    nonisolated public static func _makeScene(
+    public static func _makeScene(
         modifier: _GraphValue<CommandsModifier<Value>>,
         inputs: _SceneInputs,
-        body: (_Graph, _SceneInputs) -> _SceneOutputs
+        body: (_Graph, _SceneInputs) -> _SceneOutputs,
     ) -> _SceneOutputs {
-        fatalError()
+        // Declared but not applied yet: the scene passes through unchanged.
+        body(_Graph(modifier.projectedValue.graph), inputs)
     }
 }

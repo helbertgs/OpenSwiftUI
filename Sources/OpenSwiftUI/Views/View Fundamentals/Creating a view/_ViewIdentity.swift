@@ -16,7 +16,6 @@ import Foundation
 /// within the arena). Each node in the view
 /// tree has an identity composed of type plus structural position.
 public struct _ViewIdentity: Hashable, Sendable {
-    
     /// The object identity of the view type.
     public let type: ObjectIdentifier
 

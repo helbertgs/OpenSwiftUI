@@ -8,21 +8,19 @@
 
 import OpenSpatial
 
-extension GraphicsContext {
-
+public extension GraphicsContext {
     /// A color or pattern that you can use to outline or fill a path.
-    /// 
-    /// Use a shading instance to describe the color or pattern of a path that you outline with a method like ``stroke(_:with:style:)``, or of the interior of a region that you fill with the ``fill(_:with:style:)`` method. 
+    ///
+    /// Use a shading instance to describe the color or pattern of a path that you outline with a method like ``stroke(_:with:style:)``, or of the interior of a region that you fill with the ``fill(_:with:style:)`` method.
     /// Get a shading instance by calling one of the Shading structure’s factory methods. You can base shading on:
-    /// 
+    ///
     /// - A ``Color``.
     /// - A ``Gradient``.
     /// - Any type that conforms to ``ShapeStyle``.
     /// - An ``Image``.
     /// - What you’ve already drawn into the context.
     /// - A collection of other shading instances.
-    public struct Shading : Equatable, Hashable, Sendable {
-
+    struct Shading: Equatable, Hashable, Sendable {
         // MARK: - Creating a Shading
 
         let storage: Storage
@@ -34,7 +32,7 @@ extension GraphicsContext {
         // MARK: - Colors
 
         /// Returns a shading instance that fills with a color.
-        /// 
+        ///
         /// - Parameter color: A Color instance that defines the color of the shading.
         /// - Returns: A shading instance filled with a color.
         public static func color(_ color: Color) -> GraphicsContext.Shading {
@@ -42,7 +40,7 @@ extension GraphicsContext {
         }
 
         /// Returns a shading instance that fills with a color in the given color space.
-        /// 
+        ///
         /// - Parameters:
         ///   - colorSpace: The RGB color space used to define the color. The default is Color.RGBColorSpace.sRGB.
         ///   - red: The red component of the color.
@@ -62,7 +60,7 @@ extension GraphicsContext {
         }
 
         /// Returns a shading instance that fills with a monochrome color in the given color space.
-        /// 
+        ///
         /// - Parameters:
         ///   - colorSpace: The RGB color space used to define the color. The default is Color.RGBColorSpace.sRGB.
         ///   - white: The value to use for each of the red, green, and blue components of the color.
@@ -80,7 +78,7 @@ extension GraphicsContext {
         // MARK: - Gradients
 
         /// Returns a shading instance that fills a linear (axial) gradient.
-        /// 
+        ///
         /// The shading instance defines an axis from startPoint to endPoint in the current user space and maps colors from gradient to lines perpendicular to the axis.
         /// - Parameters:
         ///   - gradient: A Gradient instance that defines the colors of the gradient.
@@ -103,7 +101,7 @@ extension GraphicsContext {
         }
 
         /// Returns a shading instance that fills a radial gradient.
-        /// 
+        ///
         /// - Parameters:
         ///   - gradient: A Gradient instance that defines the colors of the gradient.
         ///   - center: The point in the current user space on which OpenSwiftUI centers the gradient.
@@ -128,7 +126,7 @@ extension GraphicsContext {
         }
 
         /// Returns a shading instance that fills a conic (angular) gradient.
-        /// 
+        ///
         /// - Parameters:
         ///   - gradient: A Gradient instance that defines the colors of the gradient.
         ///   - center: The point in the current user space on which OpenSwiftUI centers the gradient.
@@ -153,13 +151,13 @@ extension GraphicsContext {
         // MARK: - Other shape styles
 
         /// Returns a shading instance that fills with the given shape style.
-        /// 
-        /// Styles with geometry defined in a unit coordinate space map that space to the rectangle associated with the drawn object. 
-        /// You can adjust that using the ``in(_:)`` method. 
+        ///
+        /// Styles with geometry defined in a unit coordinate space map that space to the rectangle associated with the drawn object.
+        /// You can adjust that using the ``in(_:)`` method.
         /// The shape style might affect the blend mode and opacity of the drawn object.
         /// - Parameter style: A ``ShapeStyle`` instance to draw with.
         /// - Returns: A shading instance filled with a shape style.
-        public static func style<S>(_ style: S) -> GraphicsContext.Shading where S : ShapeStyle {
+        public static func style<S: ShapeStyle>(_ style: S) -> GraphicsContext.Shading {
             .init(storage: .style(AnyShapeStyle(style)))
         }
 
@@ -175,7 +173,7 @@ extension GraphicsContext {
         // MARK: - Images
 
         /// Returns a shading instance that tiles an image across the infinite plane.
-        /// 
+        ///
         /// - Parameters:
         ///   - image: An Image to use as fill.
         ///   - origin: The point in the current user space where OpenSwiftUI places the bottom left corner of the part of the image defined by sourceRect. The image repeats as needed.
@@ -194,8 +192,8 @@ extension GraphicsContext {
         // MARK: - Composite shading types
 
         /// Returns a multilevel shading instance constructed from an array of shading instances.
-        /// 
-        /// 
+        ///
+        ///
         /// - Parameter array: An array of shading instances. The array must contain at least one element.
         /// - Returns: A shading instance composed from the given instances.
         public static func palette(_ array: [GraphicsContext.Shading]) -> GraphicsContext.Shading {
@@ -211,7 +209,7 @@ extension GraphicsContext {
         // MARK: - Using a custom OpenGL shader
 
         /// Returns a shading instance that fills with the results of querying a shader for each pixel.
-        /// 
+        ///
         /// - Parameters:
         ///   - shader: The shader defining the filled colors.
         ///   - bounds: The rect used to define any bounds arguments of the shader.
@@ -223,7 +221,7 @@ extension GraphicsContext {
         // MARK: - Type Methods
 
         /// Returns a shading instance that fills with a mesh gradient.
-        /// 
+        ///
         /// - Parameter mesh: The mesh gradient defining the filled colors.
         /// - Returns: A shading that fills using the mesh gradient.
         public static func meshGradient(_ mesh: MeshGradient) -> GraphicsContext.Shading {
@@ -233,8 +231,7 @@ extension GraphicsContext {
 }
 
 extension GraphicsContext.Shading {
-
-    enum Storage : Equatable, Hashable, Sendable {
+    enum Storage: Equatable, Hashable, Sendable {
         case color(Color)
         case foreground
         case levels([GraphicsContext.Shading])
@@ -248,60 +245,72 @@ extension GraphicsContext.Shading {
 }
 
 extension GraphicsContext.Shading {
-
     /// Resolves the shading to the paint for a shape with the given bounds, in `environment`.
     ///
     /// - Parameter bounds: The bounds that unit-space styles (such as `LinearGradient`) map into.
-    func resolved(in bounds: Rect3D, environment: EnvironmentValues) -> GraphicsContext.ResolvedShading {
+    func resolved(in bounds: Rect3D, environment: EnvironmentValues)
+        -> GraphicsContext.ResolvedShading
+    {
         switch storage {
-            case .color(let color):
-                return .color(color.resolve(in: environment))
-            case .foreground:
-                return ForegroundStyle()._resolveShading(in: bounds, environment: environment)
-            case .style(let style):
-                return style._resolveShading(in: bounds, environment: environment)
-            case .levels(let levels):
-                return .levels(levels.map { $0.resolved(in: bounds, environment: environment) })
-            case .gradient(let gradient, let geometry, let options):
-                return .gradient(ResolvedGradient(gradient, options: options, in: environment), geometry, options)
-            case .shader(let shader, let rect):
-                return .shader(shader.resolve(in: environment), rect == .zero ? bounds : rect)
-            case .resolved(let resolved):
-                return resolved
-            case .tiledImage(let image, let origin, let rect, let scale):
-                return GraphicsContext.ResolvedShading.tiled(image, origin: origin, sourceRect: rect, scale: scale, environment: environment)
-            case .meshGradient:
-                // Mesh gradients are not supported yet.
-                return .color(Color.Resolved(colorSpace: .sRGBLinear, red: 0, green: 0, blue: 0, opacity: 0))
+        case let .color(color):
+            return .color(color.resolve(in: environment))
+        case .foreground:
+            return ForegroundStyle()._resolveShading(in: bounds, environment: environment)
+        case let .style(style):
+            return style._resolveShading(in: bounds, environment: environment)
+        case let .levels(levels):
+            return .levels(levels.map { $0.resolved(in: bounds, environment: environment) })
+        case let .gradient(gradient, geometry, options):
+            return .gradient(
+                ResolvedGradient(gradient, options: options, in: environment), geometry, options
+            )
+        case let .shader(shader, rect):
+            return .shader(shader.resolve(in: environment), rect == .zero ? bounds : rect)
+        case let .resolved(resolved):
+            return resolved
+        case let .tiledImage(image, origin, rect, scale):
+            return GraphicsContext.ResolvedShading.tiled(
+                image, origin: origin, sourceRect: rect, scale: scale, environment: environment
+            )
+        case .meshGradient:
+            // Mesh gradients are not supported yet.
+            return .color(Color.Resolved(colorSpace: .sRGBLinear, red: 0, green: 0, blue: 0, opacity: 0))
         }
     }
 
     /// Fixes everything that depends on the environment, and keeps what still depends on the bounds.
     func resolvingEnvironment(_ environment: EnvironmentValues) -> GraphicsContext.Shading {
         switch storage {
-            case .color(let color):
-                return .init(storage: .color(Color(color.resolve(in: environment))))
-            case .foreground:
-                return ForegroundStyle().resolve(in: environment).terminalShading(in: environment)
-            case .style(let style):
-                return style.terminalShading(in: environment)
-            case .levels(let levels):
-                return .init(storage: .levels(levels.map { $0.resolvingEnvironment(environment) }))
-            case .gradient(let gradient, let geometry, let options):
-                let resolved = GraphicsContext.ResolvedShading.gradient(ResolvedGradient(gradient, options: options, in: environment), geometry, options)
-                return .init(storage: .resolved(resolved))
-            case .tiledImage(let image, let origin, let rect, let scale):
-                return .init(storage: .resolved(GraphicsContext.ResolvedShading.tiled(image, origin: origin, sourceRect: rect, scale: scale, environment: environment)))
-            case .shader, .resolved, .meshGradient:
-                return self
+        case let .color(color):
+            return .init(storage: .color(Color(color.resolve(in: environment))))
+        case .foreground:
+            return ForegroundStyle().resolve(in: environment).terminalShading(in: environment)
+        case let .style(style):
+            return style.terminalShading(in: environment)
+        case let .levels(levels):
+            return .init(storage: .levels(levels.map { $0.resolvingEnvironment(environment) }))
+        case let .gradient(gradient, geometry, options):
+            let resolved = GraphicsContext.ResolvedShading.gradient(
+                ResolvedGradient(gradient, options: options, in: environment), geometry, options
+            )
+            return .init(storage: .resolved(resolved))
+        case let .tiledImage(image, origin, rect, scale):
+            return .init(
+                storage: .resolved(
+                    GraphicsContext.ResolvedShading.tiled(
+                        image, origin: origin, sourceRect: rect, scale: scale, environment: environment
+                    )
+                )
+            )
+        case .shader, .resolved, .meshGradient:
+            return self
         }
     }
 }
 
-extension AnyShapeStyle {
-
+private extension AnyShapeStyle {
     /// The shading whose style is the terminal style reached in `environment`.
-    fileprivate func terminalShading(in environment: EnvironmentValues) -> GraphicsContext.Shading {
+    func terminalShading(in environment: EnvironmentValues) -> GraphicsContext.Shading {
         guard let terminal = storage.terminalStyle(environment: environment, depth: 0) else {
             return .init(storage: .style(self))
         }

@@ -9,8 +9,8 @@
 import Foundation
 
 public protocol AccessibilityQuickActionStyle {
-    
     // MARK: - Getting built-in menu styles
+
     /// A presentation style that animates an outline around the view when the accessibility quick action is active.
     static var outline: AccessibilityQuickActionOutlineStyle { get }
 
@@ -18,14 +18,14 @@ public protocol AccessibilityQuickActionStyle {
     static var prompt: AccessibilityQuickActionPromptStyle { get }
 }
 
-extension AccessibilityQuickActionStyle {
-    public static var outline: AccessibilityQuickActionOutlineStyle {
+public extension AccessibilityQuickActionStyle {
+    static var outline: AccessibilityQuickActionOutlineStyle {
         .init()
     }
 }
 
-extension AccessibilityQuickActionStyle {
-    public static var prompt: AccessibilityQuickActionPromptStyle {
+public extension AccessibilityQuickActionStyle {
+    static var prompt: AccessibilityQuickActionPromptStyle {
         .init()
     }
 }

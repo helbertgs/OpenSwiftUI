@@ -8,5 +8,4 @@
 
 import Foundation
 
-protocol _ResolvedAppearance {
-}
+protocol _ResolvedAppearance {}

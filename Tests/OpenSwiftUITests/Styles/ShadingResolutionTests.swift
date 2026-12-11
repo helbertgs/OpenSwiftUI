@@ -7,8 +7,8 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor
 @Suite("ShadingResolution")
@@ -27,7 +27,7 @@ struct ShadingResolutionTests {
         #expect(Self.resolved(.color(.sRGBLinear, white: 0.5, opacity: 0.25)) == .color(Color(.sRGBLinear, white: 0.5, opacity: 0.25).resolve(in: Self.env)))
     }
 
-    @Test func styleAndForeground() {
+    @Test func `style and foreground`() {
         #expect(Self.resolved(.style(Color.blue)) == .color(Color.blue.resolve(in: Self.env)))
         #expect(Self.resolved(.foreground) == .color(Color.black.resolve(in: Self.env)))
         var env = EnvironmentValues()
@@ -36,28 +36,28 @@ struct ShadingResolutionTests {
         #expect(Self.resolved(.style(.foreground), environment: env) == .color(Color.green.resolve(in: env)))
     }
 
-    @Test func linearGradient() {
+    @Test func `linear gradient`() {
         let gradient = Gradient(colors: [.red, .blue])
         let shading = GraphicsContext.Shading.linearGradient(gradient, startPoint: Point3D(x: 0, y: 0), endPoint: Point3D(x: 10, y: 0), options: .mirror)
         #expect(Self.resolved(shading) == .gradient(ResolvedGradient(gradient, options: .mirror, in: Self.env), .axial(Point3D(x: 0, y: 0), Point3D(x: 10, y: 0)), .mirror))
     }
 
-    @Test func radialGradient() {
+    @Test func `radial gradient`() {
         let gradient = Gradient(colors: [.red, .blue])
         let shading = GraphicsContext.Shading.radialGradient(gradient, center: Point3D(x: 5, y: 5), startRadius: 1, endRadius: 9)
         #expect(Self.resolved(shading) == .gradient(ResolvedGradient(gradient, in: Self.env), .radial(Point3D(x: 5, y: 5), 1, 9), []))
     }
 
-    @Test func conicGradient() {
+    @Test func `conic gradient`() {
         let gradient = Gradient(colors: [.red, .blue])
         let shading = GraphicsContext.Shading.conicGradient(gradient, center: Point3D(x: 5, y: 5), angle: Angle2D(degrees: 45), options: .linearColor)
         let expected = GraphicsContext.ResolvedShading.gradient(ResolvedGradient(gradient, options: .linearColor, in: Self.env), .conic(Point3D(x: 5, y: 5), Angle2D(degrees: 45).radians), .linearColor)
         #expect(Self.resolved(shading) == expected)
-        guard case .gradient(let g, _, _) = Self.resolved(shading) else { return }
+        guard case let .gradient(g, _, _) = Self.resolved(shading) else { return }
         #expect(g.interpolatesInLinearLight)
     }
 
-    @Test func paletteBecomesLevels() {
+    @Test func `palette becomes levels`() {
         let palette = GraphicsContext.Shading.palette([.color(.red), .color(.green), .foreground])
         #expect(Self.resolved(palette) == .levels([
             .color(Color.red.resolve(in: Self.env)),
@@ -66,7 +66,7 @@ struct ShadingResolutionTests {
         ]))
     }
 
-    @Test func shaderUsesTheBoundsWhenNoneAreGiven() {
+    @Test func `shader uses the bounds when none are given`() {
         let shader = Shader(function: ShaderFunction(library: .default, name: "fx"), arguments: [.float(1)])
         #expect(Self.resolved(.shader(shader)) == .shader(shader.resolve(in: Self.env), Self.bounds))
         let own = Rect3D(x: 1, y: 2, width: 3, height: 4)
@@ -74,21 +74,21 @@ struct ShadingResolutionTests {
         #expect(Self.resolved(.style(shader)) == .shader(shader.resolve(in: Self.env), Self.bounds))
     }
 
-    @Test func swiftUIStyleGradientFactoriesFlowThroughStyle() {
+    @Test func `swift UI style gradient factories flow through style`() {
         let style = LinearGradient(colors: [.red, .blue], startPoint: .leading, endPoint: .trailing)
-        guard case .gradient(_, let geometry, _) = Self.resolved(.style(style)) else {
+        guard case let .gradient(_, geometry, _) = Self.resolved(.style(style)) else {
             Issue.record("expected a gradient")
             return
         }
         #expect(geometry == .axial(Point3D(x: 0, y: 25), Point3D(x: 100, y: 25)))
     }
 
-    @Test func alreadyResolvedShadingIsReturnedAsIs() {
+    @Test func `already resolved shading is returned as is`() {
         let fixed = GraphicsContext.ResolvedShading.color(Color.red.resolve(in: Self.env))
         #expect(Self.resolved(GraphicsContext.Shading(storage: .resolved(fixed))) == fixed)
     }
 
-    @Test func contextResolveFixesTheEnvironmentOnly() {
+    @Test func `context resolve fixes the environment only`() {
         var env = EnvironmentValues()
         env.foregroundStyle = AnyShapeStyle(Color.red)
         let context = GraphicsContext(storage: GraphicsContext.Storage(), environment: env, size: Size3D(width: 100, height: 50))
@@ -96,7 +96,7 @@ struct ShadingResolutionTests {
         // The resolved shading no longer needs the environment.
         #expect(resolved.resolved(in: Self.bounds, environment: EnvironmentValues()) == .color(Color.red.resolve(in: env)))
         let gradient = context.resolve(.style(LinearGradient(colors: [.red, .blue], startPoint: .top, endPoint: .bottom)))
-        guard case .gradient(_, let geometry, _) = gradient.resolved(in: Self.bounds, environment: EnvironmentValues()) else {
+        guard case let .gradient(_, geometry, _) = gradient.resolved(in: Self.bounds, environment: EnvironmentValues()) else {
             Issue.record("expected a gradient")
             return
         }

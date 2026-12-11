@@ -8,8 +8,7 @@
 
 import Swift
 
-public enum ControlActiveState : String, CaseIterable, Equatable, Hashable {
-
+public enum ControlActiveState: String, CaseIterable, Equatable, Hashable, Sendable {
     // MARK: - Case(s).
 
     case key
@@ -22,7 +21,7 @@ public enum ControlActiveState : String, CaseIterable, Equatable, Hashable {
     public typealias AllCases = [ControlActiveState]
 
     /// A collection of all values of this type.
-    public static var allCases: [ControlActiveState] { [ .key, .active, .inactive ] }
+    public static var allCases: [ControlActiveState] { [.key, .active, .inactive] }
 
     // MARK: - Equatable.
 

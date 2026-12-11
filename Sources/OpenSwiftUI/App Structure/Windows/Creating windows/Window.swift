@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 5, 2026.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 import OpenSpatial
@@ -114,8 +114,7 @@ import OpenSpatial
 /// main scene of your app. A window group provides multi-window functionality
 /// on platforms that support it, like iPadOS and Windows, and makes it easier
 /// to share code across platforms.
-public struct Window<Content> : Scene where Content : View {
-
+public struct Window<Content: View>: Scene {
     // MARK: - Checking characteristics.
 
     /// The content of the window.
@@ -136,7 +135,7 @@ public struct Window<Content> : Scene where Content : View {
     ///
     /// Swift infers the scene's ``OpenSwiftUI/Scene/Body-swift.associatedtype``
     /// associated type based on the contents of the `body` property.
-    public var body: Never { 
+    public var body: Never {
         fatalError("not implemented yet")
     }
 
@@ -175,8 +174,10 @@ public struct Window<Content> : Scene where Content : View {
     ///   - id: A unique string identifier that you can use to
     ///     open the window.
     ///   - content: The view content to display in the window.
-    public init(_ titleKey: LocalizedStringKey, id: String, @ContentBuilder  content: @escaping () -> Content) {
-        self.title = Text(titleKey)
+    public init(
+        _ titleKey: LocalizedStringKey, id: String, @ContentBuilder content: @escaping () -> Content,
+    ) {
+        title = Text(titleKey)
         self.id = id
         self.content = content()
     }
@@ -201,32 +202,27 @@ public struct Window<Content> : Scene where Content : View {
     // MARK: - Creating a window's representation in the OpenSwiftUI scene graph.
 
     /// Creates a window's representation in the OpenSwiftUI scene graph.
-    /// 
+    ///
     /// - Parameters:
-    ///   - scene: The window to create. 
+    ///   - scene: The window to create.
     ///   - inputs: The inputs for the scene.
     /// - Returns: The outputs for the scene.
-    public static func _makeScene(scene: _GraphValue<Window<Content>>, inputs: _SceneInputs) -> _SceneOutputs {
+    public static func _makeScene(scene: _GraphValue<Window<Content>>, inputs: _SceneInputs)
+        -> _SceneOutputs
+    {
         let graph = scene.projectedValue.graph
 
-        // `id` and `title` are projections of the window, so they follow the
-        // window attribute when the app's body is re-evaluated.
-        //
-        // The host is built once, from the content the window has now, and shows it in the environment the scene
-        // has now. The window itself is opened when the app runs.
-        let host = _HostingView(
-            rootView: scene.wrappedValue.content,
-            frame: Rect3D(origin: .zero, size: SceneWindowDriverDefaults.size),
-            environment: inputs.environment.wrappedValue
-        )
-        return .init(
-            id: scene[\.id].projectedValue,
-            title: graph.rule(name: "windowTitle") { Optional(scene.wrappedValue.title) },
-            position: graph.input(Point3D.zero),
-            size: graph.input(Size3D.zero),
-            environmentValues: inputs.environment,
-            preferenceValues: graph.input(PreferenceValues()),
-            host: host
-        )
+        // The entry is a value: it follows the window attribute and the environment, and it creates nothing. The platform
+        // asks `makeRoot` for the content when it opens the window.
+        let entries = graph.rule(name: "window.entries") { () -> [SceneEntry] in
+            let window = scene.wrappedValue
+            return [
+                SceneEntry.make(
+                    id: window.id, kind: .window, title: window.title, content: window.content,
+                    environment: inputs.environment.wrappedValue,
+                ),
+            ]
+        }
+        return _SceneOutputs(graph: graph, inputs: inputs, name: "window", entries: entries)
     }
 }

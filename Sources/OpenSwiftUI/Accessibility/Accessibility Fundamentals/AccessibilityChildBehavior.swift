@@ -10,7 +10,6 @@ import Foundation
 
 /// Defines the behavior for the child elements of the new parent element.
 public struct AccessibilityChildBehavior: Equatable, Hashable, Sendable {
-
     // MARK: - Getting behaviors
 
     /// Any child accessibility element’s properties are merged into the new accessibility element.
@@ -24,6 +23,5 @@ public struct AccessibilityChildBehavior: Equatable, Hashable, Sendable {
 
     // MARK: - Create a Behaviour
 
-    public init() { 
-    }
+    public init() {}
 }

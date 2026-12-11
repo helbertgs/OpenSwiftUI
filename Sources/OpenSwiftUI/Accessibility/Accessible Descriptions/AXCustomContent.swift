@@ -10,7 +10,6 @@ import Foundation
 
 /// Objects that define custom content and the timing of its output.
 public class AXCustomContent {
-
     // MARK: - Defining custom content
 
     /// A localized string that identifies the label for this content.
@@ -37,7 +36,6 @@ public class AXCustomContent {
 
     /// Objects that control the timing of content output.
     public enum Importance: BitwiseCopyable, Equatable, Hashable, Sendable {
-        
         // MARK: - Setting content importance
 
         /// Output the content to the user on demand.

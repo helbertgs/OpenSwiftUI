@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Dec 22, 2023.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -38,16 +38,15 @@ import Foundation
 /// ``WindowResizability/automatic``. With that strategy, ``Settings``
 /// windows use the ``WindowResizability/contentSize`` strategy, while
 /// all others use ``WindowResizability/contentMinSize``.
-/// 
+///
 public struct WindowResizability: Copyable, Equatable, Hashable, Sendable {
-    
     // MARK: - Property(ies).
-    
+
     /// The role of the window resizability.
     package let role: Role
 
     // MARK: - Static Property(ies).
-    
+
     /// The automatic window resizability.
     ///
     /// When you use automatic resizability, OpenSwiftUI applies a resizing
@@ -60,14 +59,14 @@ public struct WindowResizability: Copyable, Equatable, Hashable, Sendable {
     /// Automatic resizability is the default if you don't specify another
     /// value using the ``Scene/windowResizability(_:)`` scene modifier.
     public static let automatic: WindowResizability = .init(role: .automatic)
-    
+
     /// A window resizability that's derived from the window's content.
     ///
     /// Windows that use this resizability have:
     /// * A minimum size that matches the minimum size of the window's content.
     /// * A maximum size that matches the maximum size of the window's content.
     public static let contentSize: WindowResizability = .init(role: .contentSize)
-    
+
     /// A window resizability that's partially derived from the window's
     /// content.
     ///
@@ -75,28 +74,26 @@ public struct WindowResizability: Copyable, Equatable, Hashable, Sendable {
     /// * A minimum size that matches the minimum size of the window's content.
     /// * No maximum size.
     public static let contentMinSize: WindowResizability = .init(role: .contentMinSize)
-    
+
     // MARK: - Constructor(s).
-    
+
     /// Creates a window resizability with the given role.
-    /// 
+    ///
     /// - Parameter role: The role of the window resizability.
     package init(role: Role) {
         self.role = role
     }
 }
 
-extension WindowResizability {
-    
+package extension WindowResizability {
     /// The role of the window resizability.
-    package enum Role: Sendable {
-        
+    enum Role: Sendable {
         /// The automatic window resizability.
         case automatic
-        
+
         /// A window resizability that's derived from the window's content.
         case contentSize
-        
+
         /// A window resizability that's partially derived from the window's
         /// content.
         case contentMinSize

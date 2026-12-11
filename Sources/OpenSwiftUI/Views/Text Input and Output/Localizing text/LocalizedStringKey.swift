@@ -60,8 +60,11 @@ import Foundation
 /// The items in the list are all in English: New for Monday, Account update,
 /// and Server
 /// maintenance.](OpenSwiftUI-LocalizedStringKey-Today-List-Japanese.png)
-@frozen public struct LocalizedStringKey: Equatable, ExpressibleByExtendedGraphemeClusterLiteral, ExpressibleByStringInterpolation, ExpressibleByStringLiteral, ExpressibleByUnicodeScalarLiteral, Sendable {
-
+@frozen
+public struct LocalizedStringKey: Equatable, ExpressibleByExtendedGraphemeClusterLiteral,
+    ExpressibleByStringInterpolation, ExpressibleByStringLiteral, ExpressibleByUnicodeScalarLiteral,
+    Sendable
+{
     /// A type that represents an extended grapheme cluster literal.
     ///
     /// Valid types for `ExtendedGraphemeClusterLiteralType` are `Character`,

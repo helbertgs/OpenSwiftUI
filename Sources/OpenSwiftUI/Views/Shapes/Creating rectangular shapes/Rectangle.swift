@@ -10,8 +10,7 @@ import OpenSpatial
 
 /// A rectangular shape aligned inside the frame of the view containing it.
 @frozen
-public struct Rectangle : Shape {
-
+public struct Rectangle: Shape {
     /// Describes this shape as a path within a rectangular frame of reference.
     ///
     /// - Parameter rect: The frame of reference for describing this shape.
@@ -39,27 +38,24 @@ public struct Rectangle : Shape {
     }
 
     /// Creates a new rectangle shape.
-    @inlinable public init() {
-    }
+    @inlinable public init() {}
 
     /// The type defining the data to animate.
     public typealias AnimatableData = EmptyAnimatableData
 
-    /// The type of view representing the body of this view.
-    ///
-    /// When you create a custom view, Swift infers this type from your
-    /// implementation of the required ``View/body-swift.property`` property.
+    // The type of view representing the body of this view.
+    //
+    // When you create a custom view, Swift infers this type from your
+    // implementation of the required ``View/body-swift.property`` property.
 }
 
-extension Rectangle : InsettableShape {
-
+extension Rectangle: InsettableShape {
     /// Returns `self` inset by `amount`.
     public func inset(by amount: Double) -> some InsettableShape {
         _Inset(amount: amount)
     }
 
-    struct _Inset : InsettableShape {
-
+    struct _Inset: InsettableShape {
         var amount: Double
 
         init(amount: Double) {

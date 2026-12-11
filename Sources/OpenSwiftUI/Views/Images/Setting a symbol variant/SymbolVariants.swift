@@ -54,8 +54,7 @@
 /// symbol variant for items that appear in the `content` closure of the
 /// ``View/swipeActions(edge:allowsFullSwipe:content:)``
 /// method, or as the tab bar items of a ``TabView``.
-public struct SymbolVariants : Hashable, Sendable {
-
+public struct SymbolVariants: Hashable, Sendable {
     // MARK: - Checking Characteristics.
 
     /// The flags of the symbol variants.
@@ -67,7 +66,7 @@ public struct SymbolVariants : Hashable, Sendable {
     // MARK: - Creating a Symbol Variants.
 
     /// Creates a new symbol variants with the given flags and shape.
-    /// 
+    ///
     /// - Parameters:
     ///   - flags: The flags of the symbol variants.
     ///   - shape: The shape of the symbol variants.
@@ -191,8 +190,8 @@ public struct SymbolVariants : Hashable, Sendable {
     ///
     /// ![A screenshot of a label that shows a bolt in a filled circle
     /// beside the words Fill Circle.](SymbolVariants-circle-2)
-    public var circle: SymbolVariants { 
-        .init(flags: self.flags, shape: .circle) 
+    public var circle: SymbolVariants {
+        .init(flags: flags, shape: .circle)
     }
 
     /// A version of the variant that's encapsulated in a square.
@@ -205,8 +204,8 @@ public struct SymbolVariants : Hashable, Sendable {
     ///
     /// ![A screenshot of a label that shows a star in a filled square
     /// beside the words Fill Square.](SymbolVariants-square-2)
-    public var square: SymbolVariants { 
-        .init(flags: self.flags, shape: .square) 
+    public var square: SymbolVariants {
+        .init(flags: flags, shape: .square)
     }
 
     /// A version of the variant that's encapsulated in a rectangle.
@@ -219,8 +218,8 @@ public struct SymbolVariants : Hashable, Sendable {
     ///
     /// ![A screenshot of a label that shows a plus sign in a filled rectangle
     /// beside the words Fill Rectangle.](SymbolVariants-rectangle-2)
-    public var rectangle: SymbolVariants { 
-        .init(flags: self.flags, shape: .rectangle) 
+    public var rectangle: SymbolVariants {
+        .init(flags: flags, shape: .rectangle)
     }
 
     /// A variant that fills the symbol.
@@ -259,8 +258,8 @@ public struct SymbolVariants : Hashable, Sendable {
     ///
     /// ![A screenshot of a label that shows a flag in a filled circle
     /// beside the words Circle Fill.](SymbolVariants-fill-2)
-    public var fill: SymbolVariants { 
-        .init(flags: .fill, shape: self.shape) 
+    public var fill: SymbolVariants {
+        .init(flags: .fill, shape: shape)
     }
 
     /// A variant that draws a slash through the symbol.
@@ -300,8 +299,8 @@ public struct SymbolVariants : Hashable, Sendable {
     ///
     /// ![A screenshot of a label that shows a flag in a circle with a
     /// slash over it beside the words Circle Slash.](SymbolVariants-slash-2)
-    public var slash: SymbolVariants { 
-        .init(flags: .slash, shape: self.shape) 
+    public var slash: SymbolVariants {
+        .init(flags: .slash, shape: shape)
     }
 
     /// Returns a Boolean value that indicates whether the current variant
@@ -310,16 +309,14 @@ public struct SymbolVariants : Hashable, Sendable {
     /// - Parameter other: A variant to look for in this variant.
     /// - Returns: `true` if this variant contains `other`; otherwise,
     ///   `false`.
-    public func contains(_ other: SymbolVariants) -> Bool {
-        return false
+    public func contains(_: SymbolVariants) -> Bool {
+        false
     }
 }
 
 extension SymbolVariants {
-
     /// The flags of the symbol variants.
-    enum Flags : Int, Codable, Equatable, Hashable, Sendable {
-
+    enum Flags: Int, Codable, Equatable, Hashable, Sendable {
         /// The flag for the none variant.
         case none = 0
 
@@ -331,8 +328,7 @@ extension SymbolVariants {
     }
 
     /// The shape of the symbol variants.
-    enum Shape : String, Codable, Equatable, Hashable, Sendable {
-
+    enum Shape: String, Codable, Equatable, Hashable, Sendable {
         /// The shape for the circle variant.
         case circle
 

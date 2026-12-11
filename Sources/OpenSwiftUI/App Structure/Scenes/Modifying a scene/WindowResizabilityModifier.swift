@@ -9,30 +9,37 @@
 import Swift
 
 @frozen
-public struct WindowResizabilityModifier : @MainActor SceneModifier {
-
+public struct WindowResizabilityModifier: @MainActor SceneModifier {
     // MARK: - Property(ies).
-    
+
     public let resizability: WindowResizability
-    
+
     // MARK: - Constructor(s).
-    
+
     @inlinable
     public init(resizability: WindowResizability) {
         self.resizability = resizability
     }
-    
+
     // MARK: - Function(s).
-    
-    public func body(content: Content) -> some Scene {
+
+    public func body(content _: Content) -> some Scene {
         fatalError()
     }
 
     public static func _makeScene(
         modifier: _GraphValue<WindowResizabilityModifier>,
         inputs: _SceneInputs,
-        body: (_Graph, _SceneInputs) -> _SceneOutputs
+        body: (_Graph, _SceneInputs) -> _SceneOutputs,
     ) -> _SceneOutputs {
-        fatalError()
+        body(
+            _Graph(modifier.projectedValue.graph),
+            inputs.writingEnvironment(
+                of: modifier, name: "windowResizability",
+                mark: { _ in \EnvironmentValues.windowResizability },
+            ) { modifier, environment in
+                environment.windowResizability = modifier.resizability
+            },
+        )
     }
 }

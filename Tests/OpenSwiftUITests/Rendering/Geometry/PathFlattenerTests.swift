@@ -8,8 +8,8 @@
 
 import Foundation
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("PathFlattener")
 struct PathFlattenerTests {
@@ -18,7 +18,7 @@ struct PathFlattenerTests {
         var worst = 0.0
         for sample in samples {
             var best = Double.infinity
-            for i in 0..<(polyline.count - 1) {
+            for i in 0 ..< (polyline.count - 1) {
                 best = min(best, segmentDistance(sample, polyline[i], polyline[i + 1]))
             }
             worst = max(worst, best)
@@ -34,14 +34,14 @@ struct PathFlattenerTests {
     }
 
     static func quadSamples(_ s: Point3D, _ c: Point3D, _ e: Point3D, scale: Double) -> [Point3D] {
-        (0...2000).map { i in
+        (0 ... 2000).map { i in
             let t = Double(i) / 2000, u = 1 - t
             return Point3D(x: scale * (u * u * s.x + 2 * u * t * c.x + t * t * e.x), y: scale * (u * u * s.y + 2 * u * t * c.y + t * t * e.y))
         }
     }
 
     static func cubicSamples(_ s: Point3D, _ c1: Point3D, _ c2: Point3D, _ e: Point3D, scale: Double) -> [Point3D] {
-        (0...2000).map { i in
+        (0 ... 2000).map { i in
             let t = Double(i) / 2000, u = 1 - t
             let x = u * u * u * s.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * e.x
             let y = u * u * u * s.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * e.y
@@ -50,7 +50,7 @@ struct PathFlattenerTests {
     }
 
     @Test(arguments: [1.0, 4.0])
-    func quadraticStaysWithinTolerance(_ scale: Double) throws {
+    func `quadratic stays within tolerance`(_ scale: Double) throws {
         let s = Point3D(x: 0, y: 0), c = Point3D(x: 40, y: 80), e = Point3D(x: 80, y: 0)
         var path = Path()
         path.move(to: s)
@@ -63,7 +63,7 @@ struct PathFlattenerTests {
     }
 
     @Test(arguments: [1.0, 4.0])
-    func cubicStaysWithinTolerance(_ scale: Double) throws {
+    func `cubic stays within tolerance`(_ scale: Double) throws {
         let s = Point3D(x: 0, y: 0), c1 = Point3D(x: 0, y: 100), c2 = Point3D(x: 100, y: 100), e = Point3D(x: 100, y: 0)
         var path = Path()
         path.move(to: s)
@@ -74,14 +74,14 @@ struct PathFlattenerTests {
     }
 
     @Test(arguments: [1.0, 4.0])
-    func circleStaysWithinTolerance(_ scale: Double) throws {
+    func `circle stays within tolerance`(_ scale: Double) throws {
         let path = Path(ellipseIn: Rect3D(x: 0, y: 0, width: 60, height: 60))
         let polyline = try #require(PathFlattener.flatten(path, transform: .scale(x: scale, y: scale)).first)
         #expect(polyline.isClosed)
         let radius = 30 * scale
         var closed = polyline.points
         closed.append(closed[0])
-        for i in 0..<(closed.count - 1) {
+        for i in 0 ..< (closed.count - 1) {
             // Each chord midpoint may sit at most `tolerance` inside the circle.
             let mid = Point3D(x: (closed[i].x + closed[i + 1].x) / 2, y: (closed[i].y + closed[i + 1].y) / 2)
             let distance = hypot(mid.x - radius, mid.y - radius)
@@ -89,17 +89,17 @@ struct PathFlattenerTests {
         }
     }
 
-    @Test func arcStaysWithinTolerance() throws {
+    @Test func `arc stays within tolerance`() throws {
         var path = Path()
         path.addArc(center: Point3D(x: 50, y: 50), radius: 40, startAngle: .zero, endAngle: Angle2D(degrees: 200), clockwise: false)
         let polyline = try #require(PathFlattener.flatten(path, tolerance: 0.1).first).points
-        for i in 0..<(polyline.count - 1) {
+        for i in 0 ..< (polyline.count - 1) {
             let mid = Point3D(x: (polyline[i].x + polyline[i + 1].x) / 2, y: (polyline[i].y + polyline[i + 1].y) / 2)
             #expect(abs(hypot(mid.x - 50, mid.y - 50) - 40) <= 0.1 + 1e-6)
         }
     }
 
-    @Test func lineIsTwoPoints() throws {
+    @Test func `line is two points`() {
         var path = Path()
         path.move(to: Point3D(x: 1, y: 2))
         path.addLine(to: Point3D(x: 5, y: 6))
@@ -107,7 +107,7 @@ struct PathFlattenerTests {
         #expect(lines == [PathFlattener.Polyline(points: [Point3D(x: 1, y: 2), Point3D(x: 5, y: 6)], isClosed: false)])
     }
 
-    @Test func subpathsAndClosureArePreserved() {
+    @Test func `subpaths and closure are preserved`() {
         var path = Path(Rect3D(x: 0, y: 0, width: 10, height: 10))
         path.move(to: Point3D(x: 20, y: 20))
         path.addLine(to: Point3D(x: 30, y: 20))
@@ -117,13 +117,13 @@ struct PathFlattenerTests {
         #expect(!lines[1].isClosed && lines[1].points.count == 2)
     }
 
-    @Test func transformIsAppliedBeforeFlattening() throws {
+    @Test func `transform is applied before flattening`() throws {
         let path = Path(Rect3D(x: 1, y: 1, width: 2, height: 2))
         let lines = PathFlattener.flatten(path, transform: .translation(x: 10, y: 0))
         #expect(try #require(lines.first).points.first == Point3D(x: 11, y: 1))
     }
 
-    @Test func emptyPathHasNoPolylines() {
+    @Test func `empty path has no polylines`() {
         #expect(PathFlattener.flatten(Path()).isEmpty)
     }
 }

@@ -10,9 +10,8 @@
 import Foundation
 
 extension Text {
-
     /// A stretch of text with every attribute settled.
-    struct ResolvedRun : Equatable, Sendable {
+    struct ResolvedRun: Equatable, Sendable {
         var text: String
         var font: Font.Resolved
         /// The color set on the text, or `nil` to use the shading of the resolved text.
@@ -41,15 +40,15 @@ extension Text {
 
         mutating func apply(_ modifier: Text.Modifier) {
             switch modifier {
-            case .color(let color): self.color = color
-            case .font(let font): self.font = font
+            case let .color(color): self.color = color
+            case let .font(font): self.font = font
             case .italic: italic = true
-            case .weight(let weight): self.weight = weight
-            case .kerning(let value): kerning = value
-            case .tracking(let value): tracking = value
-            case .baseline(let value): baseline = value
+            case let .weight(weight): self.weight = weight
+            case let .kerning(value): kerning = value
+            case let .tracking(value): tracking = value
+            case let .baseline(value): baseline = value
             case .rounded: break
-            case .anyTextModifier(let modifier): apply(modifier)
+            case let .anyTextModifier(modifier): apply(modifier)
             }
         }
 
@@ -69,13 +68,15 @@ extension Text {
     /// The text without any styling, for the title and the accessibility label.
     func plainString(in environment: EnvironmentValues) -> String {
         switch storage {
-        case .verbatim(let value):
+        case let .verbatim(value):
             return value
-        case .anyTextStorage(let storage):
+        case let .anyTextStorage(storage):
             guard let localized = storage as? LocalizedTextStorage else { return "" }
             let key = localized.key.key
-            return (localized.bundle ?? .main).localizedString(forKey: key, value: key, table: localized.tableName)
-        case .concatenated(let lhs, let rhs):
+            return (localized.bundle ?? .main).localizedString(
+                forKey: key, value: key, table: localized.tableName,
+            )
+        case let .concatenated(lhs, rhs):
             return lhs.plainString(in: environment) + rhs.plainString(in: environment)
         case .none:
             return ""
@@ -97,10 +98,12 @@ extension Text {
         return runs
     }
 
-    private func collectRuns(inherited: Attributes, environment: EnvironmentValues, into runs: inout [ResolvedRun]) {
+    private func collectRuns(
+        inherited: Attributes, environment: EnvironmentValues, into runs: inout [ResolvedRun],
+    ) {
         var attributes = inherited
         for modifier in modifiers { attributes.apply(modifier) }
-        if case .concatenated(let lhs, let rhs) = storage {
+        if case let .concatenated(lhs, rhs) = storage {
             lhs.collectRuns(inherited: attributes, environment: environment, into: &runs)
             rhs.collectRuns(inherited: attributes, environment: environment, into: &runs)
             return
@@ -112,9 +115,13 @@ extension Text {
         if let bold = attributes.bold { font.isBold = bold }
         if let italic = attributes.italic { font.isItalic = italic }
         if let monospaced = attributes.monospaced { font.isMonospaced = monospaced }
-        runs.append(ResolvedRun(
-            text: string, font: font, color: attributes.color, kerning: attributes.kerning, tracking: attributes.tracking,
-            baselineOffset: attributes.baseline, underline: attributes.underline, strikethrough: attributes.strikethrough
-        ))
+        runs.append(
+            ResolvedRun(
+                text: string, font: font, color: attributes.color, kerning: attributes.kerning,
+                tracking: attributes.tracking,
+                baselineOffset: attributes.baseline, underline: attributes.underline,
+                strikethrough: attributes.strikethrough,
+            ),
+        )
     }
 }

@@ -9,7 +9,7 @@
 import OpenSpatial
 
 /// Where a modifier puts its content, relative to the modifier's own origin.
-struct ModifierPlacement : Equatable {
+struct ModifierPlacement: Equatable {
     var origin: Point3D
     var size: Size3D
     /// The proposal the modifier made to its content.
@@ -18,12 +18,12 @@ struct ModifierPlacement : Equatable {
 
 /// How a modifier measures and places its content (the same propose, size, place model as the containers).
 struct ModifierLayout {
-
     /// The size of the modified view for a proposal, given the content's layout.
     var sizeThatFits: (_ proposal: ProposedViewSize, _ content: LayoutComputer) -> Size3D
 
     /// Where the content goes inside a modifier that was given `size` after being proposed `proposal`.
-    var place: (_ size: Size3D, _ proposal: ProposedViewSize, _ content: LayoutComputer) -> ModifierPlacement
+    var place:
+        (_ size: Size3D, _ proposal: ProposedViewSize, _ content: LayoutComputer) -> ModifierPlacement
 
     /// The modifier does not change the layout: it is as big as its content, which gets the same proposal.
     static var passthrough: ModifierLayout {
@@ -31,27 +31,32 @@ struct ModifierLayout {
             sizeThatFits: { proposal, content in content.sizeThatFits(proposal) },
             place: { _, proposal, content in
                 ModifierPlacement(origin: .zero, size: content.sizeThatFits(proposal), proposal: proposal)
-            }
+            },
         )
     }
 }
 
 /// What a modifier knows when it draws.
 struct ModifierDrawing {
+    /// The identity of the modifier as a hit-test target.
+    var id = HitTestID(rawValue: 0)
     /// The bounds of the modified view, in root coordinates.
     var bounds: Rect3D
     var environment: EnvironmentValues
 }
 
 extension DisplayList {
-
     /// `list` wrapped in one effect item, or `list` itself when it is empty (there is nothing to affect).
     ///
     /// The item's frame is `frame` applied to the frame of the content.
-    static func wrapping(_ list: DisplayList, in effect: DisplayList.Effect, frame: (Rect3D) -> Rect3D = { $0 }) -> DisplayList {
+    static func wrapping(
+        _ list: DisplayList, in effect: DisplayList.Effect, frame: (Rect3D) -> Rect3D = { $0 },
+    ) -> DisplayList {
         guard !list.items.isEmpty else { return list }
         let content = GraphicsContext.frame(of: list)
-        return DisplayList(items: [DisplayList.Item(frame: frame(content), value: .effect(effect, list))])
+        return DisplayList(items: [
+            DisplayList.Item(frame: frame(content), value: .effect(effect, list)),
+        ])
     }
 
     /// `list` under a transform. The content is in root coordinates, so `transform` is applied to them directly.
@@ -62,7 +67,6 @@ extension DisplayList {
 
 @MainActor
 extension _ViewOutputs {
-
     /// Builds the outputs of a modifier that has one content view.
     ///
     /// ```
@@ -82,7 +86,9 @@ extension _ViewOutputs {
         inputs: _ViewInputs,
         body: (_Graph, _ViewInputs) -> _ViewOutputs,
         layout: @escaping (Modifier) -> ModifierLayout = { _ in .passthrough },
-        draw: @escaping (Modifier, ModifierDrawing, DisplayList) -> DisplayList = { _, _, list in list }
+        draw: @escaping (Modifier, ModifierDrawing, DisplayList) -> DisplayList = { _, _, list in list
+        },
+        hitTest: ((Modifier, ModifierDrawing, HitTestNode?) -> HitTestNode?)? = nil,
     ) -> _ViewOutputs {
         let graph = inputs.graph
         let modifierAttribute = modifier.attribute(in: graph)
@@ -91,16 +97,25 @@ extension _ViewOutputs {
         let spec = graph.rule(name: "\(name).layout") { layout(modifierAttribute.wrappedValue) }
         let placement: Attribute<ModifierPlacement> = graph.rule(name: "\(name).placement") {
             let content = contentComputer.value?.wrappedValue ?? LayoutComputer()
-            var placement = spec.wrappedValue.place(inputs.size.wrappedValue, inputs.proposal.wrappedValue, content)
+            var placement = spec.wrappedValue.place(
+                inputs.size.wrappedValue, inputs.proposal.wrappedValue, content,
+            )
             let origin = inputs.position.wrappedValue
-            placement.origin = Point3D(x: origin.x + placement.origin.x, y: origin.y + placement.origin.y, z: origin.z + placement.origin.z)
+            placement.origin = Point3D(
+                x: origin.x + placement.origin.x, y: origin.y + placement.origin.y,
+                z: origin.z + placement.origin.z,
+            )
             return placement
         }
 
         var contentInputs = inputs
-        contentInputs.position = graph.rule(name: "\(name).content.position") { placement.wrappedValue.origin }
+        contentInputs.position = graph.rule(name: "\(name).content.position") {
+            placement.wrappedValue.origin
+        }
         contentInputs.size = graph.rule(name: "\(name).content.size") { placement.wrappedValue.size }
-        contentInputs.proposal = graph.rule(name: "\(name).content.proposal") { placement.wrappedValue.proposal }
+        contentInputs.proposal = graph.rule(name: "\(name).content.proposal") {
+            placement.wrappedValue.proposal
+        }
         let content = body(_Graph(graph), contentInputs)
         contentComputer.value = content.layoutComputer
 
@@ -110,10 +125,27 @@ extension _ViewOutputs {
             return LayoutComputer { spec.sizeThatFits($0, content) }
         }
         let displayList: Attribute<DisplayList> = graph.rule(name: "\(name).displayList") {
-            let drawing = ModifierDrawing(bounds: inputs.bounds, environment: inputs.environment.wrappedValue)
-            return draw(modifierAttribute.wrappedValue, drawing, content.displayList?.wrappedValue ?? DisplayList())
+            let drawing = ModifierDrawing(
+                bounds: inputs.bounds, environment: inputs.environment.wrappedValue,
+            )
+            return draw(
+                modifierAttribute.wrappedValue, drawing, content.displayList?.wrappedValue ?? DisplayList(),
+            )
         }
-        return _ViewOutputs(layoutComputer: layoutComputer, preferences: content.preferences, displayList: displayList)
+        var hitTestTree = content.hitTestTree
+        if let hitTest {
+            hitTestTree = graph.rule(name: "\(name).hitTest") {
+                let drawing = ModifierDrawing(
+                    id: HitTestID(rawValue: Int(modifierAttribute.index)), bounds: inputs.bounds,
+                    environment: inputs.environment.wrappedValue,
+                )
+                return hitTest(modifierAttribute.wrappedValue, drawing, content.hitTestTree?.wrappedValue)
+            }
+        }
+        return _ViewOutputs(
+            layoutComputer: layoutComputer, preferences: content.preferences, displayList: displayList,
+            hitTestTree: hitTestTree,
+        )
     }
 
     /// Builds a secondary view (a background, an overlay or a mask) laid out in the bounds of the modified view.
@@ -123,7 +155,7 @@ extension _ViewOutputs {
         name: String,
         view: Attribute<Secondary>,
         alignment: Attribute<Alignment>,
-        inputs: _ViewInputs
+        inputs: _ViewInputs,
     ) -> _ViewOutputs {
         let graph = inputs.graph
         let computer = Forward<Attribute<LayoutComputer>>()
@@ -137,10 +169,10 @@ extension _ViewOutputs {
                 origin: Point3D(
                     x: origin.x + (size.width - own.width) * alignment.horizontal.fraction,
                     y: origin.y + (size.height - own.height) * alignment.vertical.fraction,
-                    z: origin.z
+                    z: origin.z,
                 ),
                 size: own,
-                proposal: proposal
+                proposal: proposal,
             )
         }
         var secondary = inputs

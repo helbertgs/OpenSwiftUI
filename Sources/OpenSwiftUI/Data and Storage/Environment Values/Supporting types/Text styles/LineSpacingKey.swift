@@ -8,19 +8,19 @@
 
 import Foundation
 
-@frozen public struct LineSpacingKey : EnvironmentKey {
-    public static var defaultValue: Double {
-        0
-    }
+@frozen public struct LineSpacingKey: EnvironmentKey {
+  public static var defaultValue: Double {
+    0
+  }
 }
 
 extension EnvironmentValues {
 
-    /// The distance in points between the bottom of one line fragment and the top of the next.
-    ///
-    /// This value is always nonnegative.
-    public var lineSpacing: Double {
-        get { self[LineSpacingKey.self] }
-        set { self[LineSpacingKey.self] = newValue }
-    }
+  /// The distance in points between the bottom of one line fragment and the top of the next.
+  ///
+  /// This value is always nonnegative.
+  public var lineSpacing: Double {
+    get { self[LineSpacingKey.self] }
+    set { self[LineSpacingKey.self] = newValue }
+  }
 }

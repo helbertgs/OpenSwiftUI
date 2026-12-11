@@ -9,8 +9,7 @@
 import Foundation
 
 /// A property wrapper type that can read and write a value that OpenSwiftUI updates as the focus of any active accessibility technology, such as VoiceOver, changes.
-@frozen public struct AccessibilityFocusState<Value> where Value : Hashable {
-
+@frozen public struct AccessibilityFocusState<Value: Hashable> {
     private var value: Value
 
     // MARK: - Creating a focus state

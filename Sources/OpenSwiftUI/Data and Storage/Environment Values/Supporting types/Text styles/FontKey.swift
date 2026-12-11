@@ -8,19 +8,19 @@
 
 import Foundation
 
-@frozen public struct FontKey : EnvironmentKey {
-    public static var defaultValue: Font? {
-        nil
-    }
+@frozen public struct FontKey: EnvironmentKey {
+  public static var defaultValue: Font? {
+    nil
+  }
 }
 
 extension EnvironmentValues {
 
-    /// The default font of this environment.
-    ///
-    /// The default value is `nil`.
-    public var font: Font? {
-        get { self[FontKey.self] }
-        set { self[FontKey.self] = newValue }
-    }
+  /// The default font of this environment.
+  ///
+  /// The default value is `nil`.
+  public var font: Font? {
+    get { self[FontKey.self] }
+    set { self[FontKey.self] = newValue }
+  }
 }

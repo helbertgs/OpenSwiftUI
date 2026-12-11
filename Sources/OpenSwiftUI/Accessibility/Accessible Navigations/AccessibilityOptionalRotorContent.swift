@@ -8,24 +8,26 @@
 
 import Foundation
 
-@frozen @MainActor @preconcurrency 
-public struct AccessibilityOptionalRotorContent<Content>: AccessibilityRotorContent where Content : AccessibilityRotorContent {
-  
+@frozen @MainActor @preconcurrency
+public struct AccessibilityOptionalRotorContent<Content: AccessibilityRotorContent>: AccessibilityRotorContent {
     public let content: Content?
-  
+
     @inlinable public init(_ content: Content?) {
         self.content = content
     }
-  
-    public var body: some AccessibilityRotorContent { 
-        fatalError() 
+
+    public var body: some AccessibilityRotorContent {
+        fatalError()
     }
-  
-    nonisolated public static func _makeEntries(content: _GraphValue<AccessibilityOptionalRotorContent<Content>>, inputs: _AccessibilityRotorEntryInputs) -> _AccessibilityRotorEntryOutputs {
+
+    public nonisolated static func _makeEntries(
+        content _: _GraphValue<AccessibilityOptionalRotorContent<Content>>,
+        inputs _: _AccessibilityRotorEntryInputs,
+    ) -> _AccessibilityRotorEntryOutputs {
         .init()
     }
 
-    nonisolated public static func _entryCount(inputs: _AccessibilityRotorEntryInputs) -> Int? {
+    public nonisolated static func _entryCount(inputs _: _AccessibilityRotorEntryInputs) -> Int? {
         0
     }
 }

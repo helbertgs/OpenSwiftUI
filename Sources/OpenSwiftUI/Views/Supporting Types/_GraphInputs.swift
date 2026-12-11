@@ -26,7 +26,7 @@ public struct _GraphInputs {
     let isDefaultStyleContext: Bool
     let isEnabled: Attribute<Bool>
     var isGlassEffectDeferred: Bool = false
-    let isHoverEffectEnabled: Attribute<Bool> 
+    let isHoverEffectEnabled: Attribute<Bool>
     var isInLazyContainer: Bool = false
     let isPresentingContextMenu: Attribute<Bool>
     let layoutDirection: Attribute<LayoutDirection>

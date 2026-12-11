@@ -6,19 +6,19 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-struct SceneLaunchBehaviorKey : EnvironmentKey {
-    static var defaultValue: SceneLaunchBehavior {
-        .automatic
-    }
+struct SceneLaunchBehaviorKey: EnvironmentKey {
+  static var defaultValue: SceneLaunchBehavior {
+    .automatic
+  }
 
-    static func _valuesEqual(_ lhs: SceneLaunchBehavior, _ rhs: SceneLaunchBehavior) -> Bool {
-        lhs.role == rhs.role
-    }
+  static func _valuesEqual(_ lhs: SceneLaunchBehavior, _ rhs: SceneLaunchBehavior) -> Bool {
+    lhs.role == rhs.role
+  }
 }
 
 extension EnvironmentValues {
-    var sceneLaunchBehavior: SceneLaunchBehavior {
-        get { self[SceneLaunchBehaviorKey.self] }
-        set { self[SceneLaunchBehaviorKey.self] = newValue }
-    }
+  var sceneLaunchBehavior: SceneLaunchBehavior {
+    get { self[SceneLaunchBehaviorKey.self] }
+    set { self[SceneLaunchBehaviorKey.self] = newValue }
+  }
 }

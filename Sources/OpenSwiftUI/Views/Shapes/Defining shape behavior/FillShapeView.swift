@@ -8,8 +8,7 @@
 
 /// A shape provider that fills its shape.
 @frozen
-public struct FillShapeView<Content, Style, Background> where Content : Shape, Style : ShapeStyle, Background : View {
-
+public struct FillShapeView<Content: Shape, Style: ShapeStyle, Background: View> {
     @usableFromInline
     typealias ViewType = ModifiedContent<_ShapeView<Content, Style>, _BackgroundModifier<Background>>
 
@@ -57,21 +56,21 @@ public struct FillShapeView<Content, Style, Background> where Content : Shape, S
             content: _ShapeView(
                 shape: shape,
                 style: style,
-                fillStyle: fillStyle
+                fillStyle: fillStyle,
             ),
             modifier: .init(
-                background: background
-            )
+                background: background,
+            ),
         )
     }
 }
 
-extension FillShapeView : ShapeView {
+extension FillShapeView: ShapeView {
     public typealias Body = Never
 
     public static func _makeView(
         view: _GraphValue<FillShapeView<Content, Style, Background>>,
-        inputs: _ViewInputs
+        inputs: _ViewInputs,
     ) -> _ViewOutputs {
         // `background` is not drawn yet: the public API always makes it an `EmptyView`.
         .makeShape(name: "FillShapeView", inputs: inputs) {
@@ -80,7 +79,7 @@ extension FillShapeView : ShapeView {
                 sizeThatFits: { value.shape.sizeThatFits($0) },
                 path: { value.shape.path(in: $0) },
                 style: value.style,
-                drawingStyle: .fill(value.fillStyle)
+                drawingStyle: .fill(value.fillStyle),
             )
         }
     }

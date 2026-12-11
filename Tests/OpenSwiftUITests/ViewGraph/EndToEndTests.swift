@@ -8,17 +8,16 @@
 
 import Foundation
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 /// The whole chain with the software backend: view, view graph, display list, pixels.
 ///
 /// The sample's `MyApp` lives in the executable target and cannot be imported, so `SampleApp` below repeats it.
 @MainActor @Suite("EndToEnd")
 struct EndToEndTests {
-
     /// The sample's scene, with the tiny test font so that the pixels do not depend on a system font.
-    private struct SampleApp : App {
+    private struct SampleApp: App {
         var body: some Scene {
             Window("OpenSwiftUI", id: "open-swiftui") {
                 Text("Hello, World!").font(.custom("tiny-test", size: 17))
@@ -29,7 +28,7 @@ struct EndToEndTests {
 
     /// Registers `tiny-test.ttf` under the name `tiny-test`.
     private func registerTinyFont() throws {
-        FontLibrary.shared.register(try FontFixtures.tinyFace(), as: "tiny-test")
+        try FontLibrary.shared.register(FontFixtures.tinyFace(), as: "tiny-test")
     }
 
     private func helloWorld() throws -> ImageRenderer<some View> {
@@ -44,15 +43,15 @@ struct EndToEndTests {
 
     // MARK: - Golden
 
-    @Test func helloWorldMatchesTheGolden() throws {
-        let image = try pixels(of: try helloWorld())
+    @Test func `hello world matches the golden`() throws {
+        let image = try pixels(of: helloWorld())
 
         #expect(image.width > 0 && image.height > 0)
         try GoldenImages.assertMatchesGolden("hello-world", pixels: image.pixels, width: image.width, height: image.height)
     }
 
     /// The tiny font only draws `A`, so the golden of "Hello, World!" has the right size but no ink. This text has.
-    @Test func inkedTextMatchesTheGoldenAndIsBlackOnClear() throws {
+    @Test func `inked text matches the golden and is black on clear`() throws {
         try registerTinyFont()
         let image = try pixels(of: ImageRenderer(content: Text("AA AA").font(.custom("tiny-test", size: 17))))
         try GoldenImages.assertMatchesGolden("hello-world-ink", pixels: image.pixels, width: image.width, height: image.height)
@@ -68,7 +67,7 @@ struct EndToEndTests {
         #expect(inked < image.width * image.height, "the background stays clear")
     }
 
-    @Test func theImageHasTheSizeOfTheText() throws {
+    @Test func `the image has the size of the text`() throws {
         let renderer = try helloWorld()
         let image = try pixels(of: renderer)
         let size = measure(Text("Hello, World!").font(.custom("tiny-test", size: 17)), .unspecified)
@@ -79,19 +78,19 @@ struct EndToEndTests {
 
     // MARK: - The sample
 
-    @Test func theSampleOpensA900By450WindowWithTheTextCentered() throws {
+    @Test func `the sample opens A 900 by 450 window with the text centered`() throws {
         try registerTinyFont()
-        let sceneGraph = AppSceneGraph(SampleApp())
-        let driver = FakeSceneWindowDriver()
-        sceneGraph.openWindows(using: driver, in: WindowLoopCoordinator(driver: NeverWaitingLoopDriver()))
+        let sceneGraph = AppGraph(SampleApp())
+        let rig = WindowManagerRig()
+        let window = try #require(rig.manager.launch(sceneGraph.outputs.entries.wrappedValue).first)
+        #expect(rig.system.titles[window.handle] == "OpenSwiftUI")
+        let geometry = rig.system.geometry(of: window.handle)
+        let windowSize = Size3D(width: Double(geometry.width), height: Double(geometry.height))
+        #expect(windowSize == Size3D(width: 900, height: 450))
 
-        let window = try #require(driver.windows.first)
-        #expect(window.title == "OpenSwiftUI")
-        #expect(window.size == Size3D(width: 900, height: 450))
-
-        let host = try #require(sceneGraph.outputs.host)
+        let host = try #require(sceneGraph.firstHost())
         #expect(host.viewGraph.rootView is Attribute<Text>)
-        host.viewGraph.setProposedSize(window.size)
+        host.viewGraph.setProposedSize(windowSize)
         host.viewGraph.updateOutputs(at: 0)
         let (list, _) = host.viewGraph.displayList()
 
@@ -104,10 +103,10 @@ struct EndToEndTests {
         #expect(abs(frame.size.width - size.width) < 1)
     }
 
-    @Test func resizingTheWindowKeepsTheTextCentered() throws {
+    @Test func `resizing the window keeps the text centered`() throws {
         try registerTinyFont()
-        let sceneGraph = AppSceneGraph(SampleApp())
-        let host = try #require(sceneGraph.outputs.host)
+        let sceneGraph = AppGraph(SampleApp())
+        let host = try #require(sceneGraph.firstHost())
         host.frame = Rect3D(x: 0, y: 0, width: 900, height: 450)
         host.viewGraph.updateOutputs(at: 0)
         let before = try #require(host.viewGraph.displayList().0.items.first).frame
@@ -121,7 +120,7 @@ struct EndToEndTests {
         #expect(before.size == after.size)
     }
 
-    @Test func theSampleWithTheDefaultFontDrawsBlackText() throws {
+    @Test func `the sample with the default font draws black text`() throws {
         guard FontLocator.systemFont() != nil else {
             try Test.cancel("No system font on this machine.")
             return

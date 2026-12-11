@@ -8,19 +8,19 @@
 
 import Foundation
 
-@frozen public struct LayoutDirectionKey : EnvironmentKey {
-    public static var defaultValue: LayoutDirection {
-        .leftToRight
-    }
+@frozen public struct LayoutDirectionKey: EnvironmentKey {
+  public static var defaultValue: LayoutDirection {
+    .leftToRight
+  }
 }
 
 extension EnvironmentValues {
 
-    /// The layout direction associated with the current environment.
-    ///
-    /// Use this value to determine or set whether the environment uses a left-to-right or right-to-left direction.
-    public var layoutDirection: LayoutDirection {
-        get { self[LayoutDirectionKey.self] }
-        set { self[LayoutDirectionKey.self] = newValue }
-    }
+  /// The layout direction associated with the current environment.
+  ///
+  /// Use this value to determine or set whether the environment uses a left-to-right or right-to-left direction.
+  public var layoutDirection: LayoutDirection {
+    get { self[LayoutDirectionKey.self] }
+    set { self[LayoutDirectionKey.self] = newValue }
+  }
 }

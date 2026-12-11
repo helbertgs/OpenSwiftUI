@@ -8,27 +8,27 @@
 
 import OpenSpatial
 
-public struct SceneWindowLevelKey : EnvironmentKey {
-    public static var defaultValue: WindowLevel {
-        .automatic
-    }
+struct SceneWindowLevelKey: EnvironmentKey {
+  public static var defaultValue: WindowLevel {
+    .automatic
+  }
 
-    /// Returns a Boolean value indicating whether two values are equal.
-    ///
-    /// Equality is the inverse of inequality. For any values `a` and `b`,
-    /// `a == b` implies that `a != b` is `false`.
-    ///
-    /// - Parameters:
-    ///   - lhs: A value to compare.
-    ///   - rhs: Another value to compare.
-    public static func _valuesEqual(_ lhs: WindowLevel, _ rhs: WindowLevel) -> Bool {
-        lhs == rhs
-    }
+  /// Returns a Boolean value indicating whether two values are equal.
+  ///
+  /// Equality is the inverse of inequality. For any values `a` and `b`,
+  /// `a == b` implies that `a != b` is `false`.
+  ///
+  /// - Parameters:
+  ///   - lhs: A value to compare.
+  ///   - rhs: Another value to compare.
+  public static func _valuesEqual(_ lhs: WindowLevel, _ rhs: WindowLevel) -> Bool {
+    lhs == rhs
+  }
 }
 
 extension EnvironmentValues {
-    var defaulScenetWindowLevel: WindowLevel {
-        get { self[SceneWindowLevelKey.self] }
-        set { self[SceneWindowLevelKey.self] = newValue }
-    }
+  var defaulScenetWindowLevel: WindowLevel {
+    get { self[SceneWindowLevelKey.self] }
+    set { self[SceneWindowLevelKey.self] = newValue }
+  }
 }

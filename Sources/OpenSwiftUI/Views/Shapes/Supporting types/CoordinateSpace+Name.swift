@@ -1,5 +1,5 @@
 //
-// CoordinateSpace+ID.swift
+// CoordinateSpace+Name.swift
 // OpenSwiftUI
 //
 // Created by Helbert Gomes on Oct 28, 2026.
@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 extension CoordinateSpace {
-    enum Name : Equatable, Hashable {
+    enum Name: Equatable, Hashable {
         case id(CoordinateSpace.ID)
         case name(AnyHashable)
     }

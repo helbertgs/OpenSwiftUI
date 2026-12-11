@@ -49,7 +49,7 @@ enum PixelComparison {
     ///
     /// - Parameter tolerance: The largest accepted channel difference, in 1/255 steps.
     static func compare(
-        _ a: [UInt8], _ b: [UInt8], width: Int, height: Int, tolerance: Int = 0
+        _ a: [UInt8], _ b: [UInt8], width: Int, height: Int, tolerance: Int = 0,
     ) -> PixelComparisonReport {
         var report = PixelComparisonReport()
         report.tolerance = tolerance
@@ -58,9 +58,9 @@ enum PixelComparison {
             report.sizeMismatch = true
             return report
         }
-        for pixel in 0..<(width * height) {
+        for pixel in 0 ..< (width * height) {
             var worst = 0
-            for channel in 0..<4 {
+            for channel in 0 ..< 4 {
                 let i = pixel * 4 + channel
                 worst = max(worst, abs(Int(a[i]) - Int(b[i])))
             }

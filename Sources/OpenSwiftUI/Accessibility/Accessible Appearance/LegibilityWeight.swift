@@ -11,8 +11,7 @@ import Swift
 /// The Accessibility Bold Text user setting options.
 ///
 /// The app can't override the user's choice.
-public enum LegibilityWeight : String, Equatable, Hashable {
-
+public enum LegibilityWeight: String, Equatable, Hashable {
     // MARK: - Case(s).
 
     /// Use regular font weight (no Accessibility Bold).

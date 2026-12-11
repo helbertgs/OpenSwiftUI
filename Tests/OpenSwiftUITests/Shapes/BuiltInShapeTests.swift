@@ -7,8 +7,8 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor @Suite("BuiltInShape")
 struct BuiltInShapeTests {
@@ -31,7 +31,7 @@ struct BuiltInShapeTests {
         Self.expect(Rectangle().inset(by: 5).inset(by: 3).path(in: Self.rect), 8, 8, 84, 34)
     }
 
-    @Test func roundedRectangle() {
+    @Test func `rounded rectangle`() {
         let shape = RoundedRectangle(cornerRadius: 10)
         Self.expect(shape.path(in: Self.rect), 0, 0, 100, 50)
         #expect(shape.path(in: Self.rect) == Path(roundedRect: Self.rect, cornerRadius: 10))
@@ -45,7 +45,7 @@ struct BuiltInShapeTests {
         #expect(sized == Path(roundedRect: Self.rect, cornerSize: Size3D(width: 20, height: 5)))
     }
 
-    @Test func circleIsCenteredWithTheShorterSideAsDiameter() {
+    @Test func `circle is centered with the shorter side as diameter`() {
         Self.expect(Circle().path(in: Self.rect), 25, 0, 50, 50)
         Self.expect(Circle().path(in: Rect3D(x: 10, y: 10, width: 20, height: 60)), 10, 30, 20, 20)
         Self.expect(Circle().inset(by: 5).path(in: Self.rect), 30, 5, 40, 40)
@@ -70,7 +70,7 @@ struct BuiltInShapeTests {
         #expect(Capsule(style: .circular).style == .circular)
     }
 
-    @Test func insetsKeepTheirLayoutBehavior() {
+    @Test func `insets keep their layout behavior`() {
         #expect(Rectangle().inset(by: 1).layoutDirectionBehavior == Rectangle().layoutDirectionBehavior)
         #expect(Capsule().inset(by: 1).layoutDirectionBehavior == Capsule().layoutDirectionBehavior)
     }

@@ -9,42 +9,32 @@
 import Foundation
 import OpenSpatial
 
-public struct WindowDefaultsSizeModifier : @MainActor SceneModifier {
-    
+struct WindowDefaultsSizeModifier: @MainActor SceneModifier {
     // MARK: - Property(ies).
-    
-    public let width: Double
-    public let height: Double
-    
-    // MARK: - Constructor(s).
-    
-    public init(width: Double, height: Double) {
-        self.width = width
-        self.height = height
-    }
-    
+
+    let width: Double
+    let height: Double
+
     // MARK: - Function(s).
-    
-    public func body(content: Content) -> Never {
+
+    func body(content _: Content) -> Never {
         fatalError()
     }
-    
+
     // MARK: - Static Function(s).
-    
-    public static func _makeScene(
+
+    static func _makeScene(
         modifier: _GraphValue<WindowDefaultsSizeModifier>,
         inputs: _SceneInputs,
-        body: (_Graph, _SceneInputs) -> _SceneOutputs
+        body: (_Graph, _SceneInputs) -> _SceneOutputs,
     ) -> _SceneOutputs {
-        let graph = modifier.projectedValue.graph
-        var outputs = body(_Graph(graph), inputs)
-
-        // Read the modifier inside the rule so the size depends on it.
-        outputs.size = graph.rule(name: "windowDefaultSize") {
-            let defaults = modifier.wrappedValue
-            return Size3D(width: defaults.width, height: defaults.height)
-        }
-
-        return outputs
+        body(
+            _Graph(modifier.projectedValue.graph),
+            inputs.writingEnvironment(
+                of: modifier, name: "windowDefaultSize", mark: { _ in \EnvironmentValues.windowDefaultSize },
+            ) { modifier, environment in
+                environment.windowDefaultSize = Size3D(width: modifier.width, height: modifier.height)
+            },
+        )
     }
 }

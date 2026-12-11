@@ -9,14 +9,12 @@
 import Foundation
 
 extension Image {
-
     /// A provider that specifies the name of the image.
     class NamedImageProvider: @unchecked Sendable {
-
         /// The name of the image.
         let name: String
 
-        /// 
+        ///
         /// The value of the image.
         let value: Double?
 
@@ -30,14 +28,17 @@ extension Image {
         let decorative: Bool
 
         /// Initializes a new named image provider.
-        /// 
+        ///
         /// - Parameters:
         ///   - name: The name of the image.
         ///   - value: The value of the image.
         ///   - label: The label of the image.
         ///   - location: The location of the image.
         ///   - decorative: A Boolean value that specifies whether the image is decorative.
-        init(name: String, value: Double? = nil, label: Text? = nil, location: Location, decorative: Bool = false) {
+        init(
+            name: String, value: Double? = nil, label: Text? = nil, location: Location,
+            decorative: Bool = false,
+        ) {
             self.name = name
             self.value = value
             self.label = label

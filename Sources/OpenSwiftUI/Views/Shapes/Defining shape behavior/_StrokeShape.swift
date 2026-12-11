@@ -1,5 +1,5 @@
 //
-// _StrokedShape.swift
+// _StrokeShape.swift
 // OpenSwiftUI
 //
 // Created by Helbert Gomes on Jul 23, 2026.
@@ -9,13 +9,11 @@
 import OpenSpatial
 
 @frozen
-public struct _StrokedShape<S> : Shape where S : Shape {
-
+public struct _StrokedShape<S: Shape>: Shape {
     public var shape: S
     public var style: StrokeStyle
 
     // MARK: - Creating a StrokedShape
-
 
     @inlinable
     public init(shape: S, style: StrokeStyle) {
@@ -69,5 +67,4 @@ public struct _StrokedShape<S> : Shape where S : Shape {
     public var layoutDirectionBehavior: LayoutDirectionBehavior {
         shape.layoutDirectionBehavior
     }
-
 }

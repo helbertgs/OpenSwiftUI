@@ -8,8 +8,8 @@
 
 import OpenCombine
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 /// Counts the `objectWillChange` events of a renderer.
 @MainActor
@@ -17,7 +17,7 @@ final class ChangeCounter {
     private(set) var count = 0
     private var subscription: AnyCancellable?
 
-    init<Content: View>(_ renderer: ImageRenderer<Content>) {
+    init(_ renderer: ImageRenderer<some View>) {
         subscription = renderer.objectWillChange.sink { [unowned self] in count += 1 }
     }
 }
@@ -28,8 +28,7 @@ private let pureBlue = Color(.sRGB, red: 0, green: 0, blue: 1)
 
 @MainActor @Suite("ImageRenderer")
 struct ImageRendererTests {
-
-    private func pixels<Content: View>(_ renderer: ImageRenderer<Content>) throws -> GraphicsImage {
+    private func pixels(_ renderer: ImageRenderer<some View>) throws -> GraphicsImage {
         let image = try #require(renderer.image)
         return try #require(image.resolve(in: EnvironmentValues())?.image)
     }
@@ -38,7 +37,7 @@ struct ImageRendererTests {
 
     // MARK: - Rasterizing
 
-    @Test func aFramedColorGivesRedPixelsAtScaleTwo() throws {
+    @Test func `a framed color gives red pixels at scale two`() throws {
         let renderer = ImageRenderer(content: pureRed.frame(width: 4, height: 4))
         renderer.scale = 2
 
@@ -46,14 +45,14 @@ struct ImageRendererTests {
 
         #expect(image.width == 8 && image.height == 8)
         #expect(image.scale == 2)
-        for y in 0..<8 {
-            for x in 0..<8 {
+        for y in 0 ..< 8 {
+            for x in 0 ..< 8 {
                 #expect(image.pixel(x: x, y: y) == red())
             }
         }
     }
 
-    @Test func theLiteralExampleGivesAUniformEightByEightImage() throws {
+    @Test func `the literal example gives A uniform eight by eight image`() throws {
         let renderer = ImageRenderer(content: Color.red.frame(width: 4, height: 4))
         renderer.scale = 2
 
@@ -62,15 +61,15 @@ struct ImageRendererTests {
         #expect(image.width == 8 && image.height == 8)
         let first = image.pixel(x: 0, y: 0)
         #expect(first?.alpha == 255 && first?.red ?? 0 > 200)
-        #expect((0..<8).allSatisfy { y in (0..<8).allSatisfy { x in image.pixel(x: x, y: y) == first } })
+        #expect((0 ..< 8).allSatisfy { y in (0 ..< 8).allSatisfy { x in image.pixel(x: x, y: y) == first } })
     }
 
-    @Test func theDefaultScaleIsOne() throws {
+    @Test func `the default scale is one`() throws {
         let image = try pixels(ImageRenderer(content: pureRed.frame(width: 4, height: 3)))
         #expect(image.width == 4 && image.height == 3)
     }
 
-    @Test func anOpaqueRendererFillsWithBlackBehindTransparentContent() throws {
+    @Test func `an opaque renderer fills with black behind transparent content`() throws {
         let renderer = ImageRenderer(content: pureRed.frame(width: 2, height: 2).padding(1))
         let clear = try pixels(renderer)
         #expect(clear.pixel(x: 0, y: 0)?.alpha == 0)
@@ -82,7 +81,7 @@ struct ImageRendererTests {
         #expect(opaque.isOpaque)
     }
 
-    @Test func theProposedSizeIsGivenToTheContent() throws {
+    @Test func `the proposed size is given to the content`() throws {
         let renderer = ImageRenderer(content: pureRed)
         // A color is 10 x 10 when nothing is proposed, and takes what it is offered otherwise.
         #expect(try pixels(renderer).width == 10)
@@ -91,7 +90,7 @@ struct ImageRendererTests {
         #expect(image.width == 6 && image.height == 3)
     }
 
-    @Test func eachReadRasterizesAgain() throws {
+    @Test func `each read rasterizes again`() throws {
         let renderer = ImageRenderer(content: pureRed.frame(width: 2, height: 2))
         let first = try pixels(renderer)
         let second = try pixels(renderer)
@@ -99,12 +98,12 @@ struct ImageRendererTests {
         #expect(first.pixels == second.pixels)
     }
 
-    @Test func aViewWithNoSizeGivesNoImage() {
+    @Test func `a view with no size gives no image`() {
         #expect(ImageRenderer(content: EmptyView()).image == nil)
         #expect(ImageRenderer(content: pureRed.frame(width: 0, height: 4)).image == nil)
     }
 
-    @Test func changingTheContentChangesTheImage() throws {
+    @Test func `changing the content changes the image`() throws {
         let renderer = ImageRenderer(content: pureRed.frame(width: 2, height: 2))
         #expect(try pixels(renderer).pixel(x: 0, y: 0) == red())
 
@@ -117,7 +116,7 @@ struct ImageRendererTests {
 
     // MARK: - objectWillChange
 
-    @Test func settingTheScaleSendsObjectWillChangeOnce() {
+    @Test func `setting the scale sends object will change once`() {
         let renderer = ImageRenderer(content: pureRed.frame(width: 4, height: 4))
         let counter = ChangeCounter(renderer)
 
@@ -126,7 +125,7 @@ struct ImageRendererTests {
         #expect(counter.count == 1)
     }
 
-    @Test func eachPropertySendsOncePerChange() {
+    @Test func `each property sends once per change`() {
         let renderer = ImageRenderer(content: pureRed.frame(width: 4, height: 4))
         let counter = ChangeCounter(renderer)
 
@@ -140,7 +139,7 @@ struct ImageRendererTests {
         #expect(counter.count == 4)
     }
 
-    @Test func settingTheSameValueSendsNothing() {
+    @Test func `setting the same value sends nothing`() {
         let renderer = ImageRenderer(content: pureRed.frame(width: 4, height: 4))
         let counter = ChangeCounter(renderer)
 
@@ -150,7 +149,7 @@ struct ImageRendererTests {
         #expect(counter.count == 0)
     }
 
-    @Test func readingTheImageDoesNotSendObjectWillChange() throws {
+    @Test func `reading the image does not send object will change`() throws {
         let renderer = ImageRenderer(content: pureRed.frame(width: 4, height: 4))
         let counter = ChangeCounter(renderer)
 
@@ -160,7 +159,7 @@ struct ImageRendererTests {
         #expect(counter.count == 0)
     }
 
-    @Test func invalidatingTheContentGraphSendsObjectWillChangeOnce() throws {
+    @Test func `invalidating the content graph sends object will change once`() throws {
         let renderer = ImageRenderer(content: pureRed.frame(width: 4, height: 4))
         _ = try pixels(renderer)
         let counter = ChangeCounter(renderer)
@@ -176,7 +175,7 @@ struct ImageRendererTests {
         #expect(counter.count == 2)
     }
 
-    @Test func theRendererOwnsAHostWithTheGraph() throws {
+    @Test func `the renderer owns A host with the graph`() throws {
         let renderer = ImageRenderer(content: pureRed.frame(width: 4, height: 4))
         _ = try pixels(renderer)
 
@@ -185,7 +184,7 @@ struct ImageRendererTests {
 
     // MARK: - render(rasterizationScale:renderer:)
 
-    @Test func theClosureReceivesTheSizeOfTheView() {
+    @Test func `the closure receives the size of the view`() {
         let renderer = ImageRenderer(content: pureRed.frame(width: 30, height: 20))
         var received: Size3D?
 
@@ -194,7 +193,7 @@ struct ImageRendererTests {
         #expect(received == Size3D(width: 30, height: 20))
     }
 
-    @Test func theRecordedListIsTheDisplayListInALayer() throws {
+    @Test func `the recorded list is the display list in A layer`() throws {
         let view = ZStack {
             pureRed.frame(width: 30, height: 20)
             Circle().frame(width: 10, height: 10)
@@ -209,7 +208,7 @@ struct ImageRendererTests {
         let expected = displayList(of: view, size: Size3D(width: 30, height: 20))
         let list = try #require(recorded)
         #expect(list.items.count == 1)
-        guard case .effect(.identity, let layer) = list.items[0].value else {
+        guard case let .effect(.identity, layer) = list.items[0].value else {
             Issue.record("expected the view's list wrapped in a layer")
             return
         }
@@ -217,7 +216,7 @@ struct ImageRendererTests {
         #expect(list.items[0].frame == Rect3D(x: 0, y: 0, width: 30, height: 20))
     }
 
-    @Test func theContentStaysVector() throws {
+    @Test func `the content stays vector`() throws {
         let renderer = ImageRenderer(content: Circle().frame(width: 10, height: 10))
         var recorded: DisplayList?
 
@@ -229,7 +228,7 @@ struct ImageRendererTests {
         #expect(shapes.count == 1)
     }
 
-    @Test func theContextEffectsWrapTheLayer() throws {
+    @Test func `the context effects wrap the layer`() throws {
         let renderer = ImageRenderer(content: pureRed.frame(width: 10, height: 10))
         var recorded: DisplayList?
 
@@ -240,14 +239,14 @@ struct ImageRendererTests {
             }
         }
 
-        guard case .effect(.opacity(0.5), let inner) = try #require(recorded).items[0].value else {
+        guard case let .effect(.opacity(0.5), inner) = try #require(recorded).items[0].value else {
             Issue.record("expected the layer under the context's opacity")
             return
         }
         #expect(inner.items.count == 1)
     }
 
-    @Test func aViewWithNoSizeCallsTheClosureWithAZeroSize() {
+    @Test func `a view with no size calls the closure with A zero size`() {
         let renderer = ImageRenderer(content: EmptyView())
         var received: Size3D?
         var recorded: DisplayList?
@@ -261,7 +260,7 @@ struct ImageRendererTests {
         #expect(recorded?.items.isEmpty == true)
     }
 
-    @Test func theRasterizationScaleIsIgnored() {
+    @Test func `the rasterization scale is ignored`() {
         let renderer = ImageRenderer(content: pureRed.frame(width: 10, height: 10))
         var sizes: [Size3D] = []
 

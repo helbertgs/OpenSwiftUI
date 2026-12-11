@@ -7,12 +7,12 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("PathBuilder")
 struct PathBuilderTests {
-    @Test func rectangleStartsAtMinCornerAndGoesClockwiseOnYDown() {
+    @Test func `rectangle starts at min corner and goes clockwise on Y down`() {
         let path = Path(Rect3D(x: 10, y: 20, width: 30, height: 40))
         #expect(path.elements == [
             .move(to: Point3D(x: 10, y: 20)),
@@ -23,7 +23,7 @@ struct PathBuilderTests {
         ])
     }
 
-    @Test func negativeRectangleIsStandardized() {
+    @Test func `negative rectangle is standardized`() {
         let negative = Rect3D(origin: Point3D(x: 40, y: 30), size: Size3D(width: -24, height: -18))
         #expect(Path(negative) == Path(negative.standardized))
         var viaAdd = Path()
@@ -34,7 +34,7 @@ struct PathBuilderTests {
         #expect(Path(ellipseIn: negative) == Path(ellipseIn: negative.standardized))
     }
 
-    @Test func closeSubpathMovesCurrentPointToTheSubpathStart() {
+    @Test func `close subpath moves current point to the subpath start`() {
         var path = Path()
         path.move(to: Point3D(x: 5, y: 5))
         path.addLine(to: Point3D(x: 10, y: 5))
@@ -46,7 +46,7 @@ struct PathBuilderTests {
         #expect(path.elements.count == 4)
     }
 
-    @Test func lineWithoutMoveStartsASubpath() {
+    @Test func `line without move starts A subpath`() {
         var path = Path()
         path.addLine(to: Point3D(x: 3, y: 4))
         #expect(path.elements == [.move(to: Point3D(x: 3, y: 4))])
@@ -54,7 +54,7 @@ struct PathBuilderTests {
         #expect(path.elements.last == .line(to: Point3D(x: 6, y: 8)))
     }
 
-    @Test func drawingAfterCloseStartsFromTheClosedSubpathStart() {
+    @Test func `drawing after close starts from the closed subpath start`() {
         var path = Path(Rect3D(x: 0, y: 0, width: 10, height: 10))
         path.addLine(to: Point3D(x: 20, y: 20))
         let elements = path.elements
@@ -62,14 +62,14 @@ struct PathBuilderTests {
         #expect(elements[6] == .line(to: Point3D(x: 20, y: 20)))
     }
 
-    @Test func consecutiveMovesCollapse() {
+    @Test func `consecutive moves collapse`() {
         var path = Path()
         path.move(to: Point3D(x: 1, y: 1))
         path.move(to: Point3D(x: 2, y: 2))
         #expect(path.elements == [.move(to: Point3D(x: 2, y: 2))])
     }
 
-    @Test func addLinesAndTransforms() {
+    @Test func `add lines and transforms`() {
         var path = Path()
         path.addLines([Point3D(x: 0, y: 0), Point3D(x: 1, y: 0), Point3D(x: 1, y: 1)], transform: .translation(x: 10, y: 10))
         #expect(path.elements == [
@@ -80,14 +80,14 @@ struct PathBuilderTests {
         #expect(rect.boundingRect == Rect3D(x: 0, y: 0, width: 4, height: 6))
     }
 
-    @Test func addPathAppendsWithTransform() {
+    @Test func `add path appends with transform`() {
         var path = Path(Rect3D(x: 0, y: 0, width: 1, height: 1))
         path.addPath(Path(Rect3D(x: 0, y: 0, width: 1, height: 1)), transform: .translation(x: 5, y: 0))
         #expect(path.boundingRect == Rect3D(x: 0, y: 0, width: 6, height: 1))
         #expect(path.elements.count == 10)
     }
 
-    @Test func curvesWithoutCurrentPointStartASubpath() {
+    @Test func `curves without current point start A subpath`() {
         var path = Path()
         path.addQuadCurve(to: Point3D(x: 4, y: 0), control: Point3D(x: 2, y: 2))
         #expect(path.elements.first == .move(to: Point3D(x: 2, y: 2)))

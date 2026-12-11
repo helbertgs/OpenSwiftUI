@@ -9,8 +9,7 @@
 import Foundation
 
 /// An image resource.
-public struct ImageResource : Hashable, Sendable {
-
+public struct ImageResource: Hashable, Sendable {
     // MARK: - Checking Characteristics.
 
     /// The name of the image resource.

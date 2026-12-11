@@ -8,5 +8,4 @@
 
 import Foundation
 
-public struct _AccessibilityRotorEntryOutputs {
-}
+public struct _AccessibilityRotorEntryOutputs {}

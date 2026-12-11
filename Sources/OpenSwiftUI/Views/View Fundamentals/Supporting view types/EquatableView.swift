@@ -10,9 +10,8 @@ import Foundation
 
 /// A view type that compares itself against its previous value and prevents its
 /// child updating if its new value is the same as its old value.
-@frozen 
-public struct EquatableView<Content>: View where Content: Equatable, Content: View {
-
+@frozen
+public struct EquatableView<Content: Equatable & View>: View {
     // MARK: - Type Alias.
 
     /// The type of view representing the body of this view.
@@ -35,7 +34,9 @@ public struct EquatableView<Content>: View where Content: Equatable, Content: Vi
 
     // MARK: - View Protocol
 
-    public static func _makeView(view: _GraphValue<EquatableView<Content>>, inputs: _ViewInputs) -> _ViewOutputs {
+    public static func _makeView(view _: _GraphValue<EquatableView<Content>>, inputs _: _ViewInputs)
+        -> _ViewOutputs
+    {
         fatalError("not implemented yet")
     }
 }

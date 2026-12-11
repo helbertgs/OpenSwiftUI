@@ -10,7 +10,6 @@ import Swift
 
 /// A container used to expose multiple widgets from a single widget extension.
 public protocol WidgetBundle {
-
     // MARK: - Associated Type(s).
 
     /// The type of widget that represents the content of the bundle.
@@ -19,7 +18,7 @@ public protocol WidgetBundle {
     // MARK: - Property(ies).
 
     /// Declares the group of widgets that an app supports.
-    @WidgetBundleBuilder var body : Self.Body { get }
+    @WidgetBundleBuilder var body: Self.Body { get }
 
     // MARK: - Constructor(s).
 

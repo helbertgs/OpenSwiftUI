@@ -11,21 +11,20 @@ enum PlatformSystemDefinition: Equatable, Hashable, Sendable {
 }
 
 extension PlatformSystemDefinition {
-
     /// The platform the framework is currently running on.
     static var current: PlatformSystemDefinition {
         #if os(Windows)
-        return .windows
+            .windows
         #elseif os(macOS)
-        return .macOS
+            .macOS
         #elseif os(iOS)
-        return .iOS
+            .iOS
         #elseif os(Android)
-        return .android
+            .android
         #elseif os(Linux)
-        return .linux
+            .linux
         #else
-        return .uknown
+            .uknown
         #endif
     }
 }

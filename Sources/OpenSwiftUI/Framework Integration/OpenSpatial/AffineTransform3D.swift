@@ -15,7 +15,6 @@ import OpenSpatial
 /// A positive rotation turns +x toward +y, which is clockwise on a y-down screen.
 /// `isIdentity` already exists in OpenSpatial.
 extension AffineTransform3D {
-
     /// Creates a transform from the six 2D entries, keeping the rest as identity.
     init(a: Double, b: Double, c: Double, d: Double, tx: Double, ty: Double) {
         self.init(matrix: [
@@ -59,7 +58,7 @@ extension AffineTransform3D {
             c: l.c * r.a + l.d * r.c,
             d: l.c * r.b + l.d * r.d,
             tx: l.tx * r.a + l.ty * r.c + r.tx,
-            ty: l.tx * r.b + l.ty * r.d + r.ty
+            ty: l.tx * r.b + l.ty * r.d + r.ty,
         )
     }
 
@@ -75,7 +74,7 @@ extension AffineTransform3D {
         return AffineTransform3D(
             a: a, b: b, c: c, d: d,
             tx: -(t.tx * a + t.ty * c),
-            ty: -(t.tx * b + t.ty * d)
+            ty: -(t.tx * b + t.ty * d),
         )
     }
 
@@ -85,7 +84,7 @@ extension AffineTransform3D {
         return Point3D(
             x: point.x * t.a + point.y * t.c + t.tx,
             y: point.x * t.b + point.y * t.d + t.ty,
-            z: 0
+            z: 0,
         )
     }
 
@@ -100,8 +99,10 @@ extension AffineTransform3D {
         ]
         let xs = corners.map(\.x)
         let ys = corners.map(\.y)
-        let minX = xs.min()!, maxX = xs.max()!
-        let minY = ys.min()!, maxY = ys.max()!
+        let minX = xs.min()!
+        let maxX = xs.max()!
+        let minY = ys.min()!
+        let maxY = ys.max()!
         return Rect3D(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
     }
 }

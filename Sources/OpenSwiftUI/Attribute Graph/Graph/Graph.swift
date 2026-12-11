@@ -1,5 +1,5 @@
 //
-// AttributeGraph.swift
+// Graph.swift
 // OpenSwiftUI
 //
 // Created by Helbert Gomes on Jul 16, 2026.
@@ -9,14 +9,111 @@
 
 /// A dependency graph implemented as an arena of `AttributeStorage`.
 ///
-/// `Attribute<Value>` is a struct holding a `UInt32` indexq. 
+/// `Attribute<Value>` is a struct holding a `UInt32` indexq.
 /// The `@MainActor` isolation reflects OpenSwiftUI's reality: the
 /// view graph is always manipulated on the main thread.
 @MainActor
 final class Graph {
-
     /// The contiguous arena holding every node in the graph.
-    private(set) var arena: [Storage] = []
+    ///
+    /// A `nil` entry is a free slot, released by `Subgraph.invalidate()` and waiting in
+    /// the free list to be reused.
+    private(set) var arena: [Storage?] = []
+
+    /// The generation of every slot; incremented each time the slot is released.
+    private(set) var generations: [UInt32] = []
+
+    /// Indices of released slots, reused (last in, first out) by new attributes.
+    private var freeList: [UInt32] = []
+
+    /// The subgraph that owns the attributes created right now, if any.
+    var currentSubgraph: Subgraph?
+
+    /// The storage of the live attribute at `index`.
+    ///
+    /// Reading a released slot is a programming error.
+    func storage(at index: UInt32) -> Storage {
+        guard let storage = arena[Int(index)] else {
+            fatalError("Attribute #\(index) was read after its Subgraph was invalidated")
+        }
+        return storage
+    }
+
+    /// The current generation of the slot at `index`.
+    func generation(of index: UInt32) -> UInt32 { generations[Int(index)] }
+
+    /// Whether the slot at `index` is free (released and not yet reused).
+    func isFree(_ index: UInt32) -> Bool { arena[Int(index)] == nil }
+
+    /// The number of live attributes.
+    var liveCount: Int { arena.count - freeList.count }
+
+    /// The graph clock, in seconds. Rules read it through ``timeAttribute``.
+    var time: Double = 0
+
+    /// The clock as an attribute, so rules that read it are re-evaluated by ``setTime(_:)``.
+    private(set) lazy var timeAttribute: Attribute<Double> = input(name: "time", 0)
+
+    /// Slots of stateful rules that asked to run again at a given time.
+    var deadlines: [UInt32: Double] = [:]
+
+    /// Mutations waiting for the next ``update()``, with the transaction they were made under.
+    var queuedTransactions: [(transaction: Transaction, mutation: () -> Void)] = []
+
+    /// The transaction of the mutation being applied, or an empty one.
+    var currentTransaction = Transaction()
+
+    /// Projection attributes already created, by `(parent, generation, keyPath)`.
+    private var offsetCache: [OffsetKey: (index: UInt32, generation: UInt32)] = [:]
+
+    /// The cached projection for `key`, if it is still alive.
+    func cachedOffset(for key: OffsetKey) -> UInt32? {
+        guard let entry = offsetCache[key] else { return nil }
+        guard !isFree(entry.index), generation(of: entry.index) == entry.generation else {
+            offsetCache[key] = nil
+            return nil
+        }
+        return entry.index
+    }
+
+    /// Remembers `index` as the projection for `key`.
+    func cacheOffset(_ index: UInt32, for key: OffsetKey) {
+        offsetCache[key] = (index, generation(of: index))
+    }
+
+    /// Claims a slot (a free one when available) and registers it with the current subgraph.
+    private func allocate(name: String) -> Storage {
+        let index: UInt32
+        if let free = freeList.popLast() {
+            index = free
+        } else {
+            index = UInt32(arena.count)
+            arena.append(nil)
+            generations.append(0)
+        }
+        let storage = Storage(index: index, name: name)
+        arena[Int(index)] = storage
+        currentSubgraph?.adopt(index)
+        return storage
+    }
+
+    /// Releases the slot at `index`: detaches its edges, bumps its generation and frees it.
+    ///
+    /// Dependents that live outside the released set are marked dirty so they re-read.
+    func release(_ index: UInt32) {
+        guard let storage = arena[Int(index)] else { return }
+        storage.removeIncomingEdges()
+        for edge in storage.outgoing {
+            edge.to.incoming.removeAll { $0 === edge }
+            edge.to.isDirty = true
+        }
+        storage.outgoing = []
+        storage.recompute = nil
+        deadlines[index] = nil
+        arena[Int(index)] = nil
+        generations[Int(index)] &+= 1
+        freeList.append(index)
+    }
 
     /// The stack of attribute indices currently being evaluated.
     ///
@@ -38,14 +135,6 @@ final class Graph {
         _evaluationStack.removeLast()
     }
 
-    /// Attributes modified since the last flush, paired with the set of
-    /// `PropertyListKey` identities that changed (non-nil only when the modified
-    /// attribute holds a `PropertyList`-backed value such as `EnvironmentValues`).
-    private var _dirtyAttributes: [(index: UInt32, changedKeys: Set<ObjectIdentifier>?)] = []
-
-    /// Whether a flush has already been scheduled on the next actor cycle.
-    private var _scheduledFlush = false
-
     /// Called synchronously whenever any input attribute changes.
     ///
     /// `ViewGraph` sets this to `{ [weak self] in self?.needsUpdate = true }` so
@@ -60,49 +149,31 @@ final class Graph {
     /// before the body rule re-executes.
     var currentEnvironment: Attribute<EnvironmentValues>?
 
-    /// Records that `storage` was modified.
+    /// Records that `storage` was modified and synchronously marks its dependents dirty.
     ///
     /// - Parameters:
     ///   - storage: The attribute storage that changed.
     ///   - changedKeys: When the storage holds a `PropertyList`-backed value,
     ///     the set of key identities that actually changed. `nil` for plain values.
     func recordChange(on storage: Storage, changedKeys: Set<ObjectIdentifier>? = nil) {
-        _dirtyAttributes.append((index: storage.index, changedKeys: changedKeys))
-        onNeedsUpdate?()
-
-        if !_scheduledFlush {
-            _scheduledFlush = true
-            Task { @MainActor [weak self] in self?.flushPendingChanges() }
-        }
-    }
-
-    /// Propagates invalidations for all dirty attributes, using `trackedKeys` on
-    /// downstream nodes to skip unnecessary dirty marks.
-    ///
-    /// When a downstream node has recorded the keys it read (via `Tracker`) and
-    /// the upstream change carries key information, dirty propagation is skipped
-    /// unless the sets intersect.
-    func flushPendingChanges() {
-        guard !_dirtyAttributes.isEmpty else { return }
-        let dirty = _dirtyAttributes
-        _dirtyAttributes = []
-        _scheduledFlush = false
-
-        for entry in dirty {
-            let storage = arena[Int(entry.index)]
-            for edge in storage.outgoing {
-                // Fine-grained check: skip if the downstream node only reads
-                // keys that didn't change.
-                if let changedKeys = entry.changedKeys,
-                   let tracked = edge.to.trackedKeys,
-                   tracked.isDisjoint(with: changedKeys) {
-                    continue
-                }
-                edge.isPending = true
-                edge.to.isDirty = true
+        for edge in storage.outgoing {
+            // Fine-grained check: skip if the downstream node only reads
+            // keys that didn't change.
+            if let changedKeys,
+               let tracked = edge.to.trackedKeys,
+               tracked.isDisjoint(with: changedKeys)
+            {
+                continue
             }
+            edge.isPending = true
+            edge.to.isDirty = true
         }
+        onNeedsUpdate?()
     }
+
+    /// Kept for source compatibility: invalidation is now synchronous
+    /// (see ``recordChange(on:changedKeys:)``), so there is nothing left to flush.
+    func flushPendingChanges() {}
 
     /// Creates an input attribute holding an explicit initial value.
     ///
@@ -120,11 +191,9 @@ final class Graph {
     /// ```
     @discardableResult
     func input<Value>(name: String? = nil, _ value: Value) -> Attribute<Value> {
-        let idx = UInt32(arena.count)
-        let storage = Storage(index: idx, name: name ?? "\(Value.self)".lowercased())
+        let storage = allocate(name: name ?? "\(Value.self)".lowercased())
         storage._cachedValue = value
-        arena.append(storage)
-        return Attribute(index: idx, graph: self)
+        return Attribute(index: storage.index, graph: self)
     }
 
     /// Creates a derived attribute whose value is produced by a rule closure.
@@ -144,14 +213,12 @@ final class Graph {
     /// ```
     @discardableResult
     func rule<Value>(name: String? = nil, _ rule: @escaping () -> Value) -> Attribute<Value> {
-        let idx = UInt32(arena.count)
-        let storage = Storage(index: idx, name: name ?? "\(Value.self)".lowercased())
-        arena.append(storage)
+        let storage = allocate(name: name ?? "\(Value.self)".lowercased())
+        let idx = storage.index
         let attr = Attribute<Value>(index: idx, graph: self)
-        storage.recompute = { [weak self] in
-            guard let self else { return }
-            let newValue = rule()
-            self.arena[Int(idx)]._cachedValue = newValue
+        storage.recompute = { [weak self, weak storage] in
+            guard self != nil, let storage else { return }
+            storage._cachedValue = rule()
         }
         return attr
     }

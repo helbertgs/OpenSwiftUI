@@ -9,12 +9,12 @@
 import OpenSpatial
 
 private struct SupportsRemoteScenesKey: EnvironmentKey {
-    static let defaultValue: Bool = true
+  static let defaultValue: Bool = true
 }
 
 extension EnvironmentValues {
-    public var supportsRemoteScenes: Bool {
-        get { self[SupportsRemoteScenesKey.self] }
-        set { self[SupportsRemoteScenesKey.self] = newValue }
-    }
+  public var supportsRemoteScenes: Bool {
+    get { self[SupportsRemoteScenesKey.self] }
+    set { self[SupportsRemoteScenesKey.self] = newValue }
+  }
 }

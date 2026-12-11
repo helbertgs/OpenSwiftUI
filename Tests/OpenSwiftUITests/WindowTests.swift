@@ -6,32 +6,31 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @MainActor
 struct WindowTests {
-
-    @Test func titleFromAString() {
+    @Test func `title from A string`() {
         let window = Window("Title", id: "id") { Text("content") }
 
         #expect(window.title._resolveTitle() == "Title")
         #expect(window.id == "id")
     }
 
-    @Test func titleFromAText() {
+    @Test func `title from A text`() {
         let window = Window(Text("Title"), id: "id") { Text("content") }
 
         #expect(window.title._resolveTitle() == "Title")
     }
 
-    @Test func titleFromALocalizedKey() {
+    @Test func `title from A localized key`() {
         let window = Window(LocalizedStringKey("title.key"), id: "id") { Text("content") }
 
         #expect(window.title._resolveTitle() == "title.key")
     }
 
-    @Test func contentIsEvaluatedOnceAtCreation() {
+    @Test func `content is evaluated once at creation`() {
         var evaluations = 0
         let window = Window("Title", id: "id") {
             evaluations += 1
@@ -44,26 +43,28 @@ struct WindowTests {
         #expect(evaluations == 1, "The content closure runs when the window is created, not on every read")
     }
 
-    @Test func outputsUseTheWindowIdentity() {
+    @Test func `outputs use the window identity`() {
         let fixture = SceneFixture(Window("Title", id: "main") { Text("content") })
 
         #expect(fixture.outputs.id.wrappedValue == "main")
         #expect(fixture.outputs.title.wrappedValue?._resolveTitle() == "Title")
     }
 
-    @Test func theSceneOwnsAHostForTheContent() throws {
+    @Test func `the entry makes A host for the content`() throws {
         let fixture = SceneFixture(Window("Title", id: "main") { Text("content") })
-        let host = try #require(fixture.outputs.host)
+        let entry = try #require(fixture.outputs.entries.wrappedValue.first)
+        let host = entry.makeRoot(entry.environment)
 
+        #expect(entry.kind == .window)
         #expect(host.viewGraph.rootView is Attribute<Text>)
-        #expect(host.displayScale == 1)
     }
 
-    @Test func theHostIsBuiltInTheEnvironmentOfTheScene() throws {
+    @Test func `the host is built in the environment of the scene`() throws {
         var environment = EnvironmentValues()
         environment.displayScale = 3
         let fixture = SceneFixture(Window("Title", id: "main") { Text("content") }, environment: environment)
-        let host = try #require(fixture.outputs.host)
+        let entry = try #require(fixture.outputs.entries.wrappedValue.first)
+        let host = entry.makeRoot(entry.environment)
 
         #expect(host.viewGraph.data.environment.displayScale == 3)
     }

@@ -14,16 +14,22 @@ import OpenSpatial
 /// (`_BackgroundPreference`, `_CanvasPreference`) to keep the correct graph
 /// direction (child → parent, rather than an extra field on the output).
 public struct _ViewOutputs {
-
     let layoutComputer: Attribute<LayoutComputer>?
     let preferences: PreferencesOutputs
 
     /// The view's drawing, in root coordinates. `nil` for a view that draws nothing and has no children.
     let displayList: Attribute<DisplayList>?
 
-    init(layoutComputer: Attribute<LayoutComputer>?, preferences: PreferencesOutputs, displayList: Attribute<DisplayList>? = nil) {
+    /// The targets of the view that react to input, in root coordinates. `nil` when nothing in the view reacts (ADR 0003).
+    let hitTestTree: Attribute<HitTestNode?>?
+
+    init(
+        layoutComputer: Attribute<LayoutComputer>?, preferences: PreferencesOutputs,
+        displayList: Attribute<DisplayList>? = nil, hitTestTree: Attribute<HitTestNode?>? = nil,
+    ) {
         self.layoutComputer = layoutComputer
         self.preferences = preferences
         self.displayList = displayList
+        self.hitTestTree = hitTestTree
     }
 }

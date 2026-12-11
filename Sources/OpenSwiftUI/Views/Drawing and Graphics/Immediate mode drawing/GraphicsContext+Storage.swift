@@ -9,11 +9,10 @@
 import Synchronization
 
 extension GraphicsContext {
-
     /// The recorder that every copy of a context shares.
     ///
     /// Copies of a `GraphicsContext` keep their own state (transform, clips, opacity), but they all append to the same storage.
-    final internal class Storage : Sendable {
+    final class Storage: Sendable {
         private let items = Mutex<[DisplayList.Item]>([])
 
         init() {}
@@ -30,7 +29,7 @@ extension GraphicsContext {
     }
 
     /// One restriction on later draws, in the order it was pushed.
-    enum ClipEntry : Equatable, Sendable {
+    enum ClipEntry: Equatable, Sendable {
         case path(Path, FillStyle, GraphicsContext.ClipOptions)
         case mask(DisplayList, GraphicsContext.ClipOptions)
     }

@@ -6,8 +6,8 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("Color")
 struct ColorTests {
@@ -18,25 +18,25 @@ struct ColorTests {
         return (r.red, r.green, r.blue, r.opacity)
     }
 
-    @Test func equalityComparesValues() {
+    @Test func `equality compares values`() {
         #expect(Color(red: 1, green: 0, blue: 0) == Color(red: 1, green: 0, blue: 0))
         #expect(Color(red: 1, green: 0, blue: 0).hashValue == Color(red: 1, green: 0, blue: 0).hashValue)
         #expect(Color.red.opacity(0.5) != Color.red)
         #expect(Color.red == Color.red)
     }
 
-    @Test func srgbIsNotStoredAsLinear() {
+    @Test func `srgb is not stored as linear`() {
         let c = Color(red: 0.5, green: 0.5, blue: 0.5).resolve(in: Self.env)
         #expect(abs(c.linearRed - 0.214041) < 1e-6)
     }
 
-    @Test func opacityMultiplies() {
+    @Test func `opacity multiplies`() {
         let c = Color(red: 1, green: 0, blue: 0, opacity: 0.5).opacity(0.5).resolve(in: Self.env)
         #expect(c.opacity == 0.25)
         #expect(Color.red.opacity(0.5).opacity(0.5).resolve(in: Self.env).opacity == 0.25)
     }
 
-    @Test func whiteResolves() {
+    @Test func `white resolves`() {
         let (r, g, b, a) = Self.srgb(Color(white: 0.5, opacity: 0.3))
         #expect(abs(r - 0.5) < 1e-9 && abs(g - 0.5) < 1e-9 && abs(b - 0.5) < 1e-9)
         #expect(a == 0.3)
@@ -51,12 +51,12 @@ struct ColorTests {
         (60.0 / 360, 1.0, 1.0, 0.0),
         (0.5, 0.0, 1.0, 1.0),
     ])
-    func hueAtFullSaturationAndBrightness(_ hue: Double, _ red: Double, _ green: Double, _ blue: Double) {
+    func `hue at full saturation and brightness`(_ hue: Double, _ red: Double, _ green: Double, _ blue: Double) {
         let (r, g, b, _) = Self.srgb(Color(hue: hue, saturation: 1, brightness: 1))
         #expect(abs(r - red) < 1e-9 && abs(g - green) < 1e-9 && abs(b - blue) < 1e-9)
     }
 
-    @Test func zeroSaturationIsGray() {
+    @Test func `zero saturation is gray`() {
         let (r, g, b, _) = Self.srgb(Color(hue: 0.3, saturation: 0, brightness: 0.4))
         #expect(abs(r - 0.4) < 1e-9 && abs(g - 0.4) < 1e-9 && abs(b - 0.4) < 1e-9)
     }
@@ -73,7 +73,7 @@ struct ColorTests {
     ]
 
     @Test(arguments: ColorTests.palette)
-    func systemPalette(_ entry: (String, Color, [Double])) {
+    func `system palette`(_ entry: (String, Color, [Double])) {
         let (_, color, expected) = entry
         let (r, g, b, a) = Self.srgb(color)
         for (actual, want) in zip([r, g, b, a], expected) {

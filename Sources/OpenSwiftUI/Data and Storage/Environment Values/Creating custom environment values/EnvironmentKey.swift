@@ -63,8 +63,7 @@ import Foundation
 ///         }
 ///     }
 ///
-public protocol EnvironmentKey : PropertyListKey {
-
+public protocol EnvironmentKey: PropertyListKey {
     /// The associated type representing the type of the environment key's
     /// value.
     associatedtype Value
@@ -83,8 +82,7 @@ public protocol EnvironmentKey : PropertyListKey {
     static func _valuesEqual(_ lhs: Self.Value, _ rhs: Self.Value) -> Bool
 }
 
-extension EnvironmentKey where Self.Value : Equatable {
-
+public extension EnvironmentKey where Self.Value: Equatable {
     /// Returns a Boolean value indicating whether two values are equal.
     ///
     /// Equality is the inverse of inequality. For any values `a` and `b`,
@@ -93,7 +91,7 @@ extension EnvironmentKey where Self.Value : Equatable {
     /// - Parameters:
     ///   - lhs: A value to compare.
     ///   - rhs: Another value to compare.
-    @inlinable public static func _valuesEqual(_ lhs: Self.Value, _ rhs: Self.Value) -> Bool {
+    @inlinable static func _valuesEqual(_ lhs: Self.Value, _ rhs: Self.Value) -> Bool {
         lhs == rhs
     }
 }

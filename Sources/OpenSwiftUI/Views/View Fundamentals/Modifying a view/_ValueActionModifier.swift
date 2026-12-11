@@ -8,8 +8,7 @@
 
 import Swift
 
-@frozen public struct _ValueActionModifier<Value> : ViewModifier where Value : Equatable {
-
+@frozen public struct _ValueActionModifier<Value: Equatable>: ViewModifier {
     // MARK: - Type Alias.
 
     public typealias Body = Never

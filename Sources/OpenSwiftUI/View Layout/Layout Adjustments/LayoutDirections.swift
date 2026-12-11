@@ -25,8 +25,7 @@ import Swift
 /// value. OpenSwiftUI horizontally flips the x position of each view within its
 /// parent, so layout calculations automatically produce the desired effect
 /// for both modes without any changes.
-public enum LayoutDirection : Hashable, CaseIterable, Sendable {
-
+public enum LayoutDirection: Hashable, CaseIterable, Sendable {
     /// A left-to-right layout direction.
     case leftToRight
 

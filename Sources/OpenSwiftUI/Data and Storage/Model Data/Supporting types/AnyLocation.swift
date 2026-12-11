@@ -9,7 +9,6 @@
 import Foundation
 
 open class AnyLocation<Value>: AnyLocationBase, @unchecked Sendable {
-
     public var value: Value
 
     public init(value: Value) {

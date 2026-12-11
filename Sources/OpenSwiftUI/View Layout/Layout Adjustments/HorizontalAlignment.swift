@@ -9,8 +9,7 @@
 import Swift
 
 /// An alignment position along the horizontal axis.
-public struct HorizontalAlignment : Equatable, Hashable, Sendable {
-
+public struct HorizontalAlignment: Equatable, Hashable, Sendable {
     // MARK: - Private Property(ies).
 
     let key: AlignmentKey
@@ -35,7 +34,7 @@ public struct HorizontalAlignment : Equatable, Hashable, Sendable {
     /// - Parameter id: An identifier that uniquely identifies the horizontal
     ///   alignment.
     public init(_ id: AlignmentID.Type) {
-        self.key = .init(bits: ObjectIdentifier(id).hashValue)
+        key = .init(bits: ObjectIdentifier(id).hashValue)
     }
 
     init(key: AlignmentKey) {

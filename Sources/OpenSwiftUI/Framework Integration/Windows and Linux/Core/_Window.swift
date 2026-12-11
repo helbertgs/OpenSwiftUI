@@ -6,46 +6,76 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-@preconcurrency 
-import OpenGLAD
-import OpenGLFW
-import OpenSpatial
 import Foundation
+import OpenSpatial
 
-@MainActor 
-class _Window : Responder, HostingWindow, WindowLoopWindow {
-
+@MainActor
+class _Window: HostingWindow, WindowLoopWindow, WindowEventSink {
     var id: String = UUID().uuidString
-    private let pointer: OpaquePointer
+    let handle: WindowHandle
+
+    /// The platform that owns the window system this window lives in.
+    private let platform: Windowing.GLFW.Platform
+
+    private var system: any WindowSystem { platform.system }
+
+    /// The title as last set; the window system does not read it back.
+    private var currentTitle = ""
 
     /// A Boolean value indicating whether the GLFW window has been destroyed.
     private var isDestroyed: Bool = false
 
     var environmentValues: EnvironmentValues?
 
+    /// What the window system last said about the window. ``window(_:didChange:)`` is its only writer.
+    private(set) var state: WindowState
+
+    /// `true` when ``state`` changed since the loop last read it.
+    private(set) var isDirty = false
+
+    /// Hands the state to the loop and marks it as read.
+    func takeState() -> WindowState {
+        isDirty = false
+        return state
+    }
+
     /// Creates a window with an OpenGL 3.3 core context.
     ///
-    /// - Throws: ``GLFWPlatform/Error`` when GLFW cannot start, cannot create the window, or the OpenGL loader fails.
-    init(frame: Rect3D) throws(GLFWPlatform.Error) {
-        self.frame = frame
-        try GLFWPlatform.shared.acquire()
+    /// - Throws: ``Windowing/GLFW/Platform/Error`` when the window system cannot start or cannot create the window.
+    convenience init(
+        frame: Rect3D, platform: Windowing.GLFW.Platform = .shared,
+        requirements: RenderRequirements = Rendering.OpenGL.Renderer.requirements,
+    ) throws(Windowing.GLFW.Platform.Error) {
+        var request = WindowRequest(
+            title: "_Window", width: Int(frame.size.width), height: Int(frame.size.height),
+            isVisible: true,
+        )
+        request.apply(requirements)
+        try self.init(request: request, platform: platform)
+    }
+
+    /// Creates a window as `request` says: hidden when `request.isVisible` is false, until ``orderFront(_:)`` shows it.
+    ///
+    /// - Throws: ``Windowing/GLFW/Platform/Error`` when the window system cannot start or cannot create the window.
+    init(request: WindowRequest, platform: Windowing.GLFW.Platform = .shared) throws(Windowing.GLFW
+        .Platform.Error)
+    {
+        frame = Rect3D(
+            origin: Point3D(x: Double(request.x ?? 0), y: Double(request.y ?? 0)),
+            size: Size3D(width: Double(request.width), height: Double(request.height)),
+        )
+        self.platform = platform
+        try platform.acquire()
         do {
-            self.pointer = try GLFWPlatform.shared.createWindow(
-                width: Int(frame.size.width),
-                height: Int(frame.size.height),
-                title: "_Window"
-            )
+            handle = try platform.createWindow(request)
         } catch {
-            GLFWPlatform.shared.release()
+            platform.release()
             throw error
         }
-        super.init()
-        do {
-            try self.setupCallbacks()
-        } catch {
-            destroy()
-            throw error
-        }
+        currentTitle = request.title
+        state = WindowState(platform.system.geometry(of: handle))
+        makeContextCurrent()
+        platform.system.setEventSink(self, for: handle)
     }
 
     @MainActor deinit {
@@ -54,9 +84,10 @@ class _Window : Responder, HostingWindow, WindowLoopWindow {
 
     // MARK: - Configuring the Window’s Content
 
-    var contentView: _View? {
+    var contentView: any WindowContent? {
         didSet {
             oldValue?.window = nil
+            contentView?.screenCoordinatesPerPoint = state.screenCoordinatesPerPoint
             contentView?.frame = frame
             contentView?.window = self
             contentView?.viewDidMoveToWindow()
@@ -75,35 +106,34 @@ class _Window : Responder, HostingWindow, WindowLoopWindow {
     // MARK: - Managing Window Visibility and Occlusion State
 
     /// Removes the window from the screen list, which hides the window.
-    func orderOut(_ sender: Any?) {
+    func orderOut(_: Any?) {
         hide()
     }
 
     /// Moves the window to the back of its level in the screen list, without changing either the key window or the main window.
-    func orderBack(_ sender: Any?) {
-    }
+    func orderBack(_: Any?) {}
 
     /// Moves the window to the front of its level in the screen list, without changing either the key window or the main window.
-    func orderFront(_ sender: Any?) {
+    func orderFront(_: Any?) {
         show()
     }
-    
+
     // MARK: - Managing Window Layers
 
     /// A Boolean value that indicates whether the window is visible onscreen (even when it's obscured by other windows).
     var isVisible: Bool {
         guard !isDestroyed else { return false }
-        return glfwGetWindowAttrib(pointer, GLFW_VISIBLE) == GLFW_TRUE
+        return system.geometry(of: handle).isVisible
     }
 
     // MARK: - Managing Key Status
 
     /// A Boolean value that indicates whether the window is the key window for the application.
     var isKeyWindow: Bool = false {
-        didSet { 
-            if isKeyWindow && !oldValue {
+        didSet {
+            if isKeyWindow, !oldValue {
                 becomeKey()
-            } else if !isKeyWindow && oldValue {
+            } else if !isKeyWindow, oldValue {
                 resignKey()
             }
         }
@@ -114,7 +144,6 @@ class _Window : Responder, HostingWindow, WindowLoopWindow {
 
     /// Makes the window the key window.
     func makeKey() {
-
         guard canBecomeKey else { return }
         isKeyWindow = true
         try? makeContextCurrent()
@@ -127,40 +156,38 @@ class _Window : Responder, HostingWindow, WindowLoopWindow {
     }
 
     /// Informs the window that it has become the key window.
-    func becomeKey() {
-    }
+    func becomeKey() {}
 
     /// Resigns the window’s key window status.
-    func resignKey() {
-    }
+    func resignKey() {}
 
     // MARK: - Managing Main Status
-    
+
     /// A Boolean value that indicates whether the window is the application's main window.
     private(set) var isMainWindow: Bool = false {
         didSet {
-            if isMainWindow && !oldValue {
+            if isMainWindow, !oldValue {
                 becomeMain()
-            } else if !isMainWindow && oldValue {
+            } else if !isMainWindow, oldValue {
                 resignMain()
             }
         }
     }
-    
+
     /// A Boolean value that indicates whether the window can become the application’s main window.
     private(set) var canBecomeMain: Bool = true
-    
+
     /// Makes the window the main window.
     func makeMain() {
         guard canBecomeMain else { return }
         isMainWindow = true
     }
-    
+
     /// Informs the window that it has become the main window.
-    func becomeMain() { }
-    
+    func becomeMain() {}
+
     /// Resigns the window’s main window status.
-    func resignMain() { }
+    func resignMain() {}
 
     // MARK: - Drawing Windows
 
@@ -191,7 +218,7 @@ class _Window : Responder, HostingWindow, WindowLoopWindow {
     func update() {
         // Don't process updates for destroyed windows
         guard !isDestroyed else { return }
-        
+
         if isShouldClose {
             destroy()
         }
@@ -199,7 +226,7 @@ class _Window : Responder, HostingWindow, WindowLoopWindow {
 
     /// A Boolean value that indicates whether the window is still on screen and has not been asked to close.
     var isOpen: Bool {
-        !isDestroyed && glfwWindowShouldClose(pointer) != GLFW_TRUE
+        !isDestroyed && !system.shouldClose(handle)
     }
 
     // MARK: - Closing Windows
@@ -210,24 +237,24 @@ class _Window : Responder, HostingWindow, WindowLoopWindow {
     /// A Boolean value that indicates whether the window should close.
     var isShouldClose: Bool {
         guard !isDestroyed else { return true }
-        return glfwWindowShouldClose(pointer) == GLFW_TRUE
+        return system.shouldClose(handle)
     }
 
     /// Simulates the user clicking the close button by momentarily highlighting the button and then closing the window.
-    func performClose(_ sender: Any?) {
+    func performClose(_: Any?) {
         close()
     }
-    
+
     /// Removes the window from the screen.
     func close() {
         guard !isDestroyed else { return }
-        glfwSetWindowShouldClose(pointer, GLFW_TRUE)
+        system.setShouldClose(true, of: handle)
     }
 
     // MARK: - Minimizing Windows
 
     /// A Boolean value that indicates whether the window is minimized.
-    private(set) var isMiniaturized: Bool = false
+    var isMiniaturized: Bool { state.isMiniaturized }
 
     /// Simulates the user clicking the minimize button by momentarily highlighting the button, then minimizing the window.
     func performMiniaturize(_ sender: Any?) {
@@ -235,50 +262,37 @@ class _Window : Responder, HostingWindow, WindowLoopWindow {
     }
 
     /// Removes the window from the screen list and displays the minimized window in the Dock.
-    func miniaturize(_ sender: Any?) {
+    func miniaturize(_: Any?) {
         guard !isDestroyed else { return }
-        glfwIconifyWindow(pointer)
+        system.setAttribute(.miniaturized, true, of: handle)
     }
 
     /// De-minimizes the window.
-    func deminiaturize(_ sender: Any?) {
+    func deminiaturize(_: Any?) {
         guard !isDestroyed else { return }
-        glfwRestoreWindow(pointer)
+        system.setAttribute(.miniaturized, false, of: handle)
     }
 
     // MARK: - Managing Titles
-    
+
     /// The string that appears in the title bar of the window or the path to the represented file.
-    var title: String { 
-        get { 
+    var title: String {
+        get {
             guard !isDestroyed else { return "" }
-            if let cString = glfwGetWindowTitle(pointer) {
-                return String(cString: cString)
-            }
-            return ""
-        } set {
+            return currentTitle
+        }
+        set {
             guard !isDestroyed else { return }
-            glfwSetWindowTitle(pointer, newValue)
+            currentTitle = newValue
+            system.setTitle(newValue, of: handle)
         }
-    }
-
-    // MARK: - Accessing Screen Information
-
-    /// The screen the window is on.
-    var screen: Screen? {
-        guard !isDestroyed else { return nil }
-        guard let monitor = glfwGetWindowMonitor(pointer) else {
-            return nil
-        }
-
-        return Screen(monitor)
     }
 
     // MARK: - GLFW Function(s)
 
-    private func makeContextCurrent() throws(GLFWPlatform.Error) {
+    private func makeContextCurrent() {
         guard !isDestroyed else { return }
-        try GLFWPlatform.shared.makeCurrent(pointer)
+        platform.makeCurrent(handle)
         // Wait for the display's refresh, so the loop does not draw faster than the screen shows.
         swapInterval(1)
     }
@@ -289,185 +303,139 @@ class _Window : Responder, HostingWindow, WindowLoopWindow {
     func destroy() {
         guard !isDestroyed else { return }
         isDestroyed = true
-        let resources = (contentView as? any GLWindowResourceOwner)?.windowResources ?? []
-        GLFWWindowTeardown(selector: Self.contextSelector).destroy(pointer, resources: resources)
-        GLFWPlatform.shared.release()
+        let resources = (contentView as? any Rendering.OpenGL.WindowResourceOwner)?.windowResources ?? []
+        platform.destroy(handle, resources: resources)
+        platform.release()
     }
 
     // MARK: - HostingWindow
 
     /// Chooses the window that is drawn into, and only switches contexts when it must.
-    static let contextSelector = GLFWContextSelector()
-
-    func selectContext() throws(GLFWContextSelectionError) {
-        guard !isDestroyed else { throw .selectionFailed }
-        try Self.contextSelector.select(pointer)
+    func makeCurrent() throws(RenderingError) {
+        guard !isDestroyed else { throw .surfaceUnavailable("the window was destroyed") }
+        do throws(Windowing.GLFW.Platform.Error) {
+            try platform.select(handle)
+        } catch {
+            throw .surfaceUnavailable("the window's context could not be made current")
+        }
     }
+
+    var pixelSize: (width: Int, height: Int) { framebufferSize }
+
+    func present() { swapBuffers() }
+
+    func setSwapInterval(_ interval: Int) { swapInterval(interval) }
 
     var framebufferSize: (width: Int, height: Int) {
         guard !isDestroyed else { return (0, 0) }
-        var width: Int32 = 0, height: Int32 = 0
-        glfwGetFramebufferSize(pointer, &width, &height)
-        return (Int(width), Int(height))
+        let geometry = system.geometry(of: handle)
+        return (geometry.framebufferWidth, geometry.framebufferHeight)
     }
 
     var windowSize: (width: Int, height: Int) {
         guard !isDestroyed else { return (0, 0) }
-        var width: Int32 = 0, height: Int32 = 0
-        glfwGetWindowSize(pointer, &width, &height)
-        return (Int(width), Int(height))
+        let geometry = system.geometry(of: handle)
+        return (geometry.width, geometry.height)
     }
 
     var contentScaleX: Double? {
         guard !isDestroyed else { return nil }
-        var x: Float = 0, y: Float = 0
-        glfwGetWindowContentScale(pointer, &x, &y)
-        return x > 0 ? Double(x) : nil
+        let scale = system.geometry(of: handle).contentScale
+        return scale > 0 ? scale : nil
     }
 
     private func hide() {
         guard !isDestroyed else { return }
-        glfwHideWindow(pointer)
+        system.setAttribute(.visible, false, of: handle)
     }
 
     private func show() {
         guard !isDestroyed else { return }
-        glfwShowWindow(pointer)
+        system.setAttribute(.visible, true, of: handle)
     }
 
     func swapBuffers() {
         guard !isDestroyed else { return }
-        glfwSwapBuffers(pointer)
+        system.swapBuffers(of: handle)
     }
 
     private func swapInterval(_ interval: Int) {
         guard !isDestroyed else { return }
-        glfwSwapInterval(Int32(interval))
+        system.setSwapInterval(interval)
     }
 
     func pollEvents() {
         // pollEvents is global, doesn't need destroyed check
-        glfwPollEvents()
+        system.waitEvents(timeout: 0)
     }
 
     private func waitEvents() {
         // waitEvents is global, doesn't need destroyed check
-        glfwWaitEvents()
+        system.waitEvents(timeout: nil)
     }
 
-    func clear() {
-        glad_glClearColor(0.2, 0.3, 0.3, 1.0)
-        glad_glClear(UInt32(GL_COLOR_BUFFER_BIT))
-    }
+    // MARK: - WindowEventSink
 
-    // MARK: - GLFW Callbacks
-
-    /// Sets up the callbacks for the window.
-    private func setupCallbacks() throws(GLFWPlatform.Error) {
-        try makeContextCurrent()
-        setupUserPointer()
-        setWindowCloseCallback()
-        setWindowSizeCallback()
-        setFramebufferSizeCallback()
-        setWindowContentScaleCallback()
-        setWindowPosCallback()
-        setWindowIconifyCallback()
-        setWindowMaximizeCallback()
-        setWindowFocusCallback()
-        setWindowRefreshCallback()
-    }
-
-    /// Sets up the user pointer for the window.
-    private func setupUserPointer() {
-        glfwSetWindowUserPointer(pointer, Unmanaged.passUnretained(self).toOpaque())
-    }
-
-    /// Sets the close callback of the window.
-    private func setWindowCloseCallback() {
-        glfwSetWindowCloseCallback(pointer) { pointer in
-            let _ = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
+    func window(_: WindowHandle, didChange event: WindowStateEvent) {
+        guard !isDestroyed else { return }
+        if state.apply(event) { isDirty = true }
+        if case .contentScaleChanged = event { screenCoordinatesPerPointDidChange() }
+        switch event {
+        case let .resized(width, height):
+            frame = Rect3D(
+                origin: frame.origin, size: Size3D(width: Double(width), height: Double(height)),
+            )
+        case let .moved(x, y):
+            frame = Rect3D(origin: Point3D(x: Double(x), y: Double(y)), size: frame.size)
+        case let .framebufferResized(width, height):
+            framebufferSizeDidChange(width: width, height: height)
+        case let .contentScaleChanged(scale):
+            contentScaleDidChange(x: scale)
+        case .refreshRequested:
+            viewsNeedDisplay = true
+            displayIfNeeded()
+        case .focusChanged, .maximizedChanged, .miniaturizedChanged, .closeRequested:
+            break
         }
     }
 
-    /// Sets the size callback of the window.
-    private func setWindowSizeCallback() {
-        glfwSetWindowSizeCallback(pointer) { pointer, width, height in
-            let window = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
-            let newSize = Size3D(width: Double(width), height: Double(height))
-            window.frame = Rect3D(origin: window.frame.origin, size: newSize)
+    func window(_: WindowHandle, didReceive event: InputEvent) {
+        guard !isDestroyed else { return }
+        let event = event.inPoints(screenCoordinatesPerPoint: state.screenCoordinatesPerPoint)
+        // Input is an ordered queue and nothing is dropped, except that a cursor movement replaces the one right before it:
+        // only the last position matters, and no click or key is between the two.
+        if case .pointerMoved = event, case .pointerMoved? = inputQueue.last {
+            inputQueue[inputQueue.count - 1] = event
+        } else {
+            inputQueue.append(event)
         }
     }
 
-    /// Sets the framebuffer size callback of the window.
-    private func setFramebufferSizeCallback() {
-        glfwSetFramebufferSizeCallback(pointer) { pointer, width, height in
-            let window = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
-            window.framebufferSizeDidChange(width: Int(width), height: Int(height))
-        }
-    }
+    /// The input events that arrived since the loop last took them, in order.
+    private(set) var inputQueue: [InputEvent] = []
 
-    /// Sets the content scale callback of the window.
-    private func setWindowContentScaleCallback() {
-        glfwSetWindowContentScaleCallback(pointer) { pointer, xScale, _ in
-            let window = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
-            window.contentScaleDidChange(x: Double(xScale))
-        }
+    /// Hands the queued input to the loop and empties the queue.
+    func takeInput() -> [InputEvent] {
+        defer { inputQueue.removeAll() }
+        return inputQueue
     }
 
     private func framebufferSizeDidChange(width: Int, height: Int) {
         guard let target = contentView as? any FramebufferResizeTarget else { return }
-        GLFWFramebufferResize.framebufferSizeChanged(width: width, height: height, on: target)
+        Windowing.GLFW.FramebufferResize.framebufferSizeChanged(width: width, height: height, on: target)
+    }
+
+    /// The window moved to a display with another scale: the points the graph lays out in change size.
+    private func screenCoordinatesPerPointDidChange() {
+        let factor = system.geometry(of: handle).screenCoordinatesPerPoint
+        guard factor != state.screenCoordinatesPerPoint else { return }
+        state.screenCoordinatesPerPoint = factor
+        isDirty = true
+        contentView?.screenCoordinatesPerPoint = factor
     }
 
     private func contentScaleDidChange(x: Double) {
         guard let target = contentView as? any FramebufferResizeTarget else { return }
-        GLFWFramebufferResize.contentScaleChanged(x: x, windowWidth: windowSize.width, on: target)
-    }
-
-    /// Sets the position callback of the window.
-    private func setWindowPosCallback() {
-        glfwSetWindowPosCallback(pointer) { pointer, x, y in
-            let window = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
-            window.frame = Rect3D(origin: Point3D(x: Double(x), y: Double(y)), size: window.frame.size)
-        }
-    }
-
-    /// Sets the iconify callback of the window.
-    private func setWindowIconifyCallback() {
-        glfwSetWindowIconifyCallback(pointer) { pointer, iconified in
-            let window = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
-            let wasMiniaturized = window.isMiniaturized
-            let isNowMiniaturized = iconified == GLFW_TRUE
-            
-            if isNowMiniaturized && !wasMiniaturized {
-                window.isMiniaturized = true
-            } else if !isNowMiniaturized && wasMiniaturized {
-                window.isMiniaturized = false
-            }
-        }
-    }
-
-    /// Sets the maximize callback of the window.
-    private func setWindowMaximizeCallback() {
-        glfwSetWindowMaximizeCallback(pointer) { pointer, maximized in
-            let _ = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
-        }
-    }
-
-    /// Sets the focus callback of the window.
-    private func setWindowFocusCallback() {
-        glfwSetWindowFocusCallback(pointer) { pointer, focused in
-            let _ = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
-        }
-    }
-
-    /// Draws again when the system asks for it. While the user drags a window edge on some platforms the event loop is stuck in a
-    /// modal loop and only this callback runs.
-    private func setWindowRefreshCallback() {
-        glfwSetWindowRefreshCallback(pointer) { pointer in
-            let window = Unmanaged<_Window>.fromOpaque(glfwGetWindowUserPointer(pointer)).takeUnretainedValue()
-            window.viewsNeedDisplay = true
-            window.displayIfNeeded()
-        }
+        Windowing.GLFW.FramebufferResize.contentScaleChanged(x: x, windowWidth: windowSize.width, on: target)
     }
 }

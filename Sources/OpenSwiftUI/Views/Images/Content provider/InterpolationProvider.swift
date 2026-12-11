@@ -9,10 +9,8 @@
 import Foundation
 
 extension Image {
-
     /// A provider that specifies the interpolation of the image.
     class InterpolationProvider {
-
         /// The base provider.
         let base: AnyImageProviderBox
 
@@ -20,7 +18,7 @@ extension Image {
         let interpolation: Image.Interpolation
 
         /// Initializes a new interpolation provider.
-        /// 
+        ///
         /// - Parameters:
         ///   - base: The base provider.
         ///   - interpolation: The interpolation of the image.

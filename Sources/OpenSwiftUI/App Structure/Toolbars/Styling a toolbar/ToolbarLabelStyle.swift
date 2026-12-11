@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 4, 2025.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -13,8 +13,7 @@ import Foundation
 /// Use this type in conjunction with modifiers like ``Scene/windowToolbarLabelStyle(fixed:)``
 /// and ``Scene/windowToolbarLabelStyle(_:)`` to customize the appearance of window toolbars
 /// managed by OpenSwiftUI.
-public struct ToolbarLabelStyle : Sendable, Equatable {
-
+public struct ToolbarLabelStyle: Sendable, Equatable {
     // MARK: - Checking characteristics
 
     /// The internal role of the toolbar style.
@@ -38,28 +37,26 @@ public struct ToolbarLabelStyle : Sendable, Equatable {
     // MARK: - Initializers
 
     /// Creates a toolbar style with the given role.
-    /// 
+    ///
     /// - Parameter role: The internal role of the toolbar style.
     package init(role: Role) {
         self.role = role
     }
 }
 
-extension ToolbarLabelStyle {
-
+package extension ToolbarLabelStyle {
     /// The role of the toolbar style.
-    package enum Role {
-
-        // The automatic toolbar style.
+    enum Role {
+        /// The automatic toolbar style.
         case automatic
 
-        // The title and icon from toolbar style.
+        /// The title and icon from toolbar style.
         case titleAndIcon
 
-        // The icon only toolbar style.
+        /// The icon only toolbar style.
         case iconOnly
 
-        // The title only toolbar style.
+        /// The title only toolbar style.
         case titleOnly
     }
 }

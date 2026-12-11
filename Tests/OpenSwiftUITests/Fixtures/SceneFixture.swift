@@ -8,14 +8,13 @@
 
 @testable import OpenSwiftUI
 
-/// Builds a scene the way `AppSceneGraph` does, but keeps the scene attribute
+/// Builds a scene the way `AppGraph` does, but keeps the scene attribute
 /// reachable so tests can change the scene and observe the outputs follow.
 ///
 /// Deliberately does *not* wrap `_makeScene` in `_GraphContext.withGraph`, so
 /// tests prove the scene flow works without an ambient graph.
 @MainActor
-struct SceneFixture<S> where S : Scene {
-
+struct SceneFixture<S: Scene> {
     /// The graph that owns every attribute of the scene.
     let graph: Graph
 
@@ -36,7 +35,7 @@ struct SceneFixture<S> where S : Scene {
         self.graph = graph
         self.scene = attribute
         self.inputs = inputs
-        self.outputs = S._makeScene(scene: _GraphValue(attribute: attribute), inputs: inputs)
+        outputs = S._makeScene(scene: _GraphValue(attribute: attribute), inputs: inputs)
     }
 
     /// Replaces the scene value and propagates the change through the graph.
@@ -46,7 +45,7 @@ struct SceneFixture<S> where S : Scene {
     }
 
     /// Changes one inherited environment key and propagates the change.
-    func setInherited<K>(_ key: K.Type, to value: K.Value) where K : EnvironmentKey {
+    func setInherited<K: EnvironmentKey>(_ key: K.Type, to value: K.Value) {
         inputs.environment.set(key, to: value)
         graph.flushPendingChanges()
     }

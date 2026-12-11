@@ -6,7 +6,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Foundation 
+import Foundation
 
-public struct LocalizedStringResource {
-}
+public struct LocalizedStringResource {}

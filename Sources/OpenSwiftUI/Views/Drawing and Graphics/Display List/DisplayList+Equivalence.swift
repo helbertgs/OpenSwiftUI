@@ -7,7 +7,6 @@
 // SPDX-License-Identifier: MIT
 
 extension DisplayList {
-
     /// Whether `other` draws the same thing, ignoring the `version`, `identity` and `seed` that every recording
     /// stamps anew.
     ///
@@ -20,15 +19,14 @@ extension DisplayList {
 }
 
 extension DisplayList.Item {
-
     func isEquivalent(to other: DisplayList.Item) -> Bool {
         guard frame == other.frame else { return false }
         switch (value, other.value) {
         case (.empty, .empty):
             return true
-        case (.content(let a), .content(let b)):
+        case let (.content(a), .content(b)):
             return a.value == b.value
-        case (.effect(let a, let listA), .effect(let b, let listB)):
+        case let (.effect(a, listA), .effect(b, listB)):
             return a.isEquivalent(to: b) && listA.isEquivalent(to: listB)
         default:
             return false
@@ -37,9 +35,8 @@ extension DisplayList.Item {
 }
 
 extension DisplayList.Effect {
-
     func isEquivalent(to other: DisplayList.Effect) -> Bool {
-        if case .mask(let a, let optionsA) = self, case .mask(let b, let optionsB) = other {
+        if case let .mask(a, optionsA) = self, case let .mask(b, optionsB) = other {
             return optionsA == optionsB && a.isEquivalent(to: b)
         }
         return self == other

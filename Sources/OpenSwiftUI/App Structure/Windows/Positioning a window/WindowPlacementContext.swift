@@ -4,7 +4,7 @@
 //
 // Created by Helbert Gomes on Jan 4, 2025.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
-// SPDX-License-Identifier: MIT 
+// SPDX-License-Identifier: MIT
 
 import Foundation
 
@@ -13,9 +13,8 @@ import Foundation
 ///
 /// The placement context provides information to be used when providing a new
 /// placement via the closure provided to the `defaultWindowPlacement(_:)` modifier.
-/// 
+///
 public struct WindowPlacementContext {
-
     // MARK: - Instance Properties
 
     /// The display on which new windows will be presented by default.
@@ -24,12 +23,12 @@ public struct WindowPlacementContext {
     public let defaultDisplay: DisplayProxy
 
     /// The list of current active scenes
-    public let windows: [WindowProxy] 
+    public let windows: [WindowProxy]
 
     // MARK: - Initializers
 
     /// Creates a new window placement context.
-    /// 
+    ///
     /// - Parameters:
     ///   - defaultDisplay: The display on which new windows will be presented by default.
     ///   - windows: The list of current active scenes.

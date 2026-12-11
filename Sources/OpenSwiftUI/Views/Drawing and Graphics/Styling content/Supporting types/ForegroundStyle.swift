@@ -10,31 +10,31 @@
 ///
 /// Resolves to the style set by `foregroundStyle(_:)`, or to black, the light-scheme primary color, if none was set.
 @frozen
-public struct ForegroundStyle : ShapeStyle {
+public struct ForegroundStyle: ShapeStyle {
 
-    @inlinable
-    public init() { }
+  @inlinable
+  public init() {}
 
-    /// The type of shape style this will resolve to.
-    public typealias Resolved = AnyShapeStyle
+  /// The type of shape style this will resolve to.
+  public typealias Resolved = AnyShapeStyle
 
-    public func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
-        environment.foregroundStyle ?? AnyShapeStyle(Color.black)
-    }
+  public func resolve(in environment: EnvironmentValues) -> AnyShapeStyle {
+    environment.foregroundStyle ?? AnyShapeStyle(Color.black)
+  }
 }
 
 /// The environment key that holds the current foreground style.
-struct ForegroundStyleKey : EnvironmentKey {
-    static var defaultValue: AnyShapeStyle? {
-        nil
-    }
+struct ForegroundStyleKey: EnvironmentKey {
+  static var defaultValue: AnyShapeStyle? {
+    nil
+  }
 }
 
 extension EnvironmentValues {
 
-    /// The foreground style set by `foregroundStyle(_:)`, or `nil` for the default.
-    var foregroundStyle: AnyShapeStyle? {
-        get { self[ForegroundStyleKey.self] }
-        set { self[ForegroundStyleKey.self] = newValue }
-    }
+  /// The foreground style set by `foregroundStyle(_:)`, or `nil` for the default.
+  var foregroundStyle: AnyShapeStyle? {
+    get { self[ForegroundStyleKey.self] }
+    set { self[ForegroundStyleKey.self] = newValue }
+  }
 }

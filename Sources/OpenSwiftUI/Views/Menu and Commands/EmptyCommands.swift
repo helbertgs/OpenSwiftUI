@@ -8,8 +8,7 @@
 
 import Swift
 
-public struct EmptyCommands : Commands {
-
+public struct EmptyCommands: Commands {
     // MARK: - Type Alias.
 
     /// The type of commands that represents the body of this command hierarchy.
@@ -26,5 +25,5 @@ public struct EmptyCommands : Commands {
     // MARK: - Constructor(s).
 
     /// Creates an empty command hierarchy.
-    @inlinable public init() { }
+    @inlinable public init() {}
 }

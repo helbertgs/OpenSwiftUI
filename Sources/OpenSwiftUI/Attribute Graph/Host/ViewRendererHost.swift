@@ -13,8 +13,7 @@
 ///
 /// Every host owns the ``ViewGraph`` of the view it renders.
 @MainActor
-protocol ViewRendererHost : AnyObject {
-
+protocol ViewRendererHost: AnyObject {
     /// The graph of the view this host renders.
     var viewGraph: ViewGraph { get }
 

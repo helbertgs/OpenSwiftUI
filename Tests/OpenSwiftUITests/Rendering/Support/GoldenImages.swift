@@ -17,11 +17,11 @@ enum GoldenImages {
     /// The name of the golden folder for the current platform.
     static var platform: String {
         #if os(Windows)
-        "windows"
+            "windows"
         #elseif os(macOS)
-        "macos"
+            "macos"
         #else
-        "linux"
+            "linux"
         #endif
     }
 
@@ -54,7 +54,7 @@ enum GoldenImages {
     /// Compares `pixels` with the stored golden, or writes it when updating.
     static func check(
         _ name: String, pixels: [UInt8], width: Int, height: Int, tolerance: Int = 0,
-        platform: String = GoldenImages.platform, root: URL = GoldenImages.root(), update: Bool = GoldenImages.isUpdating
+        platform: String = GoldenImages.platform, root: URL = GoldenImages.root(), update: Bool = GoldenImages.isUpdating,
     ) throws -> Outcome {
         let folder = directory(platform: platform, root: root)
         let file = folder.appendingPathComponent("\(name).rgba")
@@ -69,7 +69,7 @@ enum GoldenImages {
         guard FileManager.default.fileExists(atPath: file.path) else {
             return .skipped("No golden '\(name).rgba'. Set OPENSWIFTUI_UPDATE_GOLDEN=1 to create it.")
         }
-        let expected = [UInt8](try Data(contentsOf: file))
+        let expected = try [UInt8](Data(contentsOf: file))
         let report = PixelComparison.compare(pixels, expected, width: width, height: height, tolerance: tolerance)
         return report.isMatch ? .matched : .mismatch(report)
     }
@@ -77,16 +77,16 @@ enum GoldenImages {
     /// Asserts that `pixels` match the golden called `name`; skips the test when no golden exists.
     static func assertMatchesGolden(
         _ name: String, pixels: [UInt8], width: Int, height: Int, tolerance: Int = 0,
-        sourceLocation: SourceLocation = #_sourceLocation
+        sourceLocation: SourceLocation = #_sourceLocation,
     ) throws {
         let outcome = try check(name, pixels: pixels, width: width, height: height, tolerance: tolerance)
         switch outcome {
-            case .matched, .written:
-                break
-            case .skipped(let message):
-                try Test.cancel(Comment(rawValue: message), sourceLocation: sourceLocation)
-            case .mismatch(let report):
-                Issue.record("Golden '\(name)' differs: \(report)", sourceLocation: sourceLocation)
+        case .matched, .written:
+            break
+        case let .skipped(message):
+            try Test.cancel(Comment(rawValue: message), sourceLocation: sourceLocation)
+        case let .mismatch(report):
+            Issue.record("Golden '\(name)' differs: \(report)", sourceLocation: sourceLocation)
         }
     }
 }

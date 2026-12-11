@@ -9,8 +9,7 @@
 import Swift
 
 /// An alignment position along the horizontal axis.
-public struct VerticalAlignment : Equatable, Hashable, Sendable {
-
+public struct VerticalAlignment: Equatable, Hashable, Sendable {
     // MARK: - Private Property(ies).
 
     let key: AlignmentKey
@@ -41,10 +40,10 @@ public struct VerticalAlignment : Equatable, Hashable, Sendable {
     /// - Parameter id: An identifier that uniquely identifies the vertical
     ///   alignment.
     public init(_ id: AlignmentID.Type) {
-        self.key = .init(bits: ObjectIdentifier(id).hashValue)
+        key = .init(bits: ObjectIdentifier(id).hashValue)
     }
 
-    internal init(key: AlignmentKey) {
+    init(key: AlignmentKey) {
         self.key = key
     }
 }

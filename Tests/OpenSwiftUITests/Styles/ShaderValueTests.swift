@@ -7,8 +7,8 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-import Testing
 @testable import OpenSwiftUI
+import Testing
 
 @Suite("ShaderValue")
 struct ShaderValueTests {
@@ -18,7 +18,7 @@ struct ShaderValueTests {
         Shader(function: ShaderFunction(library: .default, name: "ripple"), arguments: arguments)
     }
 
-    @Test func equalFunctionAndArgumentsResolveToEqualValues() {
+    @Test func `equal function and arguments resolve to equal values`() {
         let a = Self.shader([.float(1), .float2(2, 3)]).resolve(in: Self.env)
         let b = Self.shader([.float(1), .float2(2, 3)]).resolve(in: Self.env)
         #expect(a == b)
@@ -27,7 +27,7 @@ struct ShaderValueTests {
         #expect(a != Shader(function: ShaderFunction(library: .default, name: "other"), arguments: [.float(1), .float2(2, 3)]).resolve(in: Self.env))
     }
 
-    @Test func resolvingNeedsNoGraphicsContext() {
+    @Test func `resolving needs no graphics context`() {
         // No GL context exists in this test, and none is needed: Shader.Resolved is a plain value.
         let resolved = Self.shader([.float(0.5)]).resolve(in: Self.env)
         #expect(resolved.arguments.count == 1)
@@ -35,7 +35,7 @@ struct ShaderValueTests {
         #expect(resolved.resolve(in: Self.env) == resolved)
     }
 
-    @Test func argumentsKeepDoublePrecision() {
+    @Test func `arguments keep double precision`() {
         let precise = 0.1 + 0.2
         #expect(Shader.Argument.float(precise) == Shader.Argument.float(precise))
         #expect(Shader.Argument.float(0.30000000000000004) != Shader.Argument.float(0.3))
@@ -44,13 +44,13 @@ struct ShaderValueTests {
         #expect(Shader.Argument.floatArray([1, 2]) == Shader.Argument.floatArray([1, 2]))
     }
 
-    @Test func resolvedShaderIsATerminalStyle() {
+    @Test func `resolved shader is A terminal style`() {
         let bounds = Rect3D(x: 0, y: 0, width: 10, height: 10)
         let resolved = Self.shader([]).resolve(in: Self.env)
         #expect(resolved.resolvedShading(in: bounds) == .shader(resolved, bounds))
     }
 
-    @Test func optionsAreCarried() {
+    @Test func `options are carried`() {
         var shader = Self.shader([])
         #expect(!shader.dithersColor)
         shader.options = [.dithersColor]

@@ -9,5 +9,5 @@
 import Foundation
 
 protocol FontModifier {
-    func resolve(_ context: Font.Context) -> Font.Resolved
+  func resolve(_ context: Font.Context) -> Font.Resolved
 }

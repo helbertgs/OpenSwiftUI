@@ -9,8 +9,7 @@
 import Swift
 
 /// A View created from a swift tuple of View values.
-@frozen public struct TupleView<T> : View {
-
+@frozen public struct TupleView<T>: View {
     // MARK: - Type Alias.
 
     /// The type of view representing the body of this view.
@@ -20,9 +19,11 @@ import Swift
     public typealias Body = Never
 
     // MARK: - Public Property(ies).
+
     public var value: T
 
     // MARK: - Constructor(s).
+
     @inlinable public init(_ value: T) {
         self.value = value
     }

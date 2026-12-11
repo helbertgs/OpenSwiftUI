@@ -8,8 +8,7 @@
 
 import Swift
 
-public struct _ViewModifier_Content<Modifier> : View where Modifier: ViewModifier {
-
+public struct _ViewModifier_Content<Modifier: ViewModifier>: View {
     // MARK: - Type Alias.
 
     public typealias Body = Never
@@ -31,7 +30,9 @@ public struct _ViewModifier_Content<Modifier> : View where Modifier: ViewModifie
     // MARK: - Static Function(s).
 
     /// Routes back to the `body` closure that `ViewModifier._makeView` was given: the content is the modified view.
-    public static func _makeView(view: _GraphValue<_ViewModifier_Content<Modifier>>, inputs: _ViewInputs) -> _ViewOutputs {
+    public static func _makeView(
+        view: _GraphValue<_ViewModifier_Content<Modifier>>, inputs: _ViewInputs,
+    ) -> _ViewOutputs {
         guard let contentBody = view.wrappedValue.contentBody else {
             fatalError("_ViewModifier_Content used outside of a modifier's body")
         }

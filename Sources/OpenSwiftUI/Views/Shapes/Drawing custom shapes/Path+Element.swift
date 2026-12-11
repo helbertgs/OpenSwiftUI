@@ -1,12 +1,10 @@
 import OpenSpatial
 
-extension Path {
-
+public extension Path {
     /// An element of a path.
-    @frozen public enum Element : BitwiseCopyable, Copyable, Equatable, Sendable {
-
+    @frozen enum Element: BitwiseCopyable, Copyable, Equatable, Sendable {
         // MARK: - Getting path elements
-        
+
         /// A line from the start point of the current subpath (if any) to the current point, which terminates the subpath.
         case closeSubpath
 

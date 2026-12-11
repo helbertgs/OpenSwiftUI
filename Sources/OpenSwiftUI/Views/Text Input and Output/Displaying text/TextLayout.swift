@@ -10,10 +10,9 @@
 import Foundation
 
 /// Breaks styled text into lines and places every glyph. All distances are in points, y grows downward.
-struct TextLayout : Equatable, Sendable {
-
+struct TextLayout: Equatable, Sendable {
     /// A stretch of text in one font.
-    struct Run : Equatable, @unchecked Sendable {
+    struct Run: Equatable, @unchecked Sendable {
         static func == (lhs: Run, rhs: Run) -> Bool {
             lhs.text == rhs.text && lhs.face === rhs.face && lhs.pointSize == rhs.pointSize
                 && lhs.kerning == rhs.kerning && lhs.tracking == rhs.tracking
@@ -29,7 +28,7 @@ struct TextLayout : Equatable, Sendable {
     }
 
     /// How the text is broken and placed.
-    struct Options : Equatable, Sendable {
+    struct Options: Equatable, Sendable {
         /// The width lines may take. `nil` means no limit.
         var width: Double?
         var alignment: TextAlignment = .leading
@@ -39,7 +38,7 @@ struct TextLayout : Equatable, Sendable {
     }
 
     /// A glyph at its final place.
-    struct PlacedGlyph : Equatable, Sendable {
+    struct PlacedGlyph: Equatable, Sendable {
         /// The index of the run the glyph came from.
         var run: Int
         var glyph: UInt32
@@ -49,7 +48,7 @@ struct TextLayout : Equatable, Sendable {
         var advance: Double
     }
 
-    struct Line : Equatable, Sendable {
+    struct Line: Equatable, Sendable {
         var glyphs: [PlacedGlyph]
         /// Distance from the left edge of the layout to the start of the line.
         var x: Double
@@ -115,7 +114,7 @@ struct TextLayout : Equatable, Sendable {
                 index += 1
             }
             let tail = Self.truncate(rest, runs: runs, width: limit, mode: options.truncation)
-            pieces = Array(pieces[0..<maximum])
+            pieces = Array(pieces[0 ..< maximum])
             pieces[maximum - 1] = Piece(items: tail, hardBreak: true, joiner: nil)
             truncated.insert(maximum - 1)
         }
@@ -134,20 +133,29 @@ struct TextLayout : Equatable, Sendable {
             let descent = source.map { -metrics[$0].descender }.max() ?? 0
             let height = source.map { metrics[$0].lineHeight }.max() ?? 0
             let lineWidth = Self.width(of: piece.items)
-            let x: Double
-            switch options.alignment {
-            case .leading: x = 0
-            case .center: x = (container - lineWidth) / 2
-            case .trailing: x = container - lineWidth
+            let x: Double = switch options.alignment {
+            case .leading: 0
+            case .center: (container - lineWidth) / 2
+            case .trailing: container - lineWidth
             }
             let baseline = top + ascent
             var pen = x
             var glyphs: [PlacedGlyph] = []
             for (i, item) in piece.items.enumerated() where item.kind != .newline {
-                glyphs.append(PlacedGlyph(run: item.run, glyph: item.glyph, x: pen + item.xOffset, y: baseline + item.yOffset, advance: item.advance))
+                glyphs.append(
+                    PlacedGlyph(
+                        run: item.run, glyph: item.glyph, x: pen + item.xOffset, y: baseline + item.yOffset,
+                        advance: item.advance,
+                    ),
+                )
                 pen += item.advance + (i == piece.items.count - 1 ? 0 : item.tracking)
             }
-            placed.append(Line(glyphs: glyphs, x: x, baseline: baseline, top: top, width: lineWidth, height: height, ascent: ascent, descent: descent, isTruncated: truncated.contains(n)))
+            placed.append(
+                Line(
+                    glyphs: glyphs, x: x, baseline: baseline, top: top, width: lineWidth, height: height,
+                    ascent: ascent, descent: descent, isTruncated: truncated.contains(n),
+                ),
+            )
             top += height + (n == pieces.count - 1 ? 0 : options.lineSpacing)
         }
         lines = placed
@@ -163,9 +171,16 @@ struct TextLayout : Equatable, Sendable {
             let utf8 = Array(run.text.utf8)
             for glyph in shaped {
                 let byte = glyph.cluster < utf8.count ? utf8[glyph.cluster] : 0
-                let kind: Item.Kind = (byte == 0x0A || byte == 0x0D) ? .newline : (byte == 0x20 || byte == 0x09) ? .space : .glyph
-                result.append(Item(run: index, glyph: glyph.glyph, advance: glyph.advance + run.kerning, tracking: run.tracking,
-                                   xOffset: glyph.xOffset, yOffset: glyph.yOffset, kind: kind))
+                let kind: Item.Kind =
+                    (byte == 0x0A || byte == 0x0D)
+                        ? .newline : (byte == 0x20 || byte == 0x09) ? .space : .glyph
+                result.append(
+                    Item(
+                        run: index, glyph: glyph.glyph, advance: glyph.advance + run.kerning,
+                        tracking: run.tracking,
+                        xOffset: glyph.xOffset, yOffset: glyph.yOffset, kind: kind,
+                    ),
+                )
             }
         }
         return result
@@ -197,43 +212,64 @@ struct TextLayout : Equatable, Sendable {
 
         func finish(hard: Bool, joiner: Item? = nil) {
             pieces.append(Piece(items: line, hardBreak: hard, joiner: joiner))
-            line = []; lineWidth = 0; spaces = []; spacesWidth = 0
+            line = []
+            lineWidth = 0
+            spaces = []
+            spacesWidth = 0
         }
 
         func flushWord() {
             guard !word.isEmpty else { return }
-            defer { word = []; wordWidth = 0 }
-            if !line.isEmpty, lineWidth + spacesWidth + wordWidth - (word.last?.tracking ?? 0) > width + epsilon {
+            defer {
+                word = []
+                wordWidth = 0
+            }
+            if !line.isEmpty,
+               lineWidth + spacesWidth + wordWidth - (word.last?.tracking ?? 0) > width + epsilon
+            {
                 finish(hard: false, joiner: spaces.first)
             }
-            if line.isEmpty { spaces = []; spacesWidth = 0 }
+            if line.isEmpty {
+                spaces = []
+                spacesWidth = 0
+            }
             if wordWidth - (word.last?.tracking ?? 0) > width + epsilon, line.isEmpty {
                 // The word alone is too wide: cut it where it stops fitting.
                 var rest = word[...]
                 while !rest.isEmpty {
-                    var taken = 0, used = 0.0
+                    var taken = 0
+                    var used = 0.0
                     for item in rest {
                         if taken > 0, used + advance(item) > width + epsilon { break }
-                        used += advance(item); taken += 1
+                        used += advance(item)
+                        taken += 1
                     }
-                    line.append(contentsOf: rest.prefix(taken)); lineWidth = used
+                    line.append(contentsOf: rest.prefix(taken))
+                    lineWidth = used
                     rest = rest.dropFirst(taken)
                     if !rest.isEmpty { finish(hard: false) }
                 }
                 return
             }
-            line.append(contentsOf: spaces); lineWidth += spacesWidth
-            line.append(contentsOf: word); lineWidth += wordWidth
-            spaces = []; spacesWidth = 0
+            line.append(contentsOf: spaces)
+            lineWidth += spacesWidth
+            line.append(contentsOf: word)
+            lineWidth += wordWidth
+            spaces = []
+            spacesWidth = 0
         }
 
         for item in items {
             switch item.kind {
             case .glyph:
-                word.append(item); wordWidth += advance(item)
+                word.append(item)
+                wordWidth += advance(item)
             case .space:
                 flushWord()
-                if !line.isEmpty { spaces.append(item); spacesWidth += advance(item) }
+                if !line.isEmpty {
+                    spaces.append(item)
+                    spacesWidth += advance(item)
+                }
             case .newline:
                 flushWord()
                 finish(hard: true)
@@ -246,9 +282,12 @@ struct TextLayout : Equatable, Sendable {
 
     // MARK: Truncation
 
-    private static func truncate(_ items: [Item], runs: [Run], width: Double, mode: Text.TruncationMode) -> [Item] {
+    private static func truncate(
+        _ items: [Item], runs: [Run], width: Double, mode: Text.TruncationMode,
+    ) -> [Item] {
         let visible = items.filter { $0.kind != .newline }
-        guard let reference = visible.last?.run ?? items.last?.run, runs.indices.contains(reference) else { return visible }
+        guard let reference = visible.last?.run ?? items.last?.run, runs.indices.contains(reference)
+        else { return visible }
         let ellipsis = Self.ellipsis(in: runs[reference], run: reference)
         let ellipsisWidth = ellipsis.reduce(0) { $0 + $1.advance + $1.tracking }
         guard width.isFinite else {
@@ -257,19 +296,23 @@ struct TextLayout : Equatable, Sendable {
         let room = max(0, width - ellipsisWidth)
 
         func prefix(fitting room: Double) -> [Item] {
-            var used = 0.0, result: [Item] = []
+            var used = 0.0
+            var result: [Item] = []
             for item in visible {
                 if used + item.advance + item.tracking > room + 1e-9 { break }
-                used += item.advance + item.tracking; result.append(item)
+                used += item.advance + item.tracking
+                result.append(item)
             }
             while result.last?.kind == .space { result.removeLast() }
             return result
         }
         func suffix(fitting room: Double) -> [Item] {
-            var used = 0.0, result: [Item] = []
+            var used = 0.0
+            var result: [Item] = []
             for item in visible.reversed() {
                 if used + item.advance + item.tracking > room + 1e-9 { break }
-                used += item.advance + item.tracking; result.insert(item, at: 0)
+                used += item.advance + item.tracking
+                result.insert(item, at: 0)
             }
             while result.first?.kind == .space { result.removeFirst() }
             return result
@@ -291,7 +334,10 @@ struct TextLayout : Equatable, Sendable {
             if dots.allSatisfy({ $0.glyph != 0 }) { glyphs = dots }
         }
         return glyphs.map {
-            Item(run: index, glyph: $0.glyph, advance: $0.advance + run.kerning, tracking: run.tracking, xOffset: $0.xOffset, yOffset: $0.yOffset, kind: .glyph)
+            Item(
+                run: index, glyph: $0.glyph, advance: $0.advance + run.kerning, tracking: run.tracking,
+                xOffset: $0.xOffset, yOffset: $0.yOffset, kind: .glyph,
+            )
         }
     }
 }

@@ -9,8 +9,7 @@
 import Swift
 
 /// An empty widget configuration.
-@frozen public struct EmptyWidgetConfiguration : WidgetConfiguration {
-
+@frozen public struct EmptyWidgetConfiguration: WidgetConfiguration {
     // MARK: - Associated Type(s).
 
     /// The type of widget configuration representing the body of this configuration.
@@ -20,11 +19,11 @@ import Swift
     // MARK: - Property(ies).
 
     /// The content and behavior of the widget.
-    public var body : Never {
+    public var body: Never {
         fatalError()
     }
 
     // MARK: - Constructor(s).
 
-    @inlinable public init() { }
+    @inlinable public init() {}
 }

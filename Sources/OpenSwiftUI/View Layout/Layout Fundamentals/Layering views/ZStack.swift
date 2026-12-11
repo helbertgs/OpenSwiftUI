@@ -15,8 +15,7 @@
 ///         Color.red.frame(width: 10, height: 10)
 ///         Color.blue.frame(width: 20, height: 20)
 ///     }
-public struct ZStack<Content> where Content : View {
-
+public struct ZStack<Content: View> {
     public var _tree: _VariadicView.Tree<_ZStackLayout, Content>
 
     /// Creates an instance with the given alignment.
@@ -36,7 +35,6 @@ public struct ZStack<Content> where Content : View {
 /// The layout root of a ``ZStack``.
 @frozen
 public struct _ZStackLayout {
-
     public var alignment: Alignment
 
     @inlinable
@@ -45,23 +43,23 @@ public struct _ZStackLayout {
     }
 }
 
-extension _ZStackLayout : _VariadicView_Root {
-}
+extension _ZStackLayout: _VariadicView_Root {}
 
-extension ZStack : View {
-
+extension ZStack: View {
     public typealias Body = Never
 
     /// Every child is proposed the stack's proposal, the stack is as big as its biggest child in each dimension,
     /// and each child is placed by `alignment`. Children are drawn in declaration order: the first is at the bottom.
-    public static func _makeView(view: _GraphValue<ZStack<Content>>, inputs: _ViewInputs) -> _ViewOutputs {
+    public static func _makeView(view: _GraphValue<ZStack<Content>>, inputs: _ViewInputs)
+        -> _ViewOutputs
+    {
         let graph = inputs.graph
         return .makeContainer(
             content: graph.rule(name: "ZStack.content") { view.wrappedValue._tree.content },
             arrangement: graph.rule(name: "ZStack.arrangement") {
                 ContainerArrangement(kind: .layered(view.wrappedValue._tree.root.alignment), spacing: nil)
             },
-            inputs: inputs
+            inputs: inputs,
         )
     }
 }
