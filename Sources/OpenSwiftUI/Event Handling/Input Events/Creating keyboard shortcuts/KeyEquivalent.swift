@@ -6,7 +6,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Swift
+import Foundation
 
 /// Key equivalents consist of a letter, punctuation, or function key that can
 /// be combined with an optional set of modifier keys to specify a keyboard
@@ -26,7 +26,14 @@ import Swift
 /// equivalent to Command-Shift-] on ANSI keyboards, but would produce a
 /// different shortcut for keyboard layouts where punctuation characters are in
 /// different locations.
-public struct KeyEquivalent: Sendable {
+public struct KeyEquivalent : Equatable, Hashable, Sendable {
+
+    // MARK: - Property(ies).
+    
+    /// The character value that the key equivalent represents.
+    public let character: Character
+    
+    // MARK: - Static Property(ies).
 
   // MARK: - Property(ies).
 
@@ -86,41 +93,7 @@ public struct KeyEquivalent: Sendable {
   }
 }
 
-extension KeyEquivalent: Hashable {
-
-  /// Hashes the essential components of this value by feeding them into the
-  /// given hasher.
-  ///
-  /// Implement this method to conform to the `Hashable` protocol. The
-  /// components used for hashing must be the same as the components compared
-  /// in your type's `==` operator implementation. Call `hasher.combine(_:)`
-  /// with each of these components.
-  ///
-  /// - Important: In your implementation of `hash(into:)`,
-  ///   don't call `finalize()` on the `hasher` instance provided,
-  ///   or replace it with a different instance.
-  ///   Doing so may become a compile-time error in the future.
-  ///
-  /// - Parameter hasher: The hasher to use when combining the components
-  ///   of this instance.
-  public func hash(into hasher: inout Hasher) {
-    hasher.combine(character)
-  }
-
-  /// Returns a Boolean value indicating whether two values are equal.
-  ///
-  /// Equality is the inverse of inequality. For any values `a` and `b`,
-  /// `a == b` implies that `a != b` is `false`.
-  ///
-  /// - Parameters:
-  ///   - lhs: A value to compare.
-  ///   - rhs: Another value to compare.
-  public static func == (a: KeyEquivalent, b: KeyEquivalent) -> Bool {
-    a.character == b.character
-  }
-}
-
-extension KeyEquivalent: ExpressibleByExtendedGraphemeClusterLiteral {
+extension KeyEquivalent : ExpressibleByExtendedGraphemeClusterLiteral {
 
   // MARK: - Type Alias.
 

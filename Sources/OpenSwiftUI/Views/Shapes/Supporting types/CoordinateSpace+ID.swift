@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 extension CoordinateSpace {
-    enum ID: String, Codable, Equatable, Hashable, Sendable {
+    public enum ID : String, Codable, Equatable, Hashable, Sendable {
         case hostingView
         case immersiveSpace
         case viewGraphHost

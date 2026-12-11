@@ -63,8 +63,9 @@ import Foundation
 ///         case general
 ///         case advanced
 ///     }
-///
-@MainActor @preconcurrency public struct OpenSettingsAction: Equatable, Sendable {
+/// 
+public struct OpenSettingsAction : Equatable, Sendable {
+
     /// Opens the window associated to the ``Settings`` scene defined by this
     /// app, if one exists.
     ///
@@ -80,7 +81,7 @@ import Foundation
     /// simplify call site syntax, see
     /// [Methods with Special Names](https://docs.swift.org/swift-book/ReferenceManual/Declarations.html#ID622)
     /// in *The Swift Programming Language*.
-    @MainActor @preconcurrency public func callAsFunction() {
+    public func callAsFunction() {
         fatalError("not implemented yet")
     }
 }

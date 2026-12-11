@@ -35,7 +35,7 @@ public extension MenuBarExtraStyle where Self == WindowMenuBarExtraStyle {
 /// Use ``MenuBarExtraStyle/menu`` to construct this style.
 public struct PullDownMenuBarExtraStyle: MenuBarExtraStyle {
     /// Creates a pull down menu bar extra style.
-    package init() {}
+    init() { }
 }
 
 public extension MenuBarExtraStyle where Self == PullDownMenuBarExtraStyle {
@@ -48,7 +48,7 @@ public extension MenuBarExtraStyle where Self == PullDownMenuBarExtraStyle {
 /// You can also use ``MenuBarExtraStyle/automatic`` to construct this style.
 public struct AutomaticMenuBarExtraStyle: MenuBarExtraStyle {
     /// Creates an automatic menu bar extra style.
-    package init() {}
+    init() { }
 }
 
 public extension MenuBarExtraStyle where Self == AutomaticMenuBarExtraStyle {

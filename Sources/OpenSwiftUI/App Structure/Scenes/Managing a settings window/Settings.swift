@@ -83,7 +83,7 @@ public struct Settings<Content: View>: Scene {
     /// The content of the settings scene.
     ///
     /// - Parameter content: A view that represents the content of the scene.
-    package let content: Content
+    let content: () -> Content
 
     /// The content and behavior of the scene.
     ///
@@ -94,7 +94,7 @@ public struct Settings<Content: View>: Scene {
     ///
     /// Swift infers the scene's ``OpenSwiftUI/Scene/Body-swift.associatedtype``
     /// associated type based on the contents of the `body` property.
-    @MainActor @preconcurrency public var body: Never {
+    public var body: Never { 
         fatalError()
     }
 
@@ -127,8 +127,8 @@ public struct Settings<Content: View>: Scene {
     /// compile the settings scene only in Windows, as shown in the example above.
     ///
     /// - Parameter content: A view that represents the content of the scene.
-    public init(@ViewBuilder content: () -> Content) {
-        self.content = content()
+    public init(@ContentBuilder content: @escaping () -> Content) {
+        self.content = content
     }
 
     /// Creates the settings scene's representation in the OpenSwiftUI scene graph.

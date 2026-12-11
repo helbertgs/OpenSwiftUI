@@ -6,7 +6,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-enum CoordinateSpace: Equatable, Hashable {
+public enum CoordinateSpace: Equatable, Hashable {
     case local
     case named(AnyHashable)
     case global
