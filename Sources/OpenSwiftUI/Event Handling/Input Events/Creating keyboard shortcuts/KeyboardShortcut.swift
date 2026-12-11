@@ -6,11 +6,17 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // SPDX-License-Identifier: MIT
 
-import Swift
+import Foundation
 
 /// Keyboard shortcuts describe combinations of keys on a keyboard that the user
 /// can press in order to activate a button or toggle.
-public struct KeyboardShortcut: Sendable {
+public struct KeyboardShortcut : Equatable, Hashable, Sendable {
+    
+    // MARK: - Property(ies).
+    
+    /// The key equivalent that the user presses in conjunction with any
+    /// specified modifier keys to activate the shortcut.
+    public let key: KeyEquivalent
 
   // MARK: - Property(ies).
 
@@ -54,42 +60,5 @@ public struct KeyboardShortcut: Sendable {
     self.key = key
     self.modifiers = modifiers
     self.localization = localization
-  }
-}
-
-extension KeyboardShortcut: Equatable {
-  /// Returns a Boolean value indicating whether two values are equal.
-  ///
-  /// Equality is the inverse of inequality. For any values `a` and `b`,
-  /// `a == b` implies that `a != b` is `false`.
-  ///
-  /// - Parameters:
-  ///   - lhs: A value to compare.
-  ///   - rhs: Another value to compare.
-  public static func == (lhs: KeyboardShortcut, rhs: KeyboardShortcut) -> Bool {
-    lhs.key == rhs.key && lhs.localization == rhs.localization && lhs.modifiers == rhs.modifiers
-  }
-}
-
-extension KeyboardShortcut: Hashable {
-  /// Hashes the essential components of this value by feeding them into the
-  /// given hasher.
-  ///
-  /// Implement this method to conform to the `Hashable` protocol. The
-  /// components used for hashing must be the same as the components compared
-  /// in your type's `==` operator implementation. Call `hasher.combine(_:)`
-  /// with each of these components.
-  ///
-  /// - Important: In your implementation of `hash(into:)`,
-  ///   don't call `finalize()` on the `hasher` instance provided,
-  ///   or replace it with a different instance.
-  ///   Doing so may become a compile-time error in the future.
-  ///
-  /// - Parameter hasher: The hasher to use when combining the components
-  ///   of this instance.
-  public func hash(into hasher: inout Hasher) {
-    hasher.combine(self.key)
-    hasher.combine(self.localization)
-    hasher.combine(self.modifiers)
   }
 }

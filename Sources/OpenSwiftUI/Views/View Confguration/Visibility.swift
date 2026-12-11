@@ -13,7 +13,8 @@ import Swift
 ///
 /// For example, the preferred visibility of list row separators can be
 /// configured using the ``View/listRowSeparator(_:edges:)``.
-@frozen public enum Visibility: String, CaseIterable, Hashable {
+@frozen public enum Visibility : String, CaseIterable, Codable, Equatable, Hashable {
+
     /// The element may be visible or hidden depending on the policies of the
     /// component accepting the visibility configuration.
     ///
