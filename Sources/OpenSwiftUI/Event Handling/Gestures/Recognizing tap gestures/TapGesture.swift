@@ -30,6 +30,7 @@ import Foundation
 ///                 .gesture(tap)
 ///         }
 ///     }
+@MainActor
 public struct TapGesture : Gesture, Sendable {
 
     /// The required number of tap events.
@@ -43,7 +44,7 @@ public struct TapGesture : Gesture, Sendable {
     /// - Parameter count: The required number of taps to complete the tap
     ///   gesture.
     public init(count: Int = 1) {
-        self.count = count
+        self.count = max(count, 1)
         self.inputKinds = .all
     }
 
@@ -52,6 +53,41 @@ public struct TapGesture : Gesture, Sendable {
 
     /// The type representing the gesture's value.
     public typealias Value = Void
+
+    public static func _makeGesture(gesture: TapGesture, inputs: _GestureInputs) -> _GestureOutputs<Void> {
+        let slot = inputs.slots.allocate()
+        let count = gesture.count
+        return _GestureOutputs(GestureNode(
+            run: { event, store in
+                var state = store.values[slot] as? State ?? State()
+                defer { store.values[slot] = state }
+                switch event.kind {
+                case .down:
+                    state.pressed = true
+                    return .possible
+                case .move:
+                    if !event.isInside { state.pressed = false; state.taps = 0; return .failed }
+                    return .possible
+                case .up:
+                    guard state.pressed, event.isInside else { state = State(); return .failed }
+                    state.pressed = false
+                    state.taps = event.time - state.lastTime <= InputRouter.multipleTapInterval ? state.taps + 1 : 1
+                    state.lastTime = event.time
+                    if state.taps >= count { state = State(); return .ended(()) }
+                    return .possible
+                case .cancel:
+                    state = State()
+                    return .failed
+                case .tick:
+                    return .possible
+                }
+            },
+            reset: { store in
+                // The count of taps lives on between presses; only the press itself is forgotten.
+                if var state = store.values[slot] as? State { state.pressed = false; store.values[slot] = state }
+            },
+        ))
+    }
 }
 
 extension TapGesture {
@@ -68,5 +104,14 @@ extension TapGesture {
     public init(count: Int = 1, inputKinds: GestureInputKinds = .all) {
         self.count = count
         self.inputKinds = inputKinds
+    }
+}
+
+extension TapGesture {
+
+    private struct State {
+        var pressed = false
+        var taps = 0
+        var lastTime = -Double.infinity
     }
 }

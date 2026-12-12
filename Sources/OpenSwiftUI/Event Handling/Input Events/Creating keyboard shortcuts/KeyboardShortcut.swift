@@ -11,12 +11,6 @@ import Foundation
 /// Keyboard shortcuts describe combinations of keys on a keyboard that the user
 /// can press in order to activate a button or toggle.
 public struct KeyboardShortcut : Equatable, Hashable, Sendable {
-    
-    // MARK: - Property(ies).
-    
-    /// The key equivalent that the user presses in conjunction with any
-    /// specified modifier keys to activate the shortcut.
-    public let key: KeyEquivalent
 
   // MARK: - Property(ies).
 

@@ -13,8 +13,12 @@ import OpenSwiftUI
 struct MyApp: App {
     var body: some Scene {
         Window("OpenSwiftUI", id: "open-swiftui") {
-            Text("Hello, World!")
-                .foregroundColor(Color.white)
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.blue)
+                .frame(width: 100, height: 100, alignment: .center)
+                .onTapGesture {
+                    print("Hello, World!")
+                }
         }
         .defaultSize(Size3D(width: 900, height: 450))
     }

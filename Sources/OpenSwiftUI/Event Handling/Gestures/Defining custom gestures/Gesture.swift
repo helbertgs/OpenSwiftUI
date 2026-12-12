@@ -23,7 +23,15 @@ public protocol Gesture<Value> {
     associatedtype Body : Gesture
 
     /// The content and behavior of the gesture.
-    @MainActor var body: Self.Body { get }
+    var body: Self.Body { get }
+
+    static func _makeGesture(gesture: Self, inputs: _GestureInputs) -> _GestureOutputs<Self.Value>
+}
+
+public extension Gesture {
+    static func _makeGesture(gesture: Self, inputs: _GestureInputs) -> _GestureOutputs<Self.Value> where Self.Body.Value == Self.Value {
+        Body._makeGesture(gesture: gesture.body, inputs: inputs)
+    }
 }
 
 extension Gesture {
@@ -37,7 +45,7 @@ extension Gesture {
     ///
     /// - Returns: A gesture that's a sequence of two gestures.
     public func sequenced<Other>(before other: Other) -> SequenceGesture<Self, Other> where Other : Gesture {
-        fatalError("Not implemented yet")
+        SequenceGesture(self, other)
     }
 }
 
@@ -51,7 +59,7 @@ extension Gesture {
     ///
     /// - Returns: A gesture with two simultaneous gestures.
     public func simultaneously<Other>(with other: Other) -> SimultaneousGesture<Self, Other> where Other : Gesture {
-        fatalError("Not implemented yet")
+        SimultaneousGesture(self, other)
     }
 }
 
@@ -67,7 +75,7 @@ extension Gesture {
     ///   only one of them can succeed. SwiftUI gives precedence to the first
     ///   gesture.
     public func exclusively<Other>(before other: Other) -> ExclusiveGesture<Self, Other> where Other : Gesture {
-        fatalError("Not implemented yet")
+        ExclusiveGesture(self, other)
     }
 }
 
@@ -83,8 +91,8 @@ extension Gesture {
     ///   `action` closure's parameter contains the final value of the gesture.
     ///
     /// - Returns: A gesture that triggers `action` when the gesture ends.
-    public func onEnded(_ action: @escaping (Self.Value) -> Void) -> _EndedGesture<Self> {
-        fatalError("Not implemented yet")
+    public func onEnded(_ action: @escaping (Value) -> Void) -> _EndedGesture<Self> {
+        _EndedGesture(base: self, action: action)
     }
 }
 
@@ -98,8 +106,8 @@ extension Gesture where Self.Value : Equatable {
     ///
     /// - Returns: A gesture that triggers `action` when this gesture's value
     ///   changes.
-    public func onChanged(_ action: @escaping (Self.Value) -> Void) -> _ChangedGesture<Self> {
-        fatalError("Not implemented yet")
+    public func onChanged(_ action: @escaping (Value) -> Void) -> _ChangedGesture<Self> where Value: Equatable {
+        _ChangedGesture(base: self, action: action)
     }
 }
 
@@ -132,7 +140,7 @@ extension Gesture {
     ///   to its initial value when the user or the system ends or cancels the
     ///   gesture.
     public func updating<State>(_ state: GestureState<State>, body: @escaping (Self.Value, inout State, inout Transaction) -> Void) -> GestureStateGesture<Self, State> {
-        fatalError("Not implemented yet")
+         GestureStateGesture(base: self, state: state, body: body)
     }
 }
 
@@ -153,12 +161,14 @@ extension Gesture {
     }
 }
 
-extension Never : Gesture {
-    public typealias Value = Void
+extension Never: Gesture {
+    public typealias Value = Never
+    public static func _makeGesture(gesture _: Never, inputs _: _GestureInputs) -> _GestureOutputs<Never> {
+        fatalError()
+    }
 }
 
-extension Gesture where Self.Body == Never {
-    public var body: Never {
-        fatalError("Not implemented yet")
-    }
+
+public extension Gesture where Body == Never {
+    var body: Never { fatalError("\(Self.self) is a primitive gesture: it has no body") }
 }
