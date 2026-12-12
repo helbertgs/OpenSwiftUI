@@ -27,11 +27,11 @@ extension KeyboardShortcut {
   /// ``KeyboardShortcut/Localization-swift.struct/withoutMirroring``
   /// to tell the system that they won't be flipped when running in a
   /// right-to-left context.
-  public struct Localization: Sendable {
+  public struct Localization: Equatable, Hashable, Sendable {
 
     // MARK: - Property(ies).
 
-    var style: Style
+    let style: Style
 
     // MARK: - Static Property(ies).
 

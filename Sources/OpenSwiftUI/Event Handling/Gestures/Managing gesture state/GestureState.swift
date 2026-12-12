@@ -38,13 +38,21 @@ import Foundation
 ///                 .gesture(longPress)
 ///         }
 ///     }
-public struct GestureState<Value> : DynamicProperty {
+@MainActor
+@propertyWrapper
+public struct GestureState<Value> : DynamicProperty, ~Sendable {
+
+    let _initial: Value
+    let _reset: ((Value, inout Transaction) -> Void)?
+    var _box: GestureStateBox<Value>?
 
     /// Creates a view state that's derived from a gesture.
     ///
     /// - Parameter wrappedValue: A wrapped value for the gesture state
     ///   property.
     public init(wrappedValue: Value) {
+        _initial = wrappedValue
+        _reset = nil
     }
 
     /// Creates a view state that's derived from a gesture with an initial
@@ -53,6 +61,7 @@ public struct GestureState<Value> : DynamicProperty {
     /// - Parameter initialValue: An initial value for the gesture state
     ///   property.
     public init(initialValue: Value) {
+        self.init(wrappedValue: initialValue)
     }
 
     /// Creates a view state that's derived from a gesture with a wrapped state
@@ -63,6 +72,8 @@ public struct GestureState<Value> : DynamicProperty {
     ///   - resetTransaction: A transaction that provides metadata for view
     ///     updates.
     public init(wrappedValue: Value, resetTransaction: Transaction) {
+        _initial = wrappedValue
+        _reset = { _, transaction in transaction = resetTransaction }
     }
 
     /// Creates a view state that's derived from a gesture with an initial state
@@ -73,6 +84,7 @@ public struct GestureState<Value> : DynamicProperty {
     ///   - resetTransaction: A transaction that provides metadata for view
     ///     updates.
     public init(initialValue: Value, resetTransaction: Transaction) {
+        self.init(wrappedValue: initialValue, resetTransaction: resetTransaction)
     }
 
     /// Creates a view state that's derived from a gesture with a wrapped state
@@ -82,6 +94,8 @@ public struct GestureState<Value> : DynamicProperty {
     ///   - wrappedValue: A wrapped value for the gesture state property.
     ///   - reset: A closure that provides a ``Transaction``.
     public init(wrappedValue: Value, reset: @escaping (Value, inout Transaction) -> Void) {
+        _initial = wrappedValue
+        _reset = reset
     }
 
     /// Creates a view state that's derived from a gesture with an initial state
@@ -91,36 +105,40 @@ public struct GestureState<Value> : DynamicProperty {
     ///   - initialValue: An initial state value.
     ///   - reset: A closure that provides a ``Transaction``.
     public init(initialValue: Value, reset: @escaping (Value, inout Transaction) -> Void) {
+        self.init(wrappedValue: initialValue, reset: reset)
     }
 
     /// The wrapped value referenced by the gesture state property.
     public var wrappedValue: Value {
-        fatalError("Not implemented yet")
+        guard let box = _box else { return _initial }
+        return box.attribute.wrappedValue
     }
 
     /// A binding to the gesture state property.
     public var projectedValue: GestureState<Value> {
-        fatalError("Not implemented yet")
+        self
+    }
+
+    func set(_ value: Value, transaction: Transaction) {
+        guard let box = _box else { return }
+        box.attribute.graph.perform(transaction) { box.attribute.wrappedValue = value }
+    }
+
+    func reset() {
+        guard let box = _box else { return }
+        var transaction = Transaction()
+        _reset?(box.attribute.wrappedValue, &transaction)
+        box.attribute.graph.perform(transaction) { box.attribute.wrappedValue = _initial }
+    }
+
+    public static func _makeProperty(in buffer: inout _DynamicPropertyBuffer, container: _GraphValue<some Any>, fieldOffset: Int, inputs: inout _GraphInputs) {
+        let state = withUnsafeBytes(of: container.wrappedValue) { bytes in
+            (bytes.baseAddress! + fieldOffset).assumingMemoryBound(to: GestureState<Value>.self).pointee
+        }
+        let attribute = inputs.environment.graph.input(name: "gestureState \(Value.self)", state._initial)
+        buffer.append(GestureStateBox<Value>.Handle(box: GestureStateBox(attribute: attribute)), fieldOffset: fieldOffset)
     }
 }
 
-extension GestureState : @unchecked Sendable where Value : Sendable {
-}
-
-extension GestureState where Value : ExpressibleByNilLiteral {
-
-    /// Creates a view state that's derived from a gesture with a transaction to
-    /// reset it.
-    ///
-    /// - Parameter resetTransaction: A transaction that provides metadata for
-    ///   view updates.
-    public init(resetTransaction: Transaction = Transaction()) {
-    }
-
-    /// Creates a view state that's derived from a gesture with a closure that
-    /// provides a transaction to reset it.
-    ///
-    /// - Parameter reset: A closure that provides a ``Transaction``.
-    public init(reset: @escaping (Value, inout Transaction) -> Void) {
-    }
+extension GestureState : Sendable where Value : Sendable {
 }

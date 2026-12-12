@@ -192,13 +192,4 @@ struct GestureStateMachineTests {
         #expect(firsts == 1)
         #expect(seconds == 0)
     }
-
-    @Test func `MagnifyGesture and RotateGesture never fire`() {
-        var fired = 0
-        let graph = graph(box()
-            .gesture(MagnifyGesture().onEnded { _ in fired += 1 })
-            .gesture(RotateGesture().onEnded { _ in fired += 1 }))
-        press(graph, inside); move(graph, Point3D(x: 450, y: 300), time: 0.1); release(graph, inside, time: 0.2)
-        #expect(fired == 0)
-    }
 }

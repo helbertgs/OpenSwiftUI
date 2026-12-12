@@ -28,13 +28,6 @@ import Foundation
 /// different locations.
 public struct KeyEquivalent : Equatable, Hashable, Sendable {
 
-    // MARK: - Property(ies).
-    
-    /// The character value that the key equivalent represents.
-    public let character: Character
-    
-    // MARK: - Static Property(ies).
-
   // MARK: - Property(ies).
 
   /// The character value that the key equivalent represents.
@@ -43,7 +36,7 @@ public struct KeyEquivalent : Equatable, Hashable, Sendable {
   // MARK: - Static Property(ies).
 
   /// Up Arrow (U+F700)
-  public static let upArrow: KeyEquivalent = "\u{08}"
+  public static let upArrow: KeyEquivalent = "\u{F700}"
 
   /// Down Arrow (U+F701)
   public static let downArrow: KeyEquivalent = "\u{F701}"
@@ -91,6 +84,7 @@ public struct KeyEquivalent : Equatable, Hashable, Sendable {
   public init(_ character: Character) {
     self.character = character
   }
+
 }
 
 extension KeyEquivalent : ExpressibleByExtendedGraphemeClusterLiteral {

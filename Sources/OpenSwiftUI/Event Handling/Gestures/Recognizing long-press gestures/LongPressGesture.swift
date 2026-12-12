@@ -42,6 +42,7 @@ import Foundation
 ///                 .gesture(longPress)
 ///         }
 ///     }
+@MainActor
 public struct LongPressGesture : Gesture, Sendable {
 
     /// The minimum duration of the long press that must elapse before the
@@ -74,6 +75,39 @@ public struct LongPressGesture : Gesture, Sendable {
 
     /// The type of gesture representing the body of `Self`.
     public typealias Body = Never
+
+    public static func _makeGesture(gesture: LongPressGesture, inputs: _GestureInputs) -> _GestureOutputs<Bool> {
+        let slot = inputs.slots.allocate()
+        return _GestureOutputs(GestureNode(
+            run: { event, store in
+                switch event.kind {
+                case .down, .move where store.values[slot] == nil:
+                    store.values[slot] = State(start: event.location, since: event.now)
+                    return .pending(true)
+                case .move:
+                    guard let state = store.values[slot] as? State else { return .failed }
+                    let dx = event.location.x - state.start.x, dy = event.location.y - state.start.y
+                    if (dx * dx + dy * dy).squareRoot() > gesture.maximumDistance { store.values[slot] = nil; return .failed }
+                    return .pending(true)
+                case .tick:
+                    guard let state = store.values[slot] as? State else { return .failed }
+                    if event.now - state.since >= gesture.minimumDuration { store.values[slot] = nil; return .ended(true) }
+                    return .pending(true)
+                case .up:
+                    guard let state = store.values[slot] as? State else { return .failed }
+                    store.values[slot] = nil
+                    return event.now - state.since >= gesture.minimumDuration ? .ended(true) : .failed
+                case .cancel:
+                    store.values[slot] = nil
+                    return .failed
+                }
+            },
+            deadline: { store in
+                (store.values[slot] as? State).map { $0.since + gesture.minimumDuration }
+            },
+            reset: { store in store.values[slot] = nil },
+        ))
+    }
 }
 
 extension LongPressGesture {
@@ -94,5 +128,13 @@ extension LongPressGesture {
         self.minimumDuration = minimumDuration
         self.maximumDistance = maximumDistance
         self.inputKinds = inputKinds
+    }
+}
+
+extension LongPressGesture {
+
+    private struct State {
+        var start: Point3D
+        var since: Double
     }
 }

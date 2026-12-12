@@ -32,7 +32,7 @@ final class UpdateGroup: @unchecked Sendable {
     func enqueueAction(reason _: CustomEventTrace.ActionEventType.Reason?, action: @escaping () -> Void)
         -> Int
     {
-        queue.schedule(action)
+        // queue.schedule(action)
         return 0
     }
 

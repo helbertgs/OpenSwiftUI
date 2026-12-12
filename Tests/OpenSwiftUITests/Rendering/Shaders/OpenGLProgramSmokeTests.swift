@@ -73,7 +73,12 @@ struct OpenGLSolidColorProgramTests {
         glad_glBindVertexArray(vertexArray)
         glad_glGenBuffers(1, &buffer)
         glad_glBindBuffer(GLenum(GL_ARRAY_BUFFER), buffer)
-        glad_glBufferData(GLenum(GL_ARRAY_BUFFER), vertices.count * MemoryLayout<GLfloat>.size, vertices, GLenum(GL_STATIC_DRAW))
+        glad_glBufferData(
+            GLenum(GL_ARRAY_BUFFER),
+            GLsizeiptr(vertices.count * MemoryLayout<GLfloat>.size),
+            vertices,
+            GLenum(GL_STATIC_DRAW),
+        )
         glad_glEnableVertexAttribArray(0)
         glad_glVertexAttribPointer(0, 2, GLenum(GL_FLOAT), GLboolean(GL_FALSE), GLsizei(2 * MemoryLayout<GLfloat>.size), nil)
 

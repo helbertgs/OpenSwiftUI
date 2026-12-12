@@ -51,15 +51,15 @@ public struct GestureMask : BitwiseCopyable, OptionSet, Sendable {
 
     /// Disable all gestures in the subview hierarchy, including the added
     /// gesture.
-    public static let none: GestureMask = .init(rawValue: 0)
+    public static let none: GestureMask = []
 
     /// Enable the added gesture but disable all gestures in the subview
     /// hierarchy.
-    public static let gesture: GestureMask = .init(rawValue: 1)
+    public static let gesture: GestureMask = .init(rawValue: 1 << 0)
 
     /// Enable all gestures in the subview hierarchy but disable the added
     /// gesture.
-    public static let subviews: GestureMask = .init(rawValue: 2)
+    public static let subviews: GestureMask = .init(rawValue: 1 << 1)
 
     /// Enable both the added gesture as well as all other gestures on the view
     /// and its subviews.
