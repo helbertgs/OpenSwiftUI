@@ -145,6 +145,11 @@ public extension App {
     /// default implementation of the method that manages the launch process in
     /// a platform-appropriate way.
     static func main() {
+        // A controller can start the app as a preview host; the app and its scenes are not created then.
+        if PreviewRuntime.isRequested {
+            PreviewRuntime.run()
+            return
+        }
         run(Self())
     }
 }

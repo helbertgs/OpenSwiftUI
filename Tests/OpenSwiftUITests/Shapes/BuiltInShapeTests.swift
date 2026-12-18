@@ -19,7 +19,7 @@ struct BuiltInShapeTests {
         return (b.minX, b.minY, b.size.width, b.size.height)
     }
 
-    static func expect(_ path: Path, _ x: Double, _ y: Double, _ w: Double, _ h: Double, sourceLocation: SourceLocation = #_sourceLocation) {
+    static func expect(_ path: Path, _ x: Double, _ y: Double, _ w: Double, _ h: Double, sourceLocation: Testing.SourceLocation = #_sourceLocation) {
         let b = bounds(path)
         #expect(abs(b.0 - x) < 1e-9 && abs(b.1 - y) < 1e-9 && abs(b.2 - w) < 1e-9 && abs(b.3 - h) < 1e-9, "got \(b)", sourceLocation: sourceLocation)
     }

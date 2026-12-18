@@ -133,6 +133,14 @@ import OpenSpatial
 /// takes a closure whose argument is a ``GraphicsContext`` that you can
 /// directly draw into.
 public final class ImageRenderer<Content: View>: OpenCombine.ObservableObject {
+    /// An error that prevents a preview from producing an image.
+    @_spi(Preview) public enum PreviewError: Swift.Error, Equatable {
+        /// The content has no finite, positive size.
+        case emptySize
+        /// The software renderer returned a pixel format not supported by previews.
+        case unsupportedPixelFormat
+    }
+
     // MARK: - Creating an image renderer
 
     /// Creates a renderer object with a source content view.
@@ -221,14 +229,47 @@ public final class ImageRenderer<Content: View>: OpenCombine.ObservableObject {
     /// pixels. The image is `nil` when the content has no size to draw. A view that is `size` points big gives an
     /// image of `size * scale` pixels.
     @MainActor public final var image: Image? {
-        guard let rendered = renderContent() else { return nil }
+        try? renderPreviewImage()
+    }
+
+    /// Rasterizes the content for a preview and reports rendering failures.
+    ///
+    /// - Throws: ``PreviewError/emptySize`` if the content has no drawable
+    ///   size, or the underlying software renderer error if rasterization fails.
+    @_spi(Preview) @MainActor public final func renderPreviewImage() throws -> Image {
+        let (graphicsImage, _) = try rasterizePreview()
+        return Image(graphicsImage: graphicsImage, decorative: true)
+    }
+
+    /// Rasterizes a preview into pixels and their interpretation metadata.
+    ///
+    /// - Parameters:
+    ///   - generation: The generation assigned to the preview session.
+    ///   - sequence: The frame sequence assigned by the caller.
+    /// - Throws: A preview or software renderer error if rendering fails.
+    @_spi(Preview) @MainActor public final func renderPreviewFrame(
+        generation: UInt64,
+        sequence: UInt64
+    ) throws -> PreviewRasterFrame {
+        let (graphicsImage, size) = try rasterizePreview()
+        guard graphicsImage.pixelFormat == .rgba8Premultiplied else {
+            throw PreviewError.unsupportedPixelFormat
+        }
+        return PreviewRasterFrame(image: graphicsImage, pointSize: size, generation: generation, sequence: sequence)
+    }
+
+    /// Rasterizes the current display list with the software backend.
+    @MainActor private func rasterizePreview() throws -> (GraphicsImage, Size3D) {
+        guard let rendered = renderContent() else { throw PreviewError.emptySize }
+        let (width, height) = try DisplayListTraversal.pixelSize(of: rendered.size, scale: scale)
+        try PreviewRasterFrame.validateSize(width: width, height: height)
         let host = ImageRendererHost(
             size: rendered.size, scale: scale, isOpaque: isOpaque, colorMode: colorMode,
         )
         host.attach(viewGraph)
         self.host = host
-        guard let graphicsImage = try? host.rasterize(rendered.list) else { return nil }
-        return Image(graphicsImage: graphicsImage, decorative: true)
+        let graphicsImage = try host.rasterize(rendered.list)
+        return (graphicsImage, rendered.size)
     }
 
     /// Draws the renderer's current contents to an arbitrary Core Graphics

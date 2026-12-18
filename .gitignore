@@ -34,5 +34,9 @@ bazel-*
 
 # AI Agents
 .agents/
+.docs/
 .claude/
 AGENTS.md
+
+Extension/
+Scripts/

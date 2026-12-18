@@ -77,7 +77,7 @@ enum GoldenImages {
     /// Asserts that `pixels` match the golden called `name`; skips the test when no golden exists.
     static func assertMatchesGolden(
         _ name: String, pixels: [UInt8], width: Int, height: Int, tolerance: Int = 0,
-        sourceLocation: SourceLocation = #_sourceLocation,
+        sourceLocation: Testing.SourceLocation = #_sourceLocation,
     ) throws {
         let outcome = try check(name, pixels: pixels, width: width, height: height, tolerance: tolerance)
         switch outcome {

@@ -14,7 +14,7 @@ import Testing
 struct TransformedShapeTests {
     static let rect = Rect3D(x: 0, y: 0, width: 100, height: 50)
 
-    static func expect(_ path: Path, _ x: Double, _ y: Double, _ w: Double, _ h: Double, sourceLocation: SourceLocation = #_sourceLocation) {
+    static func expect(_ path: Path, _ x: Double, _ y: Double, _ w: Double, _ h: Double, sourceLocation: Testing.SourceLocation = #_sourceLocation) {
         let b = path.boundingRect
         #expect(
             abs(b.minX - x) < 1e-9 && abs(b.minY - y) < 1e-9 && abs(b.size.width - w) < 1e-9 && abs(b.size.height - h) < 1e-9,

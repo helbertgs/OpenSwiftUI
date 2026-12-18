@@ -8,7 +8,7 @@
 
 import OpenCombine
 import OpenSpatial
-@testable import OpenSwiftUI
+@_spi(Preview) @testable import OpenSwiftUI
 import Testing
 
 /// Counts the `objectWillChange` events of a renderer.
@@ -101,6 +101,80 @@ struct ImageRendererTests {
     @Test func `a view with no size gives no image`() {
         #expect(ImageRenderer(content: EmptyView()).image == nil)
         #expect(ImageRenderer(content: pureRed.frame(width: 0, height: 4)).image == nil)
+    }
+
+    @Test func `preview rendering reports empty size and backend errors`() {
+        let empty = ImageRenderer(content: EmptyView())
+        #expect(throws: ImageRenderer<EmptyView>.PreviewError.emptySize) {
+            try empty.renderPreviewImage()
+        }
+
+        let invalidScale = ImageRenderer(content: pureRed.frame(width: 4, height: 4))
+        invalidScale.scale = 0
+        do {
+            _ = try invalidScale.renderPreviewImage()
+            Issue.record("Expected an invalid-size rendering error")
+        } catch let error as RenderingError {
+            if case .invalidSize = error {} else {
+                Issue.record("Unexpected rendering error: \(error)")
+            }
+        } catch {
+            Issue.record("Unexpected error: \(error)")
+        }
+        #expect(throws: RenderingError.self) {
+            try invalidScale.renderPreviewFrame(generation: 0, sequence: 0)
+        }
+    }
+
+    @Test func `preview frame preserves size color alpha and row order`() throws {
+        let content = VStack(spacing: 0) {
+            pureRed.frame(width: 1, height: 1)
+            pureBlue.opacity(0.5).frame(width: 1, height: 1)
+        }
+        .padding(1)
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = 2
+        let frame = try renderer.renderPreviewFrame(generation: 7, sequence: 3)
+
+        #expect(frame.pointWidth == 3 && frame.pointHeight == 4)
+        #expect(frame.width == 6 && frame.height == 8 && frame.bytesPerRow == 24)
+        #expect(frame.pixels.count == frame.bytesPerRow * frame.height)
+        #expect(frame.scale == 2 && frame.generation == 7 && frame.sequence == 3)
+        #expect(frame.pixelFormat == .rgba8 && frame.colorSpace == .sRGB)
+        #expect(frame.orientation == .topLeft && frame.alphaMode == .premultiplied)
+        func pixel(x: Int, y: Int) -> [UInt8] {
+            let offset = y * frame.bytesPerRow + x * 4
+            return Array(frame.pixels[offset ..< offset + 4])
+        }
+        #expect(pixel(x: 0, y: 0) == [0, 0, 0, 0])
+        #expect(pixel(x: 2, y: 2) == [255, 0, 0, 255])
+        #expect(pixel(x: 2, y: 4) == [0, 0, 127, 128])
+    }
+
+    @Test func `preview frame dimensions are checked before allocation`() throws {
+        #expect(throws: PreviewRasterFrame.SizeError.invalidDimensions(width: 0, height: 1)) {
+            try PreviewRasterFrame.validateSize(width: 0, height: 1)
+        }
+        #expect(throws: PreviewRasterFrame.SizeError.overflow(width: Int.max, height: 2)) {
+            try PreviewRasterFrame.validateSize(width: Int.max, height: 2)
+        }
+        let maximum = PreviewRasterFrame.maximumPayloadByteCount
+        #expect(throws: Never.self) {
+            try PreviewRasterFrame.validateSize(width: 16_384, height: 16_384)
+        }
+        #expect(throws: PreviewRasterFrame.SizeError.payloadTooLarge(bytes: maximum + 4, maximum: maximum)) {
+            try PreviewRasterFrame.validateSize(width: maximum / 4 + 1, height: 1)
+        }
+
+        let tooWide = ImageRenderer(content: Color.red.frame(width: 65_537, height: 1))
+        do {
+            _ = try tooWide.renderPreviewFrame(generation: 0, sequence: 0)
+            Issue.record("Expected an oversized-frame rendering error")
+        } catch let error as RenderingError {
+            if case .surfaceTooLarge = error {} else {
+                Issue.record("Unexpected rendering error: \(error)")
+            }
+        }
     }
 
     @Test func `changing the content changes the image`() throws {

@@ -31,7 +31,7 @@ struct ScanlineRasterizerEquivalenceTests {
     private func expectSameCoverage(
         _ polylines: [PathFlattener.Polyline],
         region: Pixel.Region = ScanlineRasterizerEquivalenceTests.region,
-        sourceLocation: SourceLocation = #_sourceLocation,
+        sourceLocation: Testing.SourceLocation = #_sourceLocation,
     ) {
         for rule in [false, true] {
             let expected = ReferenceScanlineRasterizer.compactCoverage(for: polylines, evenOdd: rule, region: region)

@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 import OpenSpatial
-@testable import OpenSwiftUI
+import OpenSwiftUI
 import Testing
 
 @Suite("PathBounds")
@@ -18,7 +18,7 @@ struct PathBoundsTests {
         path.addCurve(to: Point3D(x: 100, y: 0), control1: Point3D(x: 0, y: 100), control2: Point3D(x: 100, y: 100))
         let bounds = path.boundingRect
         #expect(abs(bounds.size.height - 75) < 1e-9)
-        #expect(bounds.minX == 0 && abs(bounds.maxX - 100) < 1e-9)
+        #expect(bounds.min.x == 0 && abs(bounds.max.x - 100) < 1e-9)
     }
 
     @Test func `quad bounds use the curve`() {
@@ -29,9 +29,12 @@ struct PathBoundsTests {
     }
 
     @Test func `ellipse bounds equal its rect`() {
-        let rect = Rect3D(x: 10, y: 20, width: 40, height: 30)
+        let rect = Rect3D(
+            origin: Point3D(x: 10, y: 20),
+            size: Size3D(width: 40, height: 30, depth: 0)
+        )
         let bounds = Path(ellipseIn: rect).boundingRect
-        #expect(abs(bounds.minX - 10) < 1e-9 && abs(bounds.minY - 20) < 1e-9)
+        #expect(abs(bounds.min.x - 10) < 1e-9 && abs(bounds.min.y - 20) < 1e-9)
         #expect(abs(bounds.size.width - 40) < 1e-9 && abs(bounds.size.height - 30) < 1e-9)
     }
 
@@ -44,6 +47,9 @@ struct PathBoundsTests {
         var path = Path()
         path.move(to: Point3D(x: 5, y: 5))
         path.addLine(to: Point3D(x: -5, y: 15))
-        #expect(path.boundingRect == Rect3D(x: -5, y: 5, width: 10, height: 10))
+        #expect(path.boundingRect == Rect3D(
+            origin: Point3D(x: -5, y: 5),
+            size: Size3D(width: 10, height: 10, depth: 0)
+        ))
     }
 }

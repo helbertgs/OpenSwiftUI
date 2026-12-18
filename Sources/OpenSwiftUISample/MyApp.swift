@@ -23,3 +23,13 @@ struct MyApp: App {
         .defaultSize(Size3D(width: 900, height: 450))
     }
 }
+
+#Preview("Empty Preview", id: "empty-preview") {
+    EmptyView()
+}
+
+#Preview("Blue square", id: "blue-square") {
+    RoundedRectangle(cornerRadius: 10)
+        .fill(Color.blue)
+        .frame(width: 100, height: 100, alignment: .center)
+}
