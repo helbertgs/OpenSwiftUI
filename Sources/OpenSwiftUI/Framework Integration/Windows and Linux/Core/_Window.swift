@@ -146,7 +146,7 @@ class _Window: HostingWindow, WindowLoopWindow, WindowEventSink {
     func makeKey() {
         guard canBecomeKey else { return }
         isKeyWindow = true
-        try? makeContextCurrent()
+        makeContextCurrent()
     }
 
     /// Moves the window to the front of the screen list, within its level, and makes it the key window; that is, it shows the window.

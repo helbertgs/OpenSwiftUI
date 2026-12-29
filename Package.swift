@@ -51,6 +51,24 @@ let package = Package(
                 .product(name: "OpenSTB", package: "OpenSTB"),
                 "OpenSwiftUIMacros"
             ],
+            exclude: [
+                "./App Structure/App Organization/README.md",
+                "./App Structure/Modal Presentations/README.md",
+                "./App Structure/Navigation/README.md",
+                "./App Structure/Scenes/README.md",
+                "./App Structure/Search/README.md",
+                "./App Structure/Toolbars/README.md",
+                "./App Structure/Windows/README.md",
+                "./Data and Storage/Environment Values/README.md",
+                "./Data and Storage/Model Data/README.md",
+                "./Data and Storage/Persistent Storage/README.md",
+                "./Data and Storage/Preferences/README.md",
+                "./Event Handling/Gestures/README.md",
+                "./Event Handling/Input Events/README.md",
+                "./Event Handling/System Events/README.md",
+                "./View Layout/Layout Adjustments/README.md",
+                "./View Layout/Layout Fundamentals/README.md",
+            ],
             resources: [
                 // `.copy`, not `.process`: `.process` flattens folders and the many `vertex.glsl` files would collide.
                 .copy("Resources/Shaders")
@@ -69,6 +87,19 @@ let package = Package(
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
             ],
+            exclude: [
+                "./Rendering/Golden/macos/blend.rgba",
+                "./Rendering/Golden/macos/clips.rgba",
+                "./Rendering/Golden/macos/effects.rgba",
+                "./Rendering/Golden/macos/gradients.rgba",
+                "./Rendering/Golden/macos/groups-mask.rgba",
+                "./Rendering/Golden/macos/groups-opacity.rgba",
+                "./Rendering/Golden/macos/hello-world-ink.rgba",
+                "./Rendering/Golden/macos/hello-world.rgba",
+                "./Rendering/Golden/macos/rendering-demo.rgba",
+                "./Rendering/Golden/macos/shapes.rgba",
+                "./Rendering/Golden/macos/text.rgba",
+            ],  
             resources: [
                 .copy("Resources")
             ]

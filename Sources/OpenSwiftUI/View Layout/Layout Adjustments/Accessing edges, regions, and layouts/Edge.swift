@@ -92,7 +92,7 @@ public enum Edge : Int, CaseIterable, Equatable, Hashable {
 
 public extension Edge {
     /// An efficient set of `Edge`s.
-    public struct Set : Equatable, Hashable, OptionSet, Sendable {
+    struct Set : Equatable, Hashable, OptionSet, Sendable {
 
         // MARK: - Public Property(ies).
 

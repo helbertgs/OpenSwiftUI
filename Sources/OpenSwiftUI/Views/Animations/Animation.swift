@@ -12,8 +12,7 @@ import Foundation
 ///
 /// An animation is a ``CustomAnimation`` plus modifiers (``delay(_:)``, ``speed(_:)``, ``repeatCount(_:autoreverses:)``).
 /// Use it with ``withAnimation(_:_:)`` or ``View/animation(_:value:)``.
-public struct Animation: Equatable, Hashable, Sendable {
-    // MARK: - Property(ies).
+// Description conformance added after struct definition
 
     let base: any CustomAnimation
 
@@ -46,6 +45,15 @@ public struct Animation: Equatable, Hashable, Sendable {
 
     /// An animation that changes at a constant rate, in 0.35 seconds.
     public static var linear: Animation { linear(duration: 0.35) }
+
+    /// A spring‑based animation with the default parameters.
+    public static var spring: Animation { spring() }
+
+    /// Creates a spring animation.
+    public static func spring(mass: Double = 1, stiffness: Double = 100, damping: Double = 10, initialVelocity: Double = 0) -> Animation {
+        Animation(SpringAnimation(mass: mass, stiffness: stiffness, damping: damping, initialVelocity: initialVelocity))
+    }
+
 
     /// An animation that changes at a constant rate over `duration` seconds.
     public static func linear(duration: Double) -> Animation {

@@ -29,7 +29,7 @@ public extension GraphicsContext {
         // MARK: - Getting the default
 
         /// A mode that paints source image samples over the background image samples.
-        public static let normal = GraphicsContext.BlendMode(rawValue: 0)
+        public static let normal: GraphicsContext.BlendMode = []
 
         // MARK: - Darkening
 
